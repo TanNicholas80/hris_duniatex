@@ -119,6 +119,20 @@ Baris dinamis:
 - `likes_reading`: Apakah Anda senang membaca? (`Tidak` / `Iya`) + `favorite_reading` (`Bacaan yang disukai?`, wajib jika `Iya`).
 - `work_principles_order`: Urutkan prinsip dasar Anda dalam bekerja (array 8 item berurutan 1–8: `Keahlian`, `Kedisiplinan`, `Kejujuran`, `Tanggung Jawab`, `Religiusitas`, `Sopan Santun`, `Komunikasi`, `Kerja Sama`).
 
+### Section 7: Kontrak Kerja (`PUT .../contract`)
+Menyesuaikan status kewarganegaraan karyawan pada Identitas Diri (`WNI` vs `WNA`):
+- **Field Umum (WNI & WNA):** `contract_start_date` (Tanggal Masuk), `contract_end_date` (Tanggal Akhir, opsional untuk PKWTT), `salary` (Gaji), `bank_name` (Nama Bank), `bank_account_number` (Nomor Rekening).
+- **Field Tambahan Khusus WNA:** `leave_entitlement` (Cuti), `accommodation_allowance` (Nominal untuk bayar tiket pesawat), `facility_house` (Fasilitas Rumah), `facility_car` (Fasilitas Mobil) — otomatis dibersihkan ke `null`/`false` jika karyawan berstatus `WNI`.
+
+### Section 8: Status Karyawan (`PUT .../employment-status`)
+- `employee_code`: ID Karyawan — **wajib tepat 9 digit angka** (`digits:9`, unique).
+- `join_date`: Tanggal Masuk Bekerja (`date`).
+- `resign_date`: Tanggal Berhenti Bekerja (`date`, nullable).
+- `mpp_id`: Select dari Master MPP (`master_mpps`).
+- `job_title_id`: Select dari Master Jabatan (`master_job_titles`).
+- `payroll_branch`: Cabang Penggajian.
+- `work_location`: Lokasi Kerja.
+
 ---
 
 ## Fitur 3: User Management (Admin Only)
@@ -142,7 +156,7 @@ Baris dinamis:
 
 ## Fitur 4: Master Data Management (Admin Only)
 
-Rute seragam: `/master-data/{type}` dengan 8 tab:
+Rute seragam: `/master-data/{type}` dengan 10 tab:
 1. `genders` (Jenis Kelamin)
 2. `religions` (Agama — mendukung flag `requires_custom_text`)
 3. `nationalities` (Kewarganegaraan — mendukung flag `requires_country`)
@@ -151,5 +165,7 @@ Rute seragam: `/master-data/{type}` dengan 8 tab:
 6. `marital-statuses` (Status)
 7. `education-levels` (Pendidikan — 10 jenjang)
 8. `occupations` (Pekerjaan — 108 pekerjaan, mendukung flag `requires_custom_text` untuk *Lainnya*)
+9. `mpps` (MPP)
+10. `job-titles` (Jabatan)
 
 Operasi: List + Search + Pagination, Tambah, Edit, Toggle Aktif/Nonaktif, Hapus (diblokir ramah jika sedang dipakai pada `employee_profiles` atau `employee_family_members`).

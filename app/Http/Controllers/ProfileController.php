@@ -9,12 +9,16 @@ use App\Actions\Profile\SyncFamilyMembersAction;
 use App\Actions\Profile\SyncOrganizationsAction;
 use App\Actions\Profile\SyncWorkHistoriesAction;
 use App\Actions\Profile\UpdateAdditionalInfoAction;
+use App\Actions\Profile\UpdateContractAction;
+use App\Actions\Profile\UpdateEmploymentStatusAction;
 use App\Actions\Profile\UpdateIdentityAction;
 use App\Http\Requests\Profile\SyncEducationSkillsRequest;
 use App\Http\Requests\Profile\SyncFamilyMembersRequest;
 use App\Http\Requests\Profile\SyncOrganizationsRequest;
 use App\Http\Requests\Profile\SyncWorkHistoriesRequest;
 use App\Http\Requests\Profile\UpdateAdditionalInfoRequest;
+use App\Http\Requests\Profile\UpdateContractRequest;
+use App\Http\Requests\Profile\UpdateEmploymentStatusRequest;
 use App\Http\Requests\Profile\UpdateIdentityRequest;
 use App\Services\ProfileFormDataService;
 use Illuminate\Http\RedirectResponse;
@@ -41,6 +45,8 @@ class ProfileController extends Controller
                 'work' => route('profile.work-histories.update'),
                 'organizations' => route('profile.organizations.update'),
                 'additional' => route('profile.additional.update'),
+                'contract' => route('profile.contract.update'),
+                'employment' => route('profile.employment-status.update'),
             ],
         ]);
     }
@@ -107,5 +113,23 @@ class ProfileController extends Controller
         return redirect()
             ->route('profile.edit', ['tab' => 'additional'])
             ->with('success', 'Keterangan Lain berhasil disimpan.');
+    }
+
+    public function updateContract(UpdateContractRequest $request, UpdateContractAction $action): RedirectResponse
+    {
+        $action->execute($request->user(), $request->validated());
+
+        return redirect()
+            ->route('profile.edit', ['tab' => 'contract'])
+            ->with('success', 'Kontrak Kerja berhasil disimpan.');
+    }
+
+    public function updateEmploymentStatus(UpdateEmploymentStatusRequest $request, UpdateEmploymentStatusAction $action): RedirectResponse
+    {
+        $action->execute($request->user(), $request->validated());
+
+        return redirect()
+            ->route('profile.edit', ['tab' => 'employment'])
+            ->with('success', 'Status Karyawan berhasil disimpan.');
     }
 }

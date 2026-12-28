@@ -10,7 +10,9 @@ use App\Models\MasterCountry;
 use App\Models\MasterEducationLevel;
 use App\Models\MasterEthnicity;
 use App\Models\MasterGender;
+use App\Models\MasterJobTitle;
 use App\Models\MasterMaritalStatus;
+use App\Models\MasterMpp;
 use App\Models\MasterNationality;
 use App\Models\MasterOccupation;
 use App\Models\MasterReligion;
@@ -119,6 +121,28 @@ final class MasterDataRegistry
                 'flag_label' => 'Tampilkan Input Teks Bebas (mis. Lainnya)',
                 'references' => [
                     ['model' => EmployeeFamilyMember::class, 'column' => 'occupation_id'],
+                ],
+            ],
+            'mpps' => [
+                'slug' => 'mpps',
+                'label' => 'MPP',
+                'table' => 'master_mpps',
+                'model' => MasterMpp::class,
+                'flag_column' => null,
+                'flag_label' => null,
+                'references' => [
+                    ['model' => EmployeeProfile::class, 'column' => 'mpp_id'],
+                ],
+            ],
+            'job-titles' => [
+                'slug' => 'job-titles',
+                'label' => 'Jabatan',
+                'table' => 'master_job_titles',
+                'model' => MasterJobTitle::class,
+                'flag_column' => null,
+                'flag_label' => null,
+                'references' => [
+                    ['model' => EmployeeProfile::class, 'column' => 'job_title_id'],
                 ],
             ],
         ];

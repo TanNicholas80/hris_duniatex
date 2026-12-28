@@ -177,5 +177,26 @@
         <tr><td class="label">Senang Membaca</td><td>{{ $profile?->likes_reading === null ? '-' : ($profile->likes_reading ? 'Iya ('.$profile->favorite_reading.')' : 'Tidak') }}</td></tr>
         <tr><td class="label">Urutan Prinsip Dasar Bekerja</td><td>{{ $profile?->workPrinciplesDisplay() ?? '-' }}</td></tr>
     </table>
+
+    <div class="section-title">7. KONTRAK KERJA ({{ $profile?->nationality?->requires_country ? 'WNA' : 'WNI' }})</div>
+    <table class="kv">
+        <tr><td class="label">Tanggal Masuk / Akhir</td><td>{{ $profile?->contract_start_date?->format('d/m/Y') ?? '-' }} s.d. {{ $profile?->contract_end_date?->format('d/m/Y') ?? 'Tetap' }}</td></tr>
+        <tr><td class="label">Gaji</td><td>{{ $profile?->salary !== null ? 'Rp '.number_format($profile->salary, 0, ',', '.') : '-' }}</td></tr>
+        @if ($profile?->nationality?->requires_country)
+            <tr><td class="label">Cuti</td><td>{{ $profile?->leave_entitlement ?? '-' }}</td></tr>
+            <tr><td class="label">Akomodasi Tiket Pesawat</td><td>{{ $profile?->accommodation_allowance !== null ? 'Rp '.number_format($profile->accommodation_allowance, 0, ',', '.') : '-' }}</td></tr>
+            <tr><td class="label">Fasilitas</td><td>Rumah: {{ $profile?->facility_house ? 'Ya' : 'Tidak' }} | Mobil: {{ $profile?->facility_car ? 'Ya' : 'Tidak' }}</td></tr>
+        @endif
+        <tr><td class="label">Nama Bank &amp; No Rekening</td><td>{{ $profile?->bank_name ?? '-' }} / {{ $profile?->bank_account_number ?? '-' }}</td></tr>
+    </table>
+
+    <div class="section-title">8. STATUS KARYAWAN</div>
+    <table class="kv">
+        <tr><td class="label">ID Karyawan (9 Digit)</td><td>{{ $profile?->employee_code ?? '-' }}</td></tr>
+        <tr><td class="label">Tanggal Masuk / Berhenti Bekerja</td><td>{{ $profile?->join_date?->format('d/m/Y') ?? '-' }} / {{ $profile?->resign_date?->format('d/m/Y') ?? '-' }}</td></tr>
+        <tr><td class="label">MPP / Jabatan</td><td>{{ $profile?->mpp?->name ?? '-' }} / {{ $profile?->jobTitle?->name ?? '-' }}</td></tr>
+        <tr><td class="label">Cabang Penggajian</td><td>{{ $profile?->payroll_branch ?? '-' }}</td></tr>
+        <tr><td class="label">Lokasi Kerja</td><td>{{ $profile?->work_location ?? '-' }}</td></tr>
+    </table>
 </body>
 </html>

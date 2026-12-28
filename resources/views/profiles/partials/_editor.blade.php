@@ -1,7 +1,7 @@
 @php
     $completion = $profile?->profile_completion_percentage ?? 0;
     $isComplete = (bool) ($profile?->is_profile_complete ?? false);
-    $validTabs = ['identity', 'family', 'education', 'work', 'organizations', 'additional'];
+    $validTabs = ['identity', 'family', 'education', 'work', 'organizations', 'additional', 'contract', 'employment'];
     $initialTab = in_array($activeTab, $validTabs, true) ? $activeTab : 'identity';
 @endphp
 
@@ -74,6 +74,8 @@
                 'work' => '4. Riwayat Pekerjaan',
                 'organizations' => '5. Kegiatan Lain',
                 'additional' => '6. Keterangan Lain',
+                'contract' => '7. Kontrak Kerja',
+                'employment' => '8. Status Karyawan',
             ];
         @endphp
         @foreach ($tabs as $key => $label)
@@ -111,5 +113,13 @@
 
     <div x-show="tab === 'additional'" x-cloak>
         @include('profiles.partials._tab-additional')
+    </div>
+
+    <div x-show="tab === 'contract'" x-cloak>
+        @include('profiles.partials._tab-contract')
+    </div>
+
+    <div x-show="tab === 'employment'" x-cloak>
+        @include('profiles.partials._tab-employment-status')
     </div>
 </div>

@@ -12,7 +12,9 @@ use App\Models\MasterCountry;
 use App\Models\MasterEducationLevel;
 use App\Models\MasterEthnicity;
 use App\Models\MasterGender;
+use App\Models\MasterJobTitle;
 use App\Models\MasterMaritalStatus;
+use App\Models\MasterMpp;
 use App\Models\MasterNationality;
 use App\Models\MasterOccupation;
 use App\Models\MasterReligion;
@@ -32,6 +34,8 @@ class ProfileFormDataService
             'profile.country',
             'profile.ethnicity',
             'profile.maritalStatus',
+            'profile.mpp',
+            'profile.jobTitle',
             'familyMembers.gender',
             'familyMembers.educationLevel',
             'familyMembers.occupationMaster',
@@ -90,6 +94,8 @@ class ProfileFormDataService
                 'maritalStatuses' => MasterMaritalStatus::forSelection($profile?->marital_status_id)->get(),
                 'educationLevels' => $educationLevels,
                 'occupations' => $occupations,
+                'mpps' => MasterMpp::forSelection($profile?->mpp_id)->get(),
+                'jobTitles' => MasterJobTitle::forSelection($profile?->job_title_id)->get(),
             ],
             'enums' => [
                 'familyMaritalStatuses' => FamilyMaritalStatus::cases(),

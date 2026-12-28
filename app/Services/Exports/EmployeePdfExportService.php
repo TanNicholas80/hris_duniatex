@@ -22,6 +22,8 @@ class EmployeePdfExportService
             'profile.country',
             'profile.ethnicity',
             'profile.maritalStatus',
+            'profile.mpp',
+            'profile.jobTitle',
             'familyMembers.gender',
             'familyMembers.educationLevel',
             'familyMembers.occupationMaster',

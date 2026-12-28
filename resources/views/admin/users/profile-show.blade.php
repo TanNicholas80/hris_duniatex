@@ -253,6 +253,79 @@
             </dl>
         </x-ui.card>
 
+        {{-- Section 7 & 8: Kontrak Kerja & Status Karyawan --}}
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <x-ui.card title="7. Kontrak Kerja ({{ $profile?->nationality?->requires_country ? 'WNA' : 'WNI' }})">
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <dt class="text-xs text-slate-500">Tanggal Masuk Kontrak</dt>
+                        <dd class="font-semibold text-slate-900">{{ $profile?->contract_start_date?->format('d/m/Y') ?? '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs text-slate-500">Tanggal Akhir Kontrak</dt>
+                        <dd class="font-semibold text-slate-900">{{ $profile?->contract_end_date?->format('d/m/Y') ?? 'Tetap / —' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs text-slate-500">Gaji</dt>
+                        <dd class="font-semibold text-slate-900 tabular-nums">{{ $profile?->salary !== null ? 'Rp '.number_format($profile->salary, 0, ',', '.') : '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs text-slate-500">Bank &amp; No Rekening</dt>
+                        <dd class="font-semibold text-slate-900 tabular-nums">{{ $profile?->bank_name ?? '—' }} · {{ $profile?->bank_account_number ?? '—' }}</dd>
+                    </div>
+                    @if ($profile?->nationality?->requires_country)
+                        <div>
+                            <dt class="text-xs text-slate-500">Cuti</dt>
+                            <dd class="font-semibold text-slate-900">{{ $profile?->leave_entitlement ?? '—' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-500">Akomodasi Tiket Pesawat</dt>
+                            <dd class="font-semibold text-slate-900 tabular-nums">{{ $profile?->accommodation_allowance !== null ? 'Rp '.number_format($profile->accommodation_allowance, 0, ',', '.') : '—' }}</dd>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <dt class="text-xs text-slate-500">Fasilitas</dt>
+                            <dd class="font-semibold text-slate-900">
+                                Rumah: {{ $profile?->facility_house ? 'Ya' : 'Tidak' }} · Mobil: {{ $profile?->facility_car ? 'Ya' : 'Tidak' }}
+                            </dd>
+                        </div>
+                    @endif
+                </dl>
+            </x-ui.card>
+
+            <x-ui.card title="8. Status Karyawan">
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <dt class="text-xs text-slate-500">ID Karyawan (9 Digit)</dt>
+                        <dd class="font-semibold text-slate-900 tabular-nums">{{ $profile?->employee_code ?? '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs text-slate-500">MPP</dt>
+                        <dd class="font-semibold text-slate-900">{{ $profile?->mpp?->name ?? '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs text-slate-500">Jabatan</dt>
+                        <dd class="font-semibold text-slate-900">{{ $profile?->jobTitle?->name ?? '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs text-slate-500">Tanggal Masuk Bekerja</dt>
+                        <dd class="font-semibold text-slate-900">{{ $profile?->join_date?->format('d/m/Y') ?? '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs text-slate-500">Tanggal Berhenti Bekerja</dt>
+                        <dd class="font-semibold text-slate-900">{{ $profile?->resign_date?->format('d/m/Y') ?? '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs text-slate-500">Cabang Penggajian</dt>
+                        <dd class="font-semibold text-slate-900">{{ $profile?->payroll_branch ?? '—' }}</dd>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <dt class="text-xs text-slate-500">Lokasi Kerja</dt>
+                        <dd class="font-semibold text-slate-900">{{ $profile?->work_location ?? '—' }}</dd>
+                    </div>
+                </dl>
+            </x-ui.card>
+        </div>
+
         {{-- Modal Preview Scan KTP --}}
         @if ($profile?->ktp_path)
             <x-ui.modal show="ktpModalOpen" title="Scan KTP — {{ $targetUser->name }}" maxWidth="max-w-2xl">

@@ -28,6 +28,8 @@ class EmployeeExcelExportService
             'profile.country',
             'profile.ethnicity',
             'profile.maritalStatus',
+            'profile.mpp',
+            'profile.jobTitle',
             'familyMembers.gender',
             'familyMembers.educationLevel',
             'familyMembers.occupationMaster',
@@ -63,6 +65,11 @@ class EmployeeExcelExportService
                     'Obat Terlarang', 'Keterangan Obat Terlarang',
                     'Senang Membaca', 'Bacaan yang Disukai',
                     'Urutan Prinsip Dasar Bekerja',
+                    'Kontrak - Tgl Masuk', 'Kontrak - Tgl Akhir', 'Kontrak - Gaji', 'Kontrak - Cuti (WNA)',
+                    'Kontrak - Akomodasi Tiket (WNA)', 'Kontrak - Fasilitas Rumah', 'Kontrak - Fasilitas Mobil',
+                    'Kontrak - Nama Bank', 'Kontrak - No Rekening',
+                    'ID Karyawan (9 Digit)', 'Tgl Masuk Bekerja', 'Tgl Berhenti Bekerja',
+                    'MPP', 'Jabatan', 'Cabang Penggajian', 'Lokasi Kerja',
                 ]));
 
                 foreach ($users as $user) {
@@ -116,6 +123,22 @@ class EmployeeExcelExportService
                         $p?->likes_reading === null ? '-' : ($p->likes_reading ? 'Iya' : 'Tidak'),
                         $p?->favorite_reading ?? '-',
                         $p?->workPrinciplesDisplay() ?? '-',
+                        $p?->contract_start_date?->format('Y-m-d') ?? '-',
+                        $p?->contract_end_date?->format('Y-m-d') ?? '-',
+                        $p?->salary ?? '-',
+                        $p?->leave_entitlement ?? '-',
+                        $p?->accommodation_allowance ?? '-',
+                        $p?->facility_house ? 'Ya' : 'Tidak',
+                        $p?->facility_car ? 'Ya' : 'Tidak',
+                        $p?->bank_name ?? '-',
+                        $p?->bank_account_number ?? '-',
+                        $p?->employee_code ?? '-',
+                        $p?->join_date?->format('Y-m-d') ?? '-',
+                        $p?->resign_date?->format('Y-m-d') ?? '-',
+                        $p?->mpp?->name ?? '-',
+                        $p?->jobTitle?->name ?? '-',
+                        $p?->payroll_branch ?? '-',
+                        $p?->work_location ?? '-',
                     ]));
                 }
 

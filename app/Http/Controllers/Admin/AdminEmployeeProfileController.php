@@ -9,6 +9,8 @@ use App\Actions\Profile\SyncFamilyMembersAction;
 use App\Actions\Profile\SyncOrganizationsAction;
 use App\Actions\Profile\SyncWorkHistoriesAction;
 use App\Actions\Profile\UpdateAdditionalInfoAction;
+use App\Actions\Profile\UpdateContractAction;
+use App\Actions\Profile\UpdateEmploymentStatusAction;
 use App\Actions\Profile\UpdateIdentityAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Profile\SyncEducationSkillsRequest;
@@ -16,6 +18,8 @@ use App\Http\Requests\Profile\SyncFamilyMembersRequest;
 use App\Http\Requests\Profile\SyncOrganizationsRequest;
 use App\Http\Requests\Profile\SyncWorkHistoriesRequest;
 use App\Http\Requests\Profile\UpdateAdditionalInfoRequest;
+use App\Http\Requests\Profile\UpdateContractRequest;
+use App\Http\Requests\Profile\UpdateEmploymentStatusRequest;
 use App\Http\Requests\Profile\UpdateIdentityRequest;
 use App\Models\User;
 use App\Services\ProfileFormDataService;
@@ -38,6 +42,8 @@ class AdminEmployeeProfileController extends Controller
             'profile.country',
             'profile.ethnicity',
             'profile.maritalStatus',
+            'profile.mpp',
+            'profile.jobTitle',
             'familyMembers.gender',
             'familyMembers.educationLevel',
             'familyMembers.occupationMaster',
@@ -68,6 +74,8 @@ class AdminEmployeeProfileController extends Controller
                 'work' => route('admin.users.profile.work-histories.update', $user),
                 'organizations' => route('admin.users.profile.organizations.update', $user),
                 'additional' => route('admin.users.profile.additional.update', $user),
+                'contract' => route('admin.users.profile.contract.update', $user),
+                'employment' => route('admin.users.profile.employment-status.update', $user),
             ],
         ]);
     }
@@ -129,5 +137,23 @@ class AdminEmployeeProfileController extends Controller
         return redirect()
             ->route('admin.users.profile.edit', ['user' => $user, 'tab' => 'additional'])
             ->with('success', "Keterangan Lain {$user->name} berhasil diperbarui.");
+    }
+
+    public function updateContract(UpdateContractRequest $request, User $user, UpdateContractAction $action): RedirectResponse
+    {
+        $action->execute($user, $request->validated());
+
+        return redirect()
+            ->route('admin.users.profile.edit', ['user' => $user, 'tab' => 'contract'])
+            ->with('success', "Kontrak Kerja {$user->name} berhasil diperbarui.");
+    }
+
+    public function updateEmploymentStatus(UpdateEmploymentStatusRequest $request, User $user, UpdateEmploymentStatusAction $action): RedirectResponse
+    {
+        $action->execute($user, $request->validated());
+
+        return redirect()
+            ->route('admin.users.profile.edit', ['user' => $user, 'tab' => 'employment'])
+            ->with('success', "Status Karyawan {$user->name} berhasil diperbarui.");
     }
 }

@@ -72,6 +72,22 @@ class EmployeeProfile extends Model
         'likes_reading',
         'favorite_reading',
         'work_principles_order',
+        'contract_start_date',
+        'contract_end_date',
+        'salary',
+        'leave_entitlement',
+        'accommodation_allowance',
+        'facility_house',
+        'facility_car',
+        'bank_name',
+        'bank_account_number',
+        'employee_code',
+        'join_date',
+        'resign_date',
+        'mpp_id',
+        'job_title_id',
+        'payroll_branch',
+        'work_location',
         'profile_completion_percentage',
         'is_profile_complete',
     ];
@@ -99,6 +115,14 @@ class EmployeeProfile extends Model
             'has_drug_involvement' => 'boolean',
             'likes_reading' => 'boolean',
             'work_principles_order' => 'array',
+            'contract_start_date' => 'date',
+            'contract_end_date' => 'date',
+            'salary' => 'float',
+            'accommodation_allowance' => 'float',
+            'facility_house' => 'boolean',
+            'facility_car' => 'boolean',
+            'join_date' => 'date',
+            'resign_date' => 'date',
             'profile_completion_percentage' => 'integer',
             'is_profile_complete' => 'boolean',
         ];
@@ -144,6 +168,18 @@ class EmployeeProfile extends Model
     public function maritalStatus(): BelongsTo
     {
         return $this->belongsTo(MasterMaritalStatus::class, 'marital_status_id');
+    }
+
+    /** @return BelongsTo<MasterMpp, $this> */
+    public function mpp(): BelongsTo
+    {
+        return $this->belongsTo(MasterMpp::class, 'mpp_id');
+    }
+
+    /** @return BelongsTo<MasterJobTitle, $this> */
+    public function jobTitle(): BelongsTo
+    {
+        return $this->belongsTo(MasterJobTitle::class, 'job_title_id');
     }
 
     public function religionDisplay(): ?string

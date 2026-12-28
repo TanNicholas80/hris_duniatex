@@ -1,7 +1,7 @@
 # Desain Database — HRIS Dashboard
 
 **Engine:** MySQL 8+ (`hris_db` di lokal/produksi; SQLite `:memory:` pada PHPUnit).  
-**Total Tabel Domain:** 15 tabel (1 `users` + 8 `master_*` + 6 `employee_*`).
+**Total Tabel Domain:** 17 tabel (1 `users` + 10 `master_*` + 6 `employee_*`).
 
 ---
 
@@ -65,6 +65,8 @@ Semua tabel master memiliki struktur dasar seragam:
 | `master_marital_statuses` | — | 4 (`Belum Menikah`, `Menikah`, `Cerai Hidup`, `Cerai Mati`) |
 | `master_education_levels` | — | 10 (`Tidak / belum sekolah` s.d. `Strata III`) |
 | `master_occupations` | `requires_custom_text` (`boolean`, default `false`) | 108 (`Belum/Tidak Bekerja` s.d. `Jiaosheng` + `Lainnya` dengan flag `true`) |
+| `master_mpps` | — | 2 (`MPP`, `Non-MPP`) |
+| `master_job_titles` | — | 8 (`Staff` s.d. `Direktur`) |
 
 ---
 
@@ -124,6 +126,22 @@ Relasi `1:1` terhadap `users` (`user_id` UNIQUE, `cascadeOnDelete()`). Semua FK 
 | `likes_reading` | `boolean` | NULL | Senang membaca |
 | `favorite_reading` | `varchar(500)` | NULL | Bacaan yang disukai |
 | `work_principles_order` | `json` | NULL | Urutan 8 prinsip dasar bekerja |
+| `contract_start_date` | `date` | NULL | Section 7: Tanggal masuk kontrak |
+| `contract_end_date` | `date` | NULL | Section 7: Tanggal akhir kontrak |
+| `salary` | `decimal(15,2)` | NULL | Section 7: Gaji |
+| `leave_entitlement` | `varchar(100)` | NULL | Section 7: Cuti (khusus WNA) |
+| `accommodation_allowance` | `decimal(15,2)` | NULL | Section 7: Nominal akomodasi tiket pesawat (khusus WNA) |
+| `facility_house` | `boolean` | default `false` | Section 7: Fasilitas rumah (khusus WNA) |
+| `facility_car` | `boolean` | default `false` | Section 7: Fasilitas mobil (khusus WNA) |
+| `bank_name` | `varchar(100)` | NULL | Section 7: Nama bank |
+| `bank_account_number` | `varchar(50)` | NULL | Section 7: Nomor rekening |
+| `employee_code` | `varchar(9)` | UNIQUE, NULL | Section 8: ID Karyawan (9 digit) |
+| `join_date` | `date` | NULL | Section 8: Tanggal masuk bekerja |
+| `resign_date` | `date` | NULL | Section 8: Tanggal berhenti bekerja |
+| `mpp_id` | `bigint unsigned` | FK → `master_mpps.id`, NULL, RESTRICT | Section 8: MPP |
+| `job_title_id` | `bigint unsigned` | FK → `master_job_titles.id`, NULL, RESTRICT | Section 8: Jabatan |
+| `payroll_branch` | `varchar(150)` | NULL | Section 8: Cabang penggajian |
+| `work_location` | `varchar(150)` | NULL | Section 8: Lokasi kerja |
 | `profile_completion_percentage` | `tinyint unsigned` | NOT NULL, default `0`, INDEX | Skor 0–100% |
 | `is_profile_complete` | `boolean` | NOT NULL, default `false`, INDEX | `true` jika skor = 100% |
 | `timestamps` | `timestamp` | NULL | |

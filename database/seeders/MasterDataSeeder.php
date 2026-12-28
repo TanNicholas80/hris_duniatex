@@ -8,7 +8,9 @@ use App\Models\MasterCountry;
 use App\Models\MasterEducationLevel;
 use App\Models\MasterEthnicity;
 use App\Models\MasterGender;
+use App\Models\MasterJobTitle;
 use App\Models\MasterMaritalStatus;
+use App\Models\MasterMpp;
 use App\Models\MasterNationality;
 use App\Models\MasterOccupation;
 use App\Models\MasterReligion;
@@ -273,6 +275,18 @@ class MasterDataSeeder extends Seeder
             ),
             ['name'],
             ['requires_custom_text', 'is_active', 'sort_order', 'updated_at']
+        );
+
+        MasterMpp::upsert(
+            $buildSimpleRows(['MPP', 'Non-MPP']),
+            ['name'],
+            ['is_active', 'sort_order', 'updated_at']
+        );
+
+        MasterJobTitle::upsert(
+            $buildSimpleRows(['Staff', 'Supervisor', 'Koordinator', 'Manager', 'Factory Manager', 'General Manager', 'VP', 'Direktur']),
+            ['name'],
+            ['is_active', 'sort_order', 'updated_at']
         );
     }
 }

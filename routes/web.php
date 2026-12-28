@@ -42,6 +42,8 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         Route::put('/work-histories', [ProfileController::class, 'updateWorkHistories'])->name('work-histories.update');
         Route::put('/organizations', [ProfileController::class, 'updateOrganizations'])->name('organizations.update');
         Route::put('/additional', [ProfileController::class, 'updateAdditional'])->name('additional.update');
+        Route::put('/contract', [ProfileController::class, 'updateContract'])->name('contract.update');
+        Route::put('/employment-status', [ProfileController::class, 'updateEmploymentStatus'])->name('employment-status.update');
     });
 
     // Authorized Private Document Serving (Photo & KTP)
@@ -70,6 +72,8 @@ Route::middleware(['auth', 'active'])->group(function (): void {
             Route::put('/{user}/profile/work-histories', [AdminEmployeeProfileController::class, 'updateWorkHistories'])->name('profile.work-histories.update');
             Route::put('/{user}/profile/organizations', [AdminEmployeeProfileController::class, 'updateOrganizations'])->name('profile.organizations.update');
             Route::put('/{user}/profile/additional', [AdminEmployeeProfileController::class, 'updateAdditional'])->name('profile.additional.update');
+            Route::put('/{user}/profile/contract', [AdminEmployeeProfileController::class, 'updateContract'])->name('profile.contract.update');
+            Route::put('/{user}/profile/employment-status', [AdminEmployeeProfileController::class, 'updateEmploymentStatus'])->name('profile.employment-status.update');
 
             // Single Employee Exports
             Route::get('/{user}/export/pdf', [EmployeeExportController::class, 'pdf'])->name('export.pdf');

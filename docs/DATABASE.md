@@ -149,7 +149,9 @@ Relasi `1:1` terhadap `users` (`user_id` UNIQUE, `cascadeOnDelete()`). Semua FK 
 
 ## 3. Daftar PHP 8.3 Enums (`app/Enums/`)
 
-- `UserRole`: `admin`, `karyawan`
+- `UserRole`:
+  - **Akses Admin** (*My Profile*, *User Management*, *Master Data Management*): `super_admin` (Super Admin), `it_division` (IT Division), `hr_manager` (HR Manager), `personalia` (Personalia), `admin_personalia` (Admin Personalia)
+  - **Akses My Profile saja**: `owner` (Owner), `direktur` (Direktur), `koordinator_akunting` (Koordinator Akunting), `vp_scm` (VP SCM), `vp_quality` (VP Quality), `factory_manager` (Factory Manager), `payroll` (Payroll), `karyawan` (Karyawan)
 - `FamilyGroup`: `asal`, `inti`
 - `FamilyRelation`: `ayah`, `ibu`, `saudara`, `pasangan`, `anak`
 - `FamilyMaritalStatus`: `M` (Menikah), `BM` (Belum Menikah)

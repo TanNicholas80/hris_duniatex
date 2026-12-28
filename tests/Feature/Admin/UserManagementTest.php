@@ -82,12 +82,12 @@ class UserManagementTest extends TestCase
             ->put(route('admin.users.update', $dewi), [
                 'name' => 'Dewi Lestari Updated',
                 'email' => 'dewi@hris.local',
-                'role' => UserRole::Admin->value,
+                'role' => UserRole::HrManager->value,
                 'is_active' => '1',
             ])
             ->assertRedirect(route('admin.users.index'));
 
-        $this->assertSame(UserRole::Admin, $dewi->fresh()->role);
+        $this->assertSame(UserRole::HrManager, $dewi->fresh()->role);
 
         // Toggle active
         $this->actingAs($admin)
@@ -131,7 +131,7 @@ class UserManagementTest extends TestCase
             ->assertSessionHas('error');
 
         $soleAdmin->refresh();
-        $this->assertSame(UserRole::Admin, $soleAdmin->role);
+        $this->assertSame(UserRole::SuperAdmin, $soleAdmin->role);
         $this->assertTrue($soleAdmin->is_active);
     }
 

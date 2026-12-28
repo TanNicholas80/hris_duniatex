@@ -16,9 +16,9 @@ class AdminUserSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'admin@hris.local'],
             [
-                'name' => 'Administrator HRIS',
+                'name' => 'Super Admin HRIS',
                 'password' => Hash::make('password123'),
-                'role' => UserRole::Admin,
+                'role' => UserRole::SuperAdmin,
                 'is_active' => true,
             ]
         );

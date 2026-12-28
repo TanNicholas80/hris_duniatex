@@ -26,7 +26,7 @@ class DeleteUserAction
             }
 
             if ($lockedTarget->isAdmin() && $lockedTarget->is_active) {
-                $activeAdminCount = User::where('role', UserRole::Admin)
+                $activeAdminCount = User::whereIn('role', UserRole::adminValues())
                     ->where('is_active', true)
                     ->lockForUpdate()
                     ->count();

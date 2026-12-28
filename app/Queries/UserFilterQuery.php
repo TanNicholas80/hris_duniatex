@@ -33,7 +33,7 @@ class UserFilterQuery
                         });
                 });
             })
-            ->when(in_array($role, [UserRole::Admin->value, UserRole::Karyawan->value], true), function (Builder $query) use ($role): void {
+            ->when(UserRole::tryFrom($role) !== null, function (Builder $query) use ($role): void {
                 $query->where('role', $role);
             })
             ->when($status === 'active', fn (Builder $query): Builder => $query->where('is_active', true))

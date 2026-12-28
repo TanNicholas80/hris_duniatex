@@ -81,7 +81,7 @@ class UserController extends Controller
         $nextRole = UserRole::from((string) $validated['role']);
         $nextActive = $request->boolean('is_active');
 
-        if ($actor->id === $user->id && ($nextRole !== UserRole::Admin || ! $nextActive)) {
+        if ($actor->id === $user->id && (! $nextRole->isAdmin() || ! $nextActive)) {
             return back()
                 ->withInput()
                 ->with('error', 'Anda tidak dapat menonaktifkan atau mencabut role Admin pada akun Anda sendiri.');
@@ -90,8 +90,8 @@ class UserController extends Controller
         $updated = DB::transaction(function () use ($user, $validated, $nextRole, $nextActive): bool {
             $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
 
-            if ($lockedUser->isAdmin() && $lockedUser->is_active && ($nextRole !== UserRole::Admin || ! $nextActive)) {
-                $activeAdmins = User::where('role', UserRole::Admin)
+            if ($lockedUser->isAdmin() && $lockedUser->is_active && (! $nextRole->isAdmin() || ! $nextActive)) {
+                $activeAdmins = User::whereIn('role', UserRole::adminValues())
                     ->where('is_active', true)
                     ->lockForUpdate()
                     ->count();
@@ -136,7 +136,7 @@ class UserController extends Controller
             $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
 
             if ($lockedUser->isAdmin() && $lockedUser->is_active) {
-                $activeAdmins = User::where('role', UserRole::Admin)
+                $activeAdmins = User::whereIn('role', UserRole::adminValues())
                     ->where('is_active', true)
                     ->lockForUpdate()
                     ->count();

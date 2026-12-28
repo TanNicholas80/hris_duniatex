@@ -62,7 +62,7 @@ class DatabaseSchemaAndSeederTest extends TestCase
         $karyawan = User::where('email', 'karyawan@hris.local')->first();
 
         $this->assertNotNull($admin);
-        $this->assertSame(UserRole::Admin, $admin->role);
+        $this->assertSame(UserRole::SuperAdmin, $admin->role);
         $this->assertTrue($admin->isAdmin());
         $this->assertTrue($admin->is_active);
 

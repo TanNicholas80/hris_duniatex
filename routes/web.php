@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Http\Controllers\Admin\MasterDataController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\EmployeeDocumentController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -28,8 +30,20 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
     Route::put('/password', [PasswordController::class, 'update'])->name('password.update');
 
-    // Placeholder routes — wired to full controllers in Tasks 6 & 7
-    Route::get('/profile', fn () => response('My Profile Placeholder'))->name('profile.edit');
+    // My Profile (6 Sections)
+    Route::prefix('profile')->name('profile.')->group(function (): void {
+        Route::get('/', [ProfileController::class, 'edit'])->name('edit');
+        Route::put('/identity', [ProfileController::class, 'updateIdentity'])->name('identity.update');
+        Route::put('/family', [ProfileController::class, 'updateFamily'])->name('family.update');
+        Route::put('/education-skills', [ProfileController::class, 'updateEducationSkills'])->name('education-skills.update');
+        Route::put('/work-histories', [ProfileController::class, 'updateWorkHistories'])->name('work-histories.update');
+        Route::put('/organizations', [ProfileController::class, 'updateOrganizations'])->name('organizations.update');
+        Route::put('/additional', [ProfileController::class, 'updateAdditional'])->name('additional.update');
+    });
+
+    // Authorized Private Document Serving (Photo & KTP)
+    Route::get('/employees/{user}/files/{type}', [EmployeeDocumentController::class, 'show'])
+        ->name('employees.files.show');
 
     Route::middleware('admin')->name('admin.')->group(function (): void {
         Route::get('/users', fn () => response('User Management Placeholder'))->name('users.index');

@@ -32,4 +32,19 @@ class UserPolicy
     {
         return $actor->isAdmin() && $actor->id !== $target->id;
     }
+
+    public function viewProfile(User $actor, User $target): bool
+    {
+        return $actor->isAdmin() || $actor->id === $target->id;
+    }
+
+    public function updateProfile(User $actor, User $target): bool
+    {
+        return $actor->isAdmin() || $actor->id === $target->id;
+    }
+
+    public function viewDocument(User $actor, User $target): bool
+    {
+        return $actor->isAdmin() || $actor->id === $target->id;
+    }
 }

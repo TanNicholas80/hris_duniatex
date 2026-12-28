@@ -1,0 +1,120 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests\Profile;
+
+use App\Models\MasterNationality;
+use App\Models\MasterReligion;
+use App\Models\User;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class UpdateIdentityRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        /** @var User|null $target */
+        $target = $this->route('user') ?? $this->user();
+
+        return $this->user() !== null && $target !== null && $this->user()->can('updateProfile', $target);
+    }
+
+    /**
+     * @return array<string, array<int, mixed>>
+     */
+    public function rules(): array
+    {
+        /** @var User $target */
+        $target = $this->route('user') ?? $this->user();
+        $profileId = $target->profile?->id;
+
+        $religion = $this->filled('religion_id') ? MasterReligion::find($this->integer('religion_id')) : null;
+        $nationality = $this->filled('nationality_id') ? MasterNationality::find($this->integer('nationality_id')) : null;
+
+        $validBinaryImage = static function (string $attribute, mixed $value, \Closure $fail): void {
+            if (! $value instanceof \Illuminate\Http\UploadedFile || ! $value->isValid()) {
+                return;
+            }
+
+            $info = @getimagesize($value->getRealPath());
+            if ($info === false || ! in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
+                $fail('File yang diunggah bukan gambar valid (JPG, PNG, atau WEBP).');
+            }
+        };
+
+        return [
+            'photo' => ['nullable', 'file', 'image', 'mimetypes:image/jpeg,image/png,image/webp', 'mimes:jpg,jpeg,png,webp', 'max:10240', $validBinaryImage],
+            'full_name' => ['required', 'string', 'max:255'],
+            'ktp_number' => [
+                'required',
+                'digits:16',
+                Rule::unique('employee_profiles', 'ktp_number')->ignore($profileId),
+            ],
+            'ktp_file' => ['nullable', 'file', 'image', 'mimetypes:image/jpeg,image/png,image/webp', 'mimes:jpg,jpeg,png,webp', 'max:10240', $validBinaryImage],
+            'birth_place' => ['required', 'string', 'max:120'],
+            'birth_date' => ['required', 'date', 'before:today'],
+            'domicile_address' => ['required', 'string', 'max:1000'],
+            'phone_number' => ['required', 'string', 'regex:/^[0-9+\-\s]{8,20}$/'],
+            'home_phone' => ['nullable', 'string', 'regex:/^[0-9+\-\s]{6,20}$/'],
+            'emergency_contact_name' => ['required', 'string', 'max:255'],
+            'emergency_contact_phone' => ['required', 'string', 'regex:/^[0-9+\-\s]{8,20}$/'],
+            'emergency_contact_relation' => ['required', 'string', 'max:100'],
+            'gender_id' => ['required', 'integer', 'exists:master_genders,id'],
+            'religion_id' => ['required', 'integer', 'exists:master_religions,id'],
+            'religion_other' => [
+                Rule::requiredIf((bool) $religion?->requires_custom_text),
+                'nullable',
+                'string',
+                'max:100',
+            ],
+            'nationality_id' => ['required', 'integer', 'exists:master_nationalities,id'],
+            'country_id' => [
+                Rule::requiredIf((bool) $nationality?->requires_country),
+                'nullable',
+                'integer',
+                'exists:master_countries,id',
+            ],
+            'ethnicity_id' => ['required', 'integer', 'exists:master_ethnicities,id'],
+            'child_order' => ['nullable', 'integer', 'min:1', 'max:30'],
+            'marital_status_id' => ['required', 'integer', 'exists:master_marital_statuses,id'],
+            'marriage_date' => ['nullable', 'date'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'photo.image' => 'Foto harus berupa file gambar (JPG, PNG, atau WEBP).',
+            'photo.mimes' => 'Format foto harus JPG, JPEG, PNG, atau WEBP.',
+            'photo.max' => 'Ukuran file foto maksimal 10MB sebelum dikompresi.',
+            'ktp_file.image' => 'Scan KTP harus berupa file gambar (JPG, PNG, atau WEBP).',
+            'ktp_file.mimes' => 'Format scan KTP harus JPG, JPEG, PNG, atau WEBP.',
+            'ktp_file.max' => 'Ukuran file scan KTP maksimal 10MB sebelum dikompresi.',
+            'ktp_number.required' => 'Nomor KTP wajib diisi.',
+            'ktp_number.digits' => 'Nomor KTP harus tepat 16 digit angka.',
+            'ktp_number.unique' => 'Nomor KTP tersebut sudah terdaftar pada karyawan lain.',
+            'full_name.required' => 'Nama lengkap wajib diisi.',
+            'birth_place.required' => 'Tempat lahir wajib diisi.',
+            'birth_date.required' => 'Tanggal lahir wajib diisi.',
+            'birth_date.before' => 'Tanggal lahir harus sebelum hari ini.',
+            'domicile_address.required' => 'Alamat domisili wajib diisi.',
+            'phone_number.required' => 'No HP wajib diisi.',
+            'phone_number.regex' => 'Format No HP tidak valid.',
+            'home_phone.regex' => 'Format Telp Rumah tidak valid.',
+            'emergency_contact_name.required' => 'Nama kontak darurat wajib diisi.',
+            'emergency_contact_phone.required' => 'Telepon kontak darurat wajib diisi.',
+            'emergency_contact_relation.required' => 'Hubungan kontak darurat wajib diisi.',
+            'gender_id.required' => 'Jenis kelamin wajib dipilih.',
+            'religion_id.required' => 'Agama wajib dipilih.',
+            'religion_other.required' => 'Keterangan agama lainnya wajib diisi.',
+            'nationality_id.required' => 'Kewarganegaraan wajib dipilih.',
+            'country_id.required' => 'Negara asal wajib dipilih untuk WNA.',
+            'ethnicity_id.required' => 'Suku bangsa wajib dipilih.',
+            'marital_status_id.required' => 'Status pernikahan wajib dipilih.',
+        ];
+    }
+}

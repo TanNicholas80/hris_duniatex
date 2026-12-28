@@ -23,7 +23,7 @@ class ImageCompressionService
         string $type,
         ?string $oldPath = null,
     ): string {
-        $maxDimension = $type === 'ktp' ? 1600 : 1200;
+        $maxDimension = in_array($type, ['ktp', 'kk'], true) ? 1600 : 1200;
 
         $manager = ImageManager::usingDriver(GdDriver::class);
         $image = $manager->decodePath($file->getRealPath());

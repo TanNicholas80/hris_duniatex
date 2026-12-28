@@ -32,6 +32,9 @@
                 <table class="kv">
                     <tr><td class="label">Nama Lengkap</td><td>{{ $profile?->full_name ?? $user->name }}</td></tr>
                     <tr><td class="label">No KTP</td><td>{{ $profile?->ktp_number ?? '-' }}</td></tr>
+                    <tr><td class="label">No KK</td><td>{{ $profile?->kk_number ?? '-' }}</td></tr>
+                    <tr><td class="label">No BPJS Kesehatan</td><td>{{ $profile?->bpjs_kesehatan_number ?? '-' }}</td></tr>
+                    <tr><td class="label">No BPJS Tenaga Kerja</td><td>{{ $profile?->bpjs_ketenagakerjaan_number ?? '-' }}</td></tr>
                     <tr><td class="label">Tempat, Tanggal Lahir</td><td>{{ $profile?->birth_place ?? '-' }}, {{ $profile?->birth_date?->format('d/m/Y') ?? '-' }}</td></tr>
                     <tr><td class="label">Jenis Kelamin</td><td>{{ $profile?->gender?->name ?? '-' }}</td></tr>
                     <tr><td class="label">Agama</td><td>{{ $profile?->religionDisplay() ?? '-' }}</td></tr>

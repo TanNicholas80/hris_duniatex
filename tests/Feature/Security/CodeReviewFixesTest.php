@@ -61,8 +61,10 @@ class CodeReviewFixesTest extends TestCase
         @unlink($xlsxPath);
 
         $this->assertFalse($hasFormulaCell, 'Excel export must never emit FormulaCell instances.');
+        $domicileIndex = array_search('Alamat Domisili', $identityRows[0], true);
+        $this->assertIsInt($domicileIndex);
         $this->assertSame("'=SUM(A1:A10)", $identityRows[1][0]);
-        $this->assertSame("'+1+1", $identityRows[1][8]);
+        $this->assertSame("'+1+1", $identityRows[1][$domicileIndex]);
     }
 
     public function test_blade_x_data_safely_encodes_old_input_with_single_quotes(): void

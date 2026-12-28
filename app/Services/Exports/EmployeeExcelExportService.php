@@ -53,7 +53,7 @@ class EmployeeExcelExportService
                 $writer->getCurrentSheet()->setName('Identitas & Keterangan');
                 $writer->addRow($this->safeRow([
                     'Nama', 'Email', 'Role', 'Status Akun', 'Kelengkapan (%)',
-                    'No KTP', 'Tempat Lahir', 'Tanggal Lahir', 'Alamat Domisili',
+                    'No KTP', 'No KK', 'No BPJS Kesehatan', 'No BPJS Tenaga Kerja', 'Tempat Lahir', 'Tanggal Lahir', 'Alamat Domisili',
                     'No HP', 'Telp Rumah', 'Kontak Darurat - Nama', 'Kontak Darurat - Telp', 'Kontak Darurat - Hubungan',
                     'Jenis Kelamin', 'Agama', 'Kewarganegaraan', 'Suku Bangsa', 'Anak Nomor', 'Status Pernikahan', 'Tanggal Menikah',
                     'Berat Badan (KG)', 'Merokok', 'Gangguan Penglihatan', 'Keterangan Penglihatan',
@@ -81,6 +81,9 @@ class EmployeeExcelExportService
                         $user->is_active ? 'Aktif' : 'Nonaktif',
                         $p?->profile_completion_percentage ?? 0,
                         $p?->ktp_number ?? '-',
+                        $p?->kk_number ?? '-',
+                        $p?->bpjs_kesehatan_number ?? '-',
+                        $p?->bpjs_ketenagakerjaan_number ?? '-',
                         $p?->birth_place ?? '-',
                         $p?->birth_date?->format('Y-m-d') ?? '-',
                         $p?->domicile_address ?? '-',

@@ -81,6 +81,10 @@ Relasi `1:1` terhadap `users` (`user_id` UNIQUE, `cascadeOnDelete()`). Semua FK 
 | `full_name` | `varchar(255)` | NULL | Nama lengkap |
 | `ktp_number` | `varchar(16)` | UNIQUE, NULL | 16 digit numerik (VARCHAR agar 0 terjaga) |
 | `ktp_path` | `varchar(255)` | NULL | Path scan KTP di disk `local` (`private`) |
+| `kk_number` | `varchar(16)` | NULL | 16 digit Nomor Kartu Keluarga |
+| `kk_path` | `varchar(255)` | NULL | Path scan KK di disk `local` (`private`) |
+| `bpjs_kesehatan_number` | `varchar(30)` | NULL | Nomor BPJS Kesehatan |
+| `bpjs_ketenagakerjaan_number` | `varchar(30)` | NULL | Nomor BPJS Tenaga Kerja |
 | `birth_place` | `varchar(120)` | NULL | Tempat lahir |
 | `birth_date` | `date` | NULL | Tanggal lahir |
 | `domicile_address` | `text` | NULL | Alamat domisili |

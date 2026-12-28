@@ -48,6 +48,10 @@ Dihitung otomatis dan disimpan di `employee_profiles` (`profile_completion_perce
 | Nama | Text (`full_name`) | Required, string, max:255. Disinkronkan ke `users.name`. |
 | No KTP | Text numerik (`ktp_number`) | Required, `digits:16`, unique pada `employee_profiles` (abaikan user target). |
 | Scan/Foto KTP | File Upload (`ktp_file`) | Optional saat update; `image`, MIME `jpg,jpeg,png,webp`, max input `10240` KB → dikompresi server ke **≤ 2MB** (`max-width: 1600px`, JPEG), disimpan privat. |
+| No KK | Text numerik (`kk_number`) | Nullable, `digits:16`. |
+| Scan/Foto KK | File Upload (`kk_file`) | Optional saat update; `image`, MIME `jpg,jpeg,png,webp`, max input `10240` KB → dikompresi server ke **≤ 2MB** (`max-width: 1600px`, JPEG), disimpan privat. |
+| No BPJS Kesehatan | Text numerik (`bpjs_kesehatan_number`) | Nullable, regex `^[0-9]{8,20}$`. |
+| No BPJS Tenaga Kerja | Text numerik (`bpjs_ketenagakerjaan_number`) | Nullable, regex `^[0-9]{8,20}$`. |
 | Tempat Lahir | Text (`birth_place`) | Required, max:120. |
 | Tanggal Lahir | Date (`birth_date`) | Required, date, before:today. |
 | Alamat Domisili | Textarea (`domicile_address`) | Required, max:1000. |

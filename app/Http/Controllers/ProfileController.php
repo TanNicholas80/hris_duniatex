@@ -58,6 +58,7 @@ class ProfileController extends Controller
             $request->validated(),
             $request->file('photo'),
             $request->file('ktp_file'),
+            $request->file('kk_file'),
         );
 
         return redirect()

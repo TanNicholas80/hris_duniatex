@@ -82,7 +82,13 @@ class AdminEmployeeProfileController extends Controller
 
     public function updateIdentity(UpdateIdentityRequest $request, User $user, UpdateIdentityAction $action): RedirectResponse
     {
-        $action->execute($user, $request->validated(), $request->file('photo'), $request->file('ktp_file'));
+        $action->execute(
+            $user,
+            $request->validated(),
+            $request->file('photo'),
+            $request->file('ktp_file'),
+            $request->file('kk_file'),
+        );
 
         return redirect()
             ->route('admin.users.profile.edit', ['user' => $user, 'tab' => 'identity'])

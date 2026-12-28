@@ -23,8 +23,8 @@
         @csrf
         @method('PUT')
 
-        {{-- Upload Foto & Scan KTP --}}
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 p-4 rounded-xl bg-slate-50 border border-slate-200">
+        {{-- Upload Foto, Scan KTP & Scan KK --}}
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 p-4 rounded-xl bg-slate-50 border border-slate-200">
             <div>
                 <label for="photo" class="block text-sm font-semibold text-slate-800 mb-1">
                     Foto Profil <span class="text-xs font-normal text-slate-500">(Otomatis kompres ≤ 2MB)</span>
@@ -78,12 +78,43 @@
                     <p class="mt-1 text-xs text-brand-700">{{ $message }}</p>
                 @enderror
             </div>
+
+            <div>
+                <label for="kk_file" class="block text-sm font-semibold text-slate-800 mb-1">
+                    Upload Scan / Foto KK <span class="text-xs font-normal text-slate-500">(Privat &amp; kompres ≤ 2MB)</span>
+                </label>
+                @if ($profile?->kk_path)
+                    <div class="mb-2.5 flex items-center gap-3">
+                        <a
+                            href="{{ route('employees.files.show', ['user' => $targetUser, 'type' => 'kk']) }}"
+                            target="_blank"
+                            class="text-xs font-semibold text-brand-700 hover:underline"
+                        >
+                            Lihat Scan KK Tersimpan
+                        </a>
+                        <x-ui.badge variant="success">Sudah Terunggah</x-ui.badge>
+                    </div>
+                @endif
+                <input
+                    id="kk_file"
+                    name="kk_file"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 cursor-pointer"
+                >
+                @error('kk_file')
+                    <p class="mt-1 text-xs text-brand-700">{{ $message }}</p>
+                @enderror
+            </div>
         </div>
 
         {{-- Data Pribadi --}}
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <x-ui.input label="Nama Lengkap" name="full_name" :value="$profile?->full_name ?? $targetUser->name" required />
             <x-ui.input label="No KTP (16 Digit)" name="ktp_number" :value="$profile?->ktp_number" maxlength="16" inputmode="numeric" class="tabular-nums" required />
+            <x-ui.input label="No KK (16 Digit)" name="kk_number" :value="$profile?->kk_number" maxlength="16" inputmode="numeric" class="tabular-nums" />
+            <x-ui.input label="No BPJS Kesehatan" name="bpjs_kesehatan_number" :value="$profile?->bpjs_kesehatan_number" maxlength="20" inputmode="numeric" class="tabular-nums" />
+            <x-ui.input label="No BPJS Tenaga Kerja" name="bpjs_ketenagakerjaan_number" :value="$profile?->bpjs_ketenagakerjaan_number" maxlength="20" inputmode="numeric" class="tabular-nums" />
 
             <x-ui.select label="Jenis Kelamin" name="gender_id" required>
                 <option value="">-- Pilih Jenis Kelamin --</option>

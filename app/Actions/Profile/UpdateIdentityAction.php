@@ -30,6 +30,7 @@ class UpdateIdentityAction
         array $data,
         ?UploadedFile $photo = null,
         ?UploadedFile $ktpFile = null,
+        ?UploadedFile $kkFile = null,
     ): EmployeeProfile {
         $newlyStoredPaths = [];
         $pathsToDeleteAfterCommit = [];
@@ -40,6 +41,7 @@ class UpdateIdentityAction
                 $data,
                 $photo,
                 $ktpFile,
+                $kkFile,
                 &$newlyStoredPaths,
                 &$pathsToDeleteAfterCommit,
             ): EmployeeProfile {
@@ -68,11 +70,25 @@ class UpdateIdentityAction
                     }
                 }
 
+                $kkPath = $profile->kk_path;
+                if ($kkFile !== null) {
+                    $oldKk = $profile->kk_path;
+                    $kkPath = $this->imageCompressionService->compressAndStore($kkFile, $user->id, 'kk');
+                    $newlyStoredPaths[] = $kkPath;
+                    if ($oldKk !== null && $oldKk !== '') {
+                        $pathsToDeleteAfterCommit[] = $oldKk;
+                    }
+                }
+
                 $profile->update([
                     'photo_path' => $photoPath,
                     'full_name' => trim((string) $data['full_name']),
                     'ktp_number' => trim((string) $data['ktp_number']),
                     'ktp_path' => $ktpPath,
+                    'kk_number' => filled($data['kk_number'] ?? null) ? trim((string) $data['kk_number']) : null,
+                    'kk_path' => $kkPath,
+                    'bpjs_kesehatan_number' => filled($data['bpjs_kesehatan_number'] ?? null) ? trim((string) $data['bpjs_kesehatan_number']) : null,
+                    'bpjs_ketenagakerjaan_number' => filled($data['bpjs_ketenagakerjaan_number'] ?? null) ? trim((string) $data['bpjs_ketenagakerjaan_number']) : null,
                     'birth_place' => trim((string) $data['birth_place']),
                     'birth_date' => $data['birth_date'],
                     'domicile_address' => trim((string) $data['domicile_address']),

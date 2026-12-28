@@ -3,7 +3,7 @@
     :heading="'Detail Profil Karyawan'"
     :subheading="$targetUser->name.' · '.$targetUser->email"
 >
-    <div x-data="{ ktpModalOpen: false }" class="space-y-5">
+    <div x-data="{ ktpModalOpen: false, kkModalOpen: false }" class="space-y-5">
         {{-- Header Action Bar --}}
         <div class="flex flex-wrap items-center justify-between gap-3">
             <x-ui.button :href="route('admin.users.index')" variant="secondary" size="sm">&larr; Kembali ke User Management</x-ui.button>
@@ -37,11 +37,22 @@
                     @else
                         <p class="text-xs text-slate-400 text-center">Scan KTP belum diunggah</p>
                     @endif
+
+                    @if ($profile?->kk_path)
+                        <x-ui.button type="button" variant="secondary" size="sm" class="w-full" @click="kkModalOpen = true">
+                            Lihat Scan KK
+                        </x-ui.button>
+                    @else
+                        <p class="text-xs text-slate-400 text-center">Scan KK belum diunggah</p>
+                    @endif
                 </div>
 
                 <dl class="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3 text-sm">
                     <div><dt class="text-xs text-slate-500">Nama Lengkap</dt><dd class="font-semibold text-slate-900">{{ $profile?->full_name ?? $targetUser->name }}</dd></div>
                     <div><dt class="text-xs text-slate-500">No KTP</dt><dd class="font-semibold text-slate-900 tabular-nums">{{ $profile?->ktp_number ?? '—' }}</dd></div>
+                    <div><dt class="text-xs text-slate-500">No KK</dt><dd class="font-semibold text-slate-900 tabular-nums">{{ $profile?->kk_number ?? '—' }}</dd></div>
+                    <div><dt class="text-xs text-slate-500">No BPJS Kesehatan</dt><dd class="font-medium text-slate-900 tabular-nums">{{ $profile?->bpjs_kesehatan_number ?? '—' }}</dd></div>
+                    <div><dt class="text-xs text-slate-500">No BPJS Tenaga Kerja</dt><dd class="font-medium text-slate-900 tabular-nums">{{ $profile?->bpjs_ketenagakerjaan_number ?? '—' }}</dd></div>
                     <div><dt class="text-xs text-slate-500">Jenis Kelamin</dt><dd class="font-medium text-slate-900">{{ $profile?->gender?->name ?? '—' }}</dd></div>
                     <div><dt class="text-xs text-slate-500">Tempat, Tanggal Lahir</dt><dd class="font-medium text-slate-900">{{ $profile?->birth_place ?? '—' }}, {{ $profile?->birth_date?->format('d/m/Y') ?? '—' }}</dd></div>
                     <div><dt class="text-xs text-slate-500">Agama</dt><dd class="font-medium text-slate-900">{{ $profile?->religionDisplay() ?? '—' }}</dd></div>
@@ -326,12 +337,22 @@
             </x-ui.card>
         </div>
 
-        {{-- Modal Preview Scan KTP --}}
+        {{-- Modal Preview Scan KTP & KK --}}
         @if ($profile?->ktp_path)
             <x-ui.modal show="ktpModalOpen" title="Scan KTP — {{ $targetUser->name }}" maxWidth="max-w-2xl">
                 <img
                     src="{{ route('employees.files.show', ['user' => $targetUser, 'type' => 'ktp']) }}"
                     alt="Scan KTP {{ $targetUser->name }}"
+                    class="w-full rounded-lg border border-slate-200"
+                >
+            </x-ui.modal>
+        @endif
+
+        @if ($profile?->kk_path)
+            <x-ui.modal show="kkModalOpen" title="Scan KK — {{ $targetUser->name }}" maxWidth="max-w-2xl">
+                <img
+                    src="{{ route('employees.files.show', ['user' => $targetUser, 'type' => 'kk']) }}"
+                    alt="Scan KK {{ $targetUser->name }}"
                     class="w-full rounded-lg border border-slate-200"
                 >
             </x-ui.modal>

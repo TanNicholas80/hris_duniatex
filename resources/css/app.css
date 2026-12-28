@@ -4,6 +4,31 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    /* Brand Merah–Putih Palette */
+    --color-brand-50: #fef2f2;
+    --color-brand-100: #fee2e2;
+    --color-brand-200: #fecaca;
+    --color-brand-300: #fca5a5;
+    --color-brand-400: #f87171;
+    --color-brand-500: #dc2626;
+    --color-brand-600: #c81e1e;
+    --color-brand-700: #9b1c1c;
+    --color-brand-800: #771d1d;
+    --color-brand-900: #5c1616;
+
+    /* Surfaces & Neutrals */
+    --color-surface: #ffffff;
+    --color-canvas: #f8fafc;
+    --color-border-subtle: #e2e8f0;
+    --color-ink-primary: #0f172a;
+    --color-ink-secondary: #475569;
+    --color-ink-muted: #64748b;
+
+    /* Typography */
+    --font-sans: 'Plus Jakarta Sans', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+[x-cloak] {
+    display: none !important;
 }

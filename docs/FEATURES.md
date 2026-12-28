@@ -1,0 +1,141 @@
+# Rincian Fitur (Feature Specifications) — HRIS Dashboard
+
+Dokumen ini merinci setiap modul, rute, field input, aturan validasi, dan perilaku antarmuka yang dibangun pada tahap awal.
+
+---
+
+## Fitur 1: Autentikasi, Sesi & Ubah Password
+
+### 1.1 Halaman Login (`GET /login`, `POST /login`)
+- **Tampilan:** Layout split-screen Merah–Putih (desktop) / card terpusat (mobile). Tidak ada tautan Daftar/Register.
+- **Field:**
+  - `email` (required, email)
+  - `password` (required, string; dilengkapi toggle tampilkan/sembunyikan)
+  - `remember` (optional, boolean)
+- **Aturan Bisnis:**
+  - Rate limit: maksimal 5 kali gagal login per menit per kombinasi `email + IP`.
+  - Cek `is_active`: jika `false`, login ditolak dengan pesan *"Akun Anda telah dinonaktifkan. Hubungi Admin HR."*
+  - Redirect sukses: `admin` → `/users`, `karyawan` → `/profile`.
+- **Middleware `active`:** Setiap request terautentikasi memverifikasi `auth()->user()->is_active`. Jika dinonaktifkan saat sesi masih hidup, sesi langsung di-invalidate dan diarahkan ke `/login`.
+
+### 1.2 Logout (`POST /logout`)
+- Menghapus sesi, meregenerasi CSRF token, dan mengarahkan kembali ke `/login`.
+
+### 1.3 Ubah Password Mandiri (`PUT /password`)
+- Tersedia untuk `admin` dan `karyawan` melalui modal di topbar.
+- Validasi: `current_password` (required, `current_password`), `password` (required, confirmed, min:8).
+
+---
+
+## Fitur 2: My Profile (6 Section — Shared Karyawan & Admin)
+
+Rute Karyawan/Diri Sendiri: `/profile` (GET + 6 endpoint PUT per section).  
+Rute Admin Edit Karyawan: `/users/{user}/profile/edit` (GET + 6 endpoint PUT per section).  
+Keduanya memakai Blade partial, FormRequest, dan Action yang sama.
+
+### Progress Kelengkapan Profil
+Dihitung otomatis dan disimpan di `employee_profiles` (`profile_completion_percentage` & `is_profile_complete`):
+- **Identitas Diri Lengkap** (field inti terisi + kondisional valid + Foto + KTP terunggah) = **55%**
+- **Susunan Keluarga** (≥ 1 anggota tercatat) = **15%**
+- **Pendidikan Formal** (≥ 1 jenjang tercatat) = **15%**
+- **Keterangan Lain** (Berat Badan & 3 pertanyaan kesehatan terisi) = **15%**
+- **Opsional** (tidak memblokir 100%): Kursus, Bahasa, Keluarga Inti, Riwayat Pekerjaan, Kegiatan Lain.
+
+### Section 1: Identitas Diri (`PUT .../identity`)
+| Field | Tipe Input | Validasi & Aturan |
+|---|---|---|
+| Foto | File Upload (`photo`) | Optional saat update; `image`, MIME `jpg,jpeg,png,webp`, max input `10240` KB → dikompresi server ke **≤ 2MB** (`max-width: 1200px`, JPEG), disimpan privat. |
+| Nama | Text (`full_name`) | Required, string, max:255. Disinkronkan ke `users.name`. |
+| No KTP | Text numerik (`ktp_number`) | Required, `digits:16`, unique pada `employee_profiles` (abaikan user target). |
+| Scan/Foto KTP | File Upload (`ktp_file`) | Optional saat update; `image`, MIME `jpg,jpeg,png,webp`, max input `10240` KB → dikompresi server ke **≤ 2MB** (`max-width: 1600px`, JPEG), disimpan privat. |
+| Tempat Lahir | Text (`birth_place`) | Required, max:120. |
+| Tanggal Lahir | Date (`birth_date`) | Required, date, before:today. |
+| Alamat Domisili | Textarea (`domicile_address`) | Required, max:1000. |
+| No HP | Tel/Numeric (`phone_number`) | Required, regex `^[0-9+\-\s]{8,20}$`. |
+| Telp Rumah | Tel/Numeric (`home_phone`) | Nullable, regex `^[0-9+\-\s]{6,20}$`. |
+| Kontak Darurat — Nama | Text (`emergency_contact_name`) | Required, max:255. |
+| Kontak Darurat — Telp | Tel/Numeric (`emergency_contact_phone`) | Required, regex `^[0-9+\-\s]{8,20}$`. |
+| Kontak Darurat — Hubungan | Text (`emergency_contact_relation`) | Required, max:100. |
+| Jenis Kelamin | Select (`gender_id`) | Required, exists `master_genders`. |
+| Agama | Select (`religion_id`) | Required, exists `master_religions`. |
+| Agama Lainnya *(Kondisional)* | Text (`religion_other`) | **Wajib diisi** jika `religion.requires_custom_text === true`; otomatis di-set `null` jika memilih agama lain. |
+| Kewarganegaraan | Select (`nationality_id`) | Required, exists `master_nationalities`. |
+| Negara Asal *(Kondisional)* | Searchable Select (`country_id`) | **Wajib diisi** (exists `master_countries`) jika `nationality.requires_country === true` (WNA); otomatis di-set `null` jika WNI. |
+| Suku Bangsa | Searchable Select (`ethnicity_id`) | Required, exists `master_ethnicities`. |
+| Anak Nomor | Number (`child_order`) | Nullable/Required integer min:1 max:30. |
+| Status | Select (`marital_status_id`) | Required, exists `master_marital_statuses`. |
+| Tahun Menikah | Date (`marriage_date`) | Nullable, date (selalu aktif sebagai field opsional). |
+
+### Section 2: Susunan Keluarga (`PUT .../family`)
+Dikelompokkan menjadi **Keluarga Asal** (`ayah`, `ibu`, `saudara` dinamis) dan **Keluarga Inti** (`pasangan`, `anak` dinamis):
+- `name`: **Auto CAPS LOCK** (`uppercase` di CSS/Alpine + `mb_strtoupper()` di server).
+- `gender_id`: Select dari Master Jenis Kelamin (`master_genders`).
+- `age`: Integer (0–120), nullable.
+- `education_level_id`: Select dari Master Pendidikan (`master_education_levels`), nullable.
+- `occupation`: Text max:150, nullable.
+- `marital_status`: Select `M` (Menikah) / `BM` (Belum Menikah), nullable.
+
+### Section 3: Pendidikan & Ketrampilan (`PUT .../education-skills`)
+1. **Pendidikan Formal (`educations[]`):** Baris jenjang `SD`, `SMP`, `SLTA`, `AKADEMI`, `UNIVERSITAS`, `PASCA SARJANA` (`school_name`, `major`, `gpa`, `start_year`, `end_year`). Baris yang nama sekolahnya kosong otomatis diabaikan saat simpan.
+2. **Kursus / Penataran (`courses[]`):** Baris dinamis (`course_name`, `year`, `duration`, `certificate_status` = `berijazah|tidak`, `funded_by`).
+3. **Bahasa Daerah & Bahasa Asing (`languages[]`):** Baris dinamis per tipe (`daerah` / `asing`) berisi `language_name` & `proficiency` (`aktif` / `pasif`).
+
+### Section 4: Riwayat Pekerjaan / Pengalaman (`PUT .../work-histories`)
+Blok dinamis tidak terbatas (default siap tambah):
+- `start_year` (Tahun Dari, required integer 1950–tahun sekarang+1)
+- `end_year` (Tahun Sampai, nullable integer ≥ `start_year`; kosong = masih bekerja)
+- `company_name_address` (Nama & Alamat Perusahaan, required)
+- `position` (Jabatan, required)
+- `salary_and_benefits` (Gaji & Tunjangan yang Diterima, nullable)
+- `reason_for_leaving` (Alasan Berhenti, nullable)
+
+### Section 5: Kegiatan Lain / Organisasi (`PUT .../organizations`)
+Subjudul: *Organisasi Politik – Sosial – Olah Raga – Kesenian – Kerohanian yang Diikuti*.
+Baris dinamis:
+- `organization_name` (Nama Organisasi, required)
+- `type` (Jenis: Politik, Sosial, Olah Raga, Kesenian, Kerohanian, atau lainnya)
+- `year` (Tahun, nullable integer)
+- `position` (Jabatan, nullable)
+- `is_active` (Masih Aktif / Tidak, boolean)
+
+### Section 6: Keterangan Lain (`PUT .../additional`)
+- `weight_kg`: Berat Badan (KG) — required numeric `20`–`300`.
+- `is_smoker`: Apakah Anda merokok? — required boolean (`Tidak` / `Iya`).
+- `has_vision_impairment`: Apakah Anda memiliki gangguan penglihatan? — required boolean (`Tidak` / `Iya`).
+  - `vision_impairment_detail`: **Wajib diisi** jika `Iya` (contoh: minus/silinder/plus/lainnya); otomatis di-set `null` jika `Tidak`.
+- `has_severe_illness`: Pernahkah Anda menderita sakit berat sampai dirawat di rumah sakit / menderita sakit yang lama sembuh? — required boolean (`Tidak` / `Iya`).
+  - `severe_illness_detail`: **Wajib diisi** jika `Iya`; otomatis di-set `null` jika `Tidak`.
+
+---
+
+## Fitur 3: User Management (Admin Only)
+
+- **Daftar User (`GET /users`):**
+  - 4 KPI Cards: Total User, Profil Lengkap, Belum Lengkap, Akun Nonaktif.
+  - Filter: Pencarian (`q` ke nama, email, No KTP), `role`, `status` (aktif/nonaktif), `completeness` (lengkap/belum).
+  - Tombol header: **+ Tambah User** dan **Ekspor Excel (Rekap)** (mengikuti parameter filter aktif).
+- **CRUD Akun (`create`, `store`, `edit`, `update`, `toggle-status`, `destroy`):**
+  - Proteksi: Admin dilarang menghapus, menonaktifkan, atau menurunkan role dirinya sendiri; juga dilarang menghapus/menonaktifkan satu-satunya Admin aktif tersisa.
+  - Hard Delete (`destroy`) menghapus data profil + seluruh relasi + direktori file privat `storage/app/private/employees/{user_id}/`.
+- **Detail & Edit Profil Karyawan:**
+  - `GET /users/{user}/profile`: Tampilan read-only 6 section lengkap + preview Foto & modal Scan KTP + tombol Edit, PDF, Excel.
+  - `GET /users/{user}/profile/edit`: Form editor 6 section bersama.
+- **Ekspor Data:**
+  - `GET /users/{user}/export/pdf`: Biodata 6 section bergaya formal Merah–Putih dengan foto ter-embed base64.
+  - `GET /users/{user}/export/excel`: `.xlsx` 7 sheet untuk 1 karyawan.
+  - `GET /users/export/excel`: `.xlsx` 7 sheet untuk seluruh user yang cocok dengan filter aktif.
+
+---
+
+## Fitur 4: Master Data Management (Admin Only)
+
+Rute seragam: `/master-data/{type}` dengan 7 tab:
+1. `genders` (Jenis Kelamin)
+2. `religions` (Agama — mendukung flag `requires_custom_text`)
+3. `nationalities` (Kewarganegaraan — mendukung flag `requires_country`)
+4. `countries` (Negara WNA — 240 negara, pagination + search)
+5. `ethnicities` (Suku Bangsa — 75 suku, pagination + search)
+6. `marital-statuses` (Status)
+7. `education-levels` (Pendidikan — 10 jenjang)
+
+Operasi: List + Search + Pagination, Tambah, Edit, Toggle Aktif/Nonaktif, Hapus (diblokir ramah jika sedang dipakai pada `employee_profiles` atau `employee_family_members`).

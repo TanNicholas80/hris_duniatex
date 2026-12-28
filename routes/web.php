@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Admin\MasterDataController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\PasswordController;
 use Illuminate\Http\RedirectResponse;
@@ -27,11 +28,18 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
     Route::put('/password', [PasswordController::class, 'update'])->name('password.update');
 
-    // Placeholder routes — wired to full controllers in Tasks 5, 6, 7
+    // Placeholder routes — wired to full controllers in Tasks 6 & 7
     Route::get('/profile', fn () => response('My Profile Placeholder'))->name('profile.edit');
 
     Route::middleware('admin')->name('admin.')->group(function (): void {
         Route::get('/users', fn () => response('User Management Placeholder'))->name('users.index');
-        Route::get('/master-data/{type?}', fn () => response('Master Data Placeholder'))->name('master-data.index');
+
+        Route::prefix('master-data')->name('master-data.')->group(function (): void {
+            Route::get('/{type?}', [MasterDataController::class, 'index'])->name('index');
+            Route::post('/{type}', [MasterDataController::class, 'store'])->name('store');
+            Route::put('/{type}/{id}', [MasterDataController::class, 'update'])->name('update');
+            Route::patch('/{type}/{id}/toggle-status', [MasterDataController::class, 'toggleStatus'])->name('toggle-status');
+            Route::delete('/{type}/{id}', [MasterDataController::class, 'destroy'])->name('destroy');
+        });
     });
 });

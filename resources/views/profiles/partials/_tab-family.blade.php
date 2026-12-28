@@ -1,4 +1,6 @@
 @php
+    $customOccupationIds = $masters['occupations']->where('requires_custom_text', true)->pluck('id')->values()->all();
+
     $existingMembers = old('members');
     if ($existingMembers === null) {
         $existingMembers = $targetUser->familyMembers->map(fn ($m): array => [
@@ -8,14 +10,15 @@
             'gender_id' => $m->gender_id ? (string) $m->gender_id : '',
             'age' => $m->age !== null ? (string) $m->age : '',
             'education_level_id' => $m->education_level_id ? (string) $m->education_level_id : '',
-            'occupation' => $m->occupation ?? '',
+            'occupation_id' => $m->occupation_id ? (string) $m->occupation_id : '',
+            'occupation_other' => $m->occupation_other ?? '',
             'marital_status' => $m->marital_status?->value ?? '',
         ])->values()->all();
 
         if ($existingMembers === []) {
             $existingMembers = [
-                ['family_group' => 'asal', 'relation' => 'ayah', 'name' => '', 'gender_id' => '', 'age' => '', 'education_level_id' => '', 'occupation' => '', 'marital_status' => 'M'],
-                ['family_group' => 'asal', 'relation' => 'ibu', 'name' => '', 'gender_id' => '', 'age' => '', 'education_level_id' => '', 'occupation' => '', 'marital_status' => 'M'],
+                ['family_group' => 'asal', 'relation' => 'ayah', 'name' => '', 'gender_id' => '', 'age' => '', 'education_level_id' => '', 'occupation_id' => '', 'occupation_other' => '', 'marital_status' => 'M'],
+                ['family_group' => 'asal', 'relation' => 'ibu', 'name' => '', 'gender_id' => '', 'age' => '', 'education_level_id' => '', 'occupation_id' => '', 'occupation_other' => '', 'marital_status' => 'M'],
             ];
         }
     }
@@ -28,6 +31,10 @@
         class="space-y-6"
         x-data="{
             members: @js($existingMembers),
+            customOccupationIds: @js(array_map('strval', $customOccupationIds)),
+            isCustomOccupation(id) {
+                return this.customOccupationIds.includes(String(id));
+            },
             addMember(group, relation) {
                 this.members.push({
                     family_group: group,
@@ -36,7 +43,8 @@
                     gender_id: '',
                     age: '',
                     education_level_id: '',
-                    occupation: '',
+                    occupation_id: '',
+                    occupation_other: '',
                     marital_status: 'BM'
                 });
             },
@@ -150,13 +158,30 @@
                             </select>
                         </div>
 
-                        <div class="sm:col-span-2 lg:col-span-6">
+                        <div class="sm:col-span-2 lg:col-span-3">
                             <label class="block text-xs font-medium text-slate-600 mb-1">Pekerjaan</label>
+                            <select
+                                :name="`members[${index}][occupation_id]`"
+                                x-model="member.occupation_id"
+                                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none"
+                            >
+                                <option value="">-- Pilih Pekerjaan --</option>
+                                @foreach ($masters['occupations'] as $occ)
+                                    <option value="{{ $occ->id }}">{{ $occ->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="sm:col-span-2 lg:col-span-3" x-show="isCustomOccupation(member.occupation_id)" x-cloak>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">
+                                Sebutkan Pekerjaan Lainnya <span class="text-brand-600">*</span>
+                            </label>
                             <input
                                 type="text"
-                                :name="`members[${index}][occupation]`"
-                                x-model="member.occupation"
-                                placeholder="Contoh: Pegawai Swasta / Pelajar / Ibu Rumah Tangga"
+                                :name="`members[${index}][occupation_other]`"
+                                x-model="member.occupation_other"
+                                :required="isCustomOccupation(member.occupation_id) && member.name.trim() !== ''"
+                                placeholder="Tuliskan jenis pekerjaan lainnya"
                                 class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none"
                             >
                         </div>

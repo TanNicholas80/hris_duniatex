@@ -40,6 +40,7 @@ class AdminEmployeeProfileController extends Controller
             'profile.maritalStatus',
             'familyMembers.gender',
             'familyMembers.educationLevel',
+            'familyMembers.occupationMaster',
             'educations',
             'courses',
             'languages',

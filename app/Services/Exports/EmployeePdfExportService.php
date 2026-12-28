@@ -24,6 +24,7 @@ class EmployeePdfExportService
             'profile.maritalStatus',
             'familyMembers.gender',
             'familyMembers.educationLevel',
+            'familyMembers.occupationMaster',
             'educations',
             'courses',
             'languages',

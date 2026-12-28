@@ -14,6 +14,7 @@ use App\Models\MasterEthnicity;
 use App\Models\MasterGender;
 use App\Models\MasterMaritalStatus;
 use App\Models\MasterNationality;
+use App\Models\MasterOccupation;
 use App\Models\MasterReligion;
 use App\Models\User;
 
@@ -33,6 +34,7 @@ class ProfileFormDataService
             'profile.maritalStatus',
             'familyMembers.gender',
             'familyMembers.educationLevel',
+            'familyMembers.occupationMaster',
             'educations',
             'courses',
             'languages',
@@ -43,6 +45,7 @@ class ProfileFormDataService
         $profile = $targetUser->profile;
         $familyGenderIds = $targetUser->familyMembers->pluck('gender_id')->filter()->unique()->all();
         $familyEducationIds = $targetUser->familyMembers->pluck('education_level_id')->filter()->unique()->all();
+        $familyOccupationIds = $targetUser->familyMembers->pluck('occupation_id')->filter()->unique()->all();
 
         $genders = MasterGender::query()
             ->where(function ($q) use ($profile, $familyGenderIds): void {
@@ -65,6 +68,16 @@ class ProfileFormDataService
             ->ordered()
             ->get();
 
+        $occupations = MasterOccupation::query()
+            ->where(function ($q) use ($familyOccupationIds): void {
+                $q->where('is_active', true);
+                if ($familyOccupationIds !== []) {
+                    $q->orWhereIn('id', $familyOccupationIds);
+                }
+            })
+            ->ordered()
+            ->get();
+
         return [
             'targetUser' => $targetUser,
             'profile' => $profile,
@@ -76,6 +89,7 @@ class ProfileFormDataService
                 'ethnicities' => MasterEthnicity::forSelection($profile?->ethnicity_id)->get(),
                 'maritalStatuses' => MasterMaritalStatus::forSelection($profile?->marital_status_id)->get(),
                 'educationLevels' => $educationLevels,
+                'occupations' => $occupations,
             ],
             'enums' => [
                 'familyMaritalStatuses' => FamilyMaritalStatus::cases(),

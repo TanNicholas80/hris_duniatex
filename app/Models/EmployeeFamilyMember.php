@@ -21,6 +21,8 @@ class EmployeeFamilyMember extends Model
         'gender_id',
         'age',
         'education_level_id',
+        'occupation_id',
+        'occupation_other',
         'occupation',
         'marital_status',
     ];
@@ -52,5 +54,28 @@ class EmployeeFamilyMember extends Model
     public function educationLevel(): BelongsTo
     {
         return $this->belongsTo(MasterEducationLevel::class, 'education_level_id');
+    }
+
+    /** @return BelongsTo<MasterOccupation, $this> */
+    public function occupationMaster(): BelongsTo
+    {
+        return $this->belongsTo(MasterOccupation::class, 'occupation_id');
+    }
+
+    public function occupationDisplay(): ?string
+    {
+        if ($this->relationLoaded('occupationMaster') && $this->occupationMaster !== null) {
+            if ($this->occupationMaster->requires_custom_text && filled($this->occupation_other)) {
+                return $this->occupationMaster->name.' ('.$this->occupation_other.')';
+            }
+
+            return $this->occupationMaster->name;
+        }
+
+        if (filled($this->occupation_other)) {
+            return $this->occupation_other;
+        }
+
+        return filled($this->occupation) ? $this->occupation : null;
     }
 }

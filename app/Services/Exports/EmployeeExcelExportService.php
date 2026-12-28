@@ -30,6 +30,7 @@ class EmployeeExcelExportService
             'profile.maritalStatus',
             'familyMembers.gender',
             'familyMembers.educationLevel',
+            'familyMembers.occupationMaster',
             'educations',
             'courses',
             'languages',
@@ -107,7 +108,7 @@ class EmployeeExcelExportService
                             $m->gender?->name ?? '-',
                             $m->age ?? '-',
                             $m->educationLevel?->name ?? '-',
-                            $m->occupation ?? '-',
+                            $m->occupationDisplay() ?? '-',
                             $m->marital_status?->value ?? '-',
                         ]));
                     }

@@ -64,7 +64,7 @@
                     <td>{{ $m->gender?->name ?? '-' }}</td>
                     <td>{{ $m->age ?? '-' }}</td>
                     <td>{{ $m->educationLevel?->name ?? '-' }}</td>
-                    <td>{{ $m->occupation ?? '-' }}</td>
+                    <td>{{ $m->occupationDisplay() ?? '-' }}</td>
                     <td>{{ $m->marital_status?->value ?? '-' }}</td>
                 </tr>
             @empty

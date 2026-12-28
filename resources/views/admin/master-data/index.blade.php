@@ -1,7 +1,7 @@
 <x-layouts.app
     title="Master Data Management"
     heading="Master Data Management"
-    subheading="Kelola data referensi dropdown karyawan (Jenis Kelamin, Agama, Kewarganegaraan, Negara WNA, Suku Bangsa, Status, Pendidikan)."
+    subheading="Kelola data referensi dropdown karyawan (Jenis Kelamin, Agama, Kewarganegaraan, Negara WNA, Suku Bangsa, Status, Pendidikan, Pekerjaan)."
 >
     <div
         x-data="{

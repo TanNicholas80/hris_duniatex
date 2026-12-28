@@ -72,7 +72,8 @@ Dikelompokkan menjadi **Keluarga Asal** (`ayah`, `ibu`, `saudara` dinamis) dan *
 - `gender_id`: Select dari Master Jenis Kelamin (`master_genders`).
 - `age`: Integer (0–120), nullable.
 - `education_level_id`: Select dari Master Pendidikan (`master_education_levels`), nullable.
-- `occupation`: Text max:150, nullable.
+- `occupation_id`: Select dari Master Pekerjaan (`master_occupations`, 108 jenis pekerjaan), nullable.
+- `occupation_other` *(Kondisional)*: **Wajib diisi** jika pekerjaan yang dipilih memiliki `requires_custom_text === true` (`Lainnya`); otomatis di-set `null` jika memilih pekerjaan lain.
 - `marital_status`: Select `M` (Menikah) / `BM` (Belum Menikah), nullable.
 
 ### Section 3: Pendidikan & Ketrampilan (`PUT .../education-skills`)
@@ -129,7 +130,7 @@ Baris dinamis:
 
 ## Fitur 4: Master Data Management (Admin Only)
 
-Rute seragam: `/master-data/{type}` dengan 7 tab:
+Rute seragam: `/master-data/{type}` dengan 8 tab:
 1. `genders` (Jenis Kelamin)
 2. `religions` (Agama — mendukung flag `requires_custom_text`)
 3. `nationalities` (Kewarganegaraan — mendukung flag `requires_country`)
@@ -137,5 +138,6 @@ Rute seragam: `/master-data/{type}` dengan 7 tab:
 5. `ethnicities` (Suku Bangsa — 75 suku, pagination + search)
 6. `marital-statuses` (Status)
 7. `education-levels` (Pendidikan — 10 jenjang)
+8. `occupations` (Pekerjaan — 108 pekerjaan, mendukung flag `requires_custom_text` untuk *Lainnya*)
 
 Operasi: List + Search + Pagination, Tambah, Edit, Toggle Aktif/Nonaktif, Hapus (diblokir ramah jika sedang dipakai pada `employee_profiles` atau `employee_family_members`).

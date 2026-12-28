@@ -19,7 +19,7 @@ Selalu gunakan Action dan Blade partial bersama (`profiles.partials._editor`) un
 1. **Identitas Diri (`employee_profiles`)**: Foto (≤ 2MB), Nama (sync ke `users.name`), No KTP (16 digit `VARCHAR`), Scan KTP (≤ 2MB), Tempat/Tanggal Lahir, Alamat Domisili, No HP, Telp Rumah, Kontak Darurat (Nama/Telp/Hubungan), Jenis Kelamin, Agama (+ `religion_other` jika `requires_custom_text = true`), Kewarganegaraan (+ `country_id` jika `requires_country = true`), Suku Bangsa, Anak Nomor, Status, Tahun Menikah (`marriage_date`, selalu opsional).
 2. **Susunan Keluarga (`employee_family_members`)**: Kelompok `asal` (`ayah`, `ibu`, `saudara`) dan `inti` (`pasangan`, `anak`).
    - **WAJIB:** Normalisasi `name` ke huruf kapital (`mb_strtoupper`) di Action & tampilkan `uppercase` di UI.
-   - `gender_id` → `master_genders`, `education_level_id` → `master_education_levels`.
+   - `gender_id` → `master_genders`, `education_level_id` → `master_education_levels`, `occupation_id` → `master_occupations` (+ `occupation_other` wajib diisi jika `requires_custom_text = true`, dibersihkan jadi `null` jika tidak).
 3. **Pendidikan & Ketrampilan**: Pendidikan Formal (`employee_educations`), Kursus/Penataran (`employee_courses`), Bahasa Daerah & Asing (`employee_languages`).
 4. **Riwayat Pekerjaan (`employee_work_histories`)**: Blok dinamis (Tahun Dari/Sampai, Perusahaan & Alamat, Jabatan, Gaji & Tunjangan, Alasan Berhenti).
 5. **Kegiatan Lain (`employee_organizations`)**: Organisasi Politik/Sosial/Olah Raga/Kesenian/Kerohanian (Nama, Jenis, Tahun, Jabatan, Masih Aktif/Tidak).
@@ -42,8 +42,8 @@ Dipanggil otomatis di setiap akhir Action simpan profil:
 - `is_profile_complete = ($percentage === 100)`.
 - Riwayat Pekerjaan, Kursus, Bahasa, dan Kegiatan Lain bersifat opsional agar *fresh graduate* tetap bisa mencapai 100%.
 
-## 4. Tujuh Tabel Master Data
+## 4. Delapan Tabel Master Data
 
-`master_genders`, `master_religions`, `master_nationalities`, `master_countries`, `master_ethnicities`, `master_marital_statuses`, `master_education_levels`.
+`master_genders`, `master_religions`, `master_nationalities`, `master_countries`, `master_ethnicities`, `master_marital_statuses`, `master_education_levels`, `master_occupations`.
 - Jangan izinkan hapus jika masih dipakai di `employee_profiles` atau `employee_family_members`.
 - Pada dropdown edit profil, tampilkan semua opsi `is_active = true` **ditambah** ID yang sedang tersimpan di profil user agar nilai historis tidak hilang.

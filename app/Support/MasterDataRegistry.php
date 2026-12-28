@@ -12,6 +12,7 @@ use App\Models\MasterEthnicity;
 use App\Models\MasterGender;
 use App\Models\MasterMaritalStatus;
 use App\Models\MasterNationality;
+use App\Models\MasterOccupation;
 use App\Models\MasterReligion;
 use Illuminate\Database\Eloquent\Model;
 
@@ -107,6 +108,17 @@ final class MasterDataRegistry
                 'flag_label' => null,
                 'references' => [
                     ['model' => EmployeeFamilyMember::class, 'column' => 'education_level_id'],
+                ],
+            ],
+            'occupations' => [
+                'slug' => 'occupations',
+                'label' => 'Pekerjaan',
+                'table' => 'master_occupations',
+                'model' => MasterOccupation::class,
+                'flag_column' => 'requires_custom_text',
+                'flag_label' => 'Tampilkan Input Teks Bebas (mis. Lainnya)',
+                'references' => [
+                    ['model' => EmployeeFamilyMember::class, 'column' => 'occupation_id'],
                 ],
             ],
         ];

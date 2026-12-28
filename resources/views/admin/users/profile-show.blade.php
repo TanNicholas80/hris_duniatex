@@ -86,7 +86,7 @@
                                 <td class="px-4 py-2.5">{{ $m->gender?->name ?? '—' }}</td>
                                 <td class="px-4 py-2.5 tabular-nums">{{ $m->age ?? '—' }}</td>
                                 <td class="px-4 py-2.5">{{ $m->educationLevel?->name ?? '—' }}</td>
-                                <td class="px-4 py-2.5">{{ $m->occupation ?? '—' }}</td>
+                                <td class="px-4 py-2.5">{{ $m->occupationDisplay() ?? '—' }}</td>
                                 <td class="px-4 py-2.5">{{ $m->marital_status?->value ?? '—' }}</td>
                             </tr>
                         @empty

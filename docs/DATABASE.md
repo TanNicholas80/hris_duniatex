@@ -1,7 +1,7 @@
 # Desain Database — HRIS Dashboard
 
 **Engine:** MySQL 8+ (`hris_db` di lokal/produksi; SQLite `:memory:` pada PHPUnit).  
-**Total Tabel Domain:** 14 tabel (1 `users` + 7 `master_*` + 6 `employee_*`).
+**Total Tabel Domain:** 15 tabel (1 `users` + 8 `master_*` + 6 `employee_*`).
 
 ---
 
@@ -25,6 +25,7 @@ erDiagram
     master_ethnicities ||--o{ employee_profiles : "ethnicity_id"
     master_marital_statuses ||--o{ employee_profiles : "marital_status_id"
     master_education_levels ||--o{ employee_family_members : "education_level_id"
+    master_occupations ||--o{ employee_family_members : "occupation_id"
 ```
 
 ---
@@ -63,6 +64,7 @@ Semua tabel master memiliki struktur dasar seragam:
 | `master_ethnicities` | — | 75 suku bangsa Indonesia unik dari Excel |
 | `master_marital_statuses` | — | 4 (`Belum Menikah`, `Menikah`, `Cerai Hidup`, `Cerai Mati`) |
 | `master_education_levels` | — | 10 (`Tidak / belum sekolah` s.d. `Strata III`) |
+| `master_occupations` | `requires_custom_text` (`boolean`, default `false`) | 108 (`Belum/Tidak Bekerja` s.d. `Jiaosheng` + `Lainnya` dengan flag `true`) |
 
 ---
 

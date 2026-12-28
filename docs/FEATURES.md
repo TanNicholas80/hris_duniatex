@@ -134,8 +134,9 @@ Menyesuaikan status kewarganegaraan karyawan pada Identitas Diri (`WNI` vs `WNA`
 - `resign_date`: Tanggal Berhenti Bekerja (`date`, nullable).
 - `mpp_id`: Select dari Master MPP (`master_mpps`).
 - `job_title_id`: Select dari Master Jabatan (`master_job_titles`).
-- `payroll_branch`: Cabang Penggajian.
-- `work_location`: Lokasi Kerja.
+- `payroll_plant_id`: Cabang Penggajian — Select dari Master Plant (`master_plants`).
+- `work_plant_id`: Lokasi Kerja — Select dari Master Plant (`master_plants`).
+- `is_blacklisted`: Black List — checklist (`boolean`, default `false`).
 
 ---
 
@@ -160,7 +161,7 @@ Menyesuaikan status kewarganegaraan karyawan pada Identitas Diri (`WNI` vs `WNA`
 
 ## Fitur 4: Master Data Management (Admin Only)
 
-Rute seragam: `/master-data/{type}` dengan 10 tab:
+Rute seragam: `/master-data/{type}` dengan 11 tab:
 1. `genders` (Jenis Kelamin)
 2. `religions` (Agama — mendukung flag `requires_custom_text`)
 3. `nationalities` (Kewarganegaraan — mendukung flag `requires_country`)
@@ -171,5 +172,6 @@ Rute seragam: `/master-data/{type}` dengan 10 tab:
 8. `occupations` (Pekerjaan — 108 pekerjaan, mendukung flag `requires_custom_text` untuk *Lainnya*)
 9. `mpps` (MPP)
 10. `job-titles` (Jabatan)
+11. `plants` (Plant)
 
 Operasi: List + Search + Pagination, Tambah, Edit, Toggle Aktif/Nonaktif, Hapus (diblokir ramah jika sedang dipakai pada `employee_profiles` atau `employee_family_members`).

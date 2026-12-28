@@ -30,6 +30,8 @@ class EmployeeExcelExportService
             'profile.maritalStatus',
             'profile.mpp',
             'profile.jobTitle',
+            'profile.payrollPlant',
+            'profile.workPlant',
             'familyMembers.gender',
             'familyMembers.educationLevel',
             'familyMembers.occupationMaster',
@@ -69,7 +71,7 @@ class EmployeeExcelExportService
                     'Kontrak - Akomodasi Tiket (WNA)', 'Kontrak - Fasilitas Rumah', 'Kontrak - Fasilitas Mobil',
                     'Kontrak - Nama Bank', 'Kontrak - No Rekening',
                     'ID Karyawan (9 Digit)', 'Tgl Masuk Bekerja', 'Tgl Berhenti Bekerja',
-                    'MPP', 'Jabatan', 'Cabang Penggajian', 'Lokasi Kerja',
+                    'MPP', 'Jabatan', 'Cabang Penggajian', 'Lokasi Kerja', 'Black List',
                 ]));
 
                 foreach ($users as $user) {
@@ -140,8 +142,9 @@ class EmployeeExcelExportService
                         $p?->resign_date?->format('Y-m-d') ?? '-',
                         $p?->mpp?->name ?? '-',
                         $p?->jobTitle?->name ?? '-',
-                        $p?->payroll_branch ?? '-',
-                        $p?->work_location ?? '-',
+                        $p?->payrollPlant?->name ?? $p?->payroll_branch ?? '-',
+                        $p?->workPlant?->name ?? $p?->work_location ?? '-',
+                        $p?->is_blacklisted ? 'Ya' : 'Tidak',
                     ]));
                 }
 

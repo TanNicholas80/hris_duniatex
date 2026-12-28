@@ -24,6 +24,8 @@ class EmployeePdfExportService
             'profile.maritalStatus',
             'profile.mpp',
             'profile.jobTitle',
+            'profile.payrollPlant',
+            'profile.workPlant',
             'familyMembers.gender',
             'familyMembers.educationLevel',
             'familyMembers.occupationMaster',

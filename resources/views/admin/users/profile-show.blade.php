@@ -327,11 +327,21 @@
                     </div>
                     <div>
                         <dt class="text-xs text-slate-500">Cabang Penggajian</dt>
-                        <dd class="font-semibold text-slate-900">{{ $profile?->payroll_branch ?? '—' }}</dd>
+                        <dd class="font-semibold text-slate-900">{{ $profile?->payrollPlant?->name ?? $profile?->payroll_branch ?? '—' }}</dd>
                     </div>
-                    <div class="sm:col-span-2">
+                    <div>
                         <dt class="text-xs text-slate-500">Lokasi Kerja</dt>
-                        <dd class="font-semibold text-slate-900">{{ $profile?->work_location ?? '—' }}</dd>
+                        <dd class="font-semibold text-slate-900">{{ $profile?->workPlant?->name ?? $profile?->work_location ?? '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs text-slate-500">Black List</dt>
+                        <dd class="mt-0.5">
+                            @if ($profile?->is_blacklisted)
+                                <x-ui.badge variant="danger">Ya (Black List)</x-ui.badge>
+                            @else
+                                <x-ui.badge variant="neutral">Tidak</x-ui.badge>
+                            @endif
+                        </dd>
                     </div>
                 </dl>
             </x-ui.card>

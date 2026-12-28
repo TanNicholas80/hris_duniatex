@@ -47,8 +47,9 @@ class UpdateEmploymentStatusRequest extends FormRequest
             'resign_date' => ['nullable', 'date', 'after_or_equal:join_date'],
             'mpp_id' => ['required', 'integer', $activeOrHistorical('master_mpps', $profile?->mpp_id)],
             'job_title_id' => ['required', 'integer', $activeOrHistorical('master_job_titles', $profile?->job_title_id)],
-            'payroll_branch' => ['required', 'string', 'max:150'],
-            'work_location' => ['required', 'string', 'max:150'],
+            'payroll_plant_id' => ['required', 'integer', $activeOrHistorical('master_plants', $profile?->payroll_plant_id)],
+            'work_plant_id' => ['required', 'integer', $activeOrHistorical('master_plants', $profile?->work_plant_id)],
+            'is_blacklisted' => ['nullable', 'boolean'],
         ];
     }
 
@@ -65,8 +66,8 @@ class UpdateEmploymentStatusRequest extends FormRequest
             'resign_date.after_or_equal' => 'Tanggal berhenti bekerja harus sama atau setelah tanggal masuk.',
             'mpp_id.required' => 'MPP wajib dipilih.',
             'job_title_id.required' => 'Jabatan wajib dipilih.',
-            'payroll_branch.required' => 'Cabang penggajian wajib diisi.',
-            'work_location.required' => 'Lokasi kerja wajib diisi.',
+            'payroll_plant_id.required' => 'Cabang penggajian (Plant) wajib dipilih.',
+            'work_plant_id.required' => 'Lokasi kerja (Plant) wajib dipilih.',
         ];
     }
 }

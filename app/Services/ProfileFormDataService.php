@@ -17,6 +17,7 @@ use App\Models\MasterMaritalStatus;
 use App\Models\MasterMpp;
 use App\Models\MasterNationality;
 use App\Models\MasterOccupation;
+use App\Models\MasterPlant;
 use App\Models\MasterReligion;
 use App\Models\User;
 
@@ -36,6 +37,8 @@ class ProfileFormDataService
             'profile.maritalStatus',
             'profile.mpp',
             'profile.jobTitle',
+            'profile.payrollPlant',
+            'profile.workPlant',
             'familyMembers.gender',
             'familyMembers.educationLevel',
             'familyMembers.occupationMaster',
@@ -82,6 +85,17 @@ class ProfileFormDataService
             ->ordered()
             ->get();
 
+        $plantIds = array_values(array_filter([$profile?->payroll_plant_id, $profile?->work_plant_id]));
+        $plants = MasterPlant::query()
+            ->where(function ($q) use ($plantIds): void {
+                $q->where('is_active', true);
+                if ($plantIds !== []) {
+                    $q->orWhereIn('id', $plantIds);
+                }
+            })
+            ->ordered()
+            ->get();
+
         return [
             'targetUser' => $targetUser,
             'profile' => $profile,
@@ -96,6 +110,7 @@ class ProfileFormDataService
                 'occupations' => $occupations,
                 'mpps' => MasterMpp::forSelection($profile?->mpp_id)->get(),
                 'jobTitles' => MasterJobTitle::forSelection($profile?->job_title_id)->get(),
+                'plants' => $plants,
             ],
             'enums' => [
                 'familyMaritalStatuses' => FamilyMaritalStatus::cases(),

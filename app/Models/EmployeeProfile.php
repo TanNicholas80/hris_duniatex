@@ -90,8 +90,11 @@ class EmployeeProfile extends Model
         'resign_date',
         'mpp_id',
         'job_title_id',
+        'payroll_plant_id',
+        'work_plant_id',
         'payroll_branch',
         'work_location',
+        'is_blacklisted',
         'profile_completion_percentage',
         'is_profile_complete',
     ];
@@ -127,6 +130,7 @@ class EmployeeProfile extends Model
             'facility_car' => 'boolean',
             'join_date' => 'date',
             'resign_date' => 'date',
+            'is_blacklisted' => 'boolean',
             'profile_completion_percentage' => 'integer',
             'is_profile_complete' => 'boolean',
         ];
@@ -184,6 +188,18 @@ class EmployeeProfile extends Model
     public function jobTitle(): BelongsTo
     {
         return $this->belongsTo(MasterJobTitle::class, 'job_title_id');
+    }
+
+    /** @return BelongsTo<MasterPlant, $this> */
+    public function payrollPlant(): BelongsTo
+    {
+        return $this->belongsTo(MasterPlant::class, 'payroll_plant_id');
+    }
+
+    /** @return BelongsTo<MasterPlant, $this> */
+    public function workPlant(): BelongsTo
+    {
+        return $this->belongsTo(MasterPlant::class, 'work_plant_id');
     }
 
     public function religionDisplay(): ?string

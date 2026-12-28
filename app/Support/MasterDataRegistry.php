@@ -15,6 +15,7 @@ use App\Models\MasterMaritalStatus;
 use App\Models\MasterMpp;
 use App\Models\MasterNationality;
 use App\Models\MasterOccupation;
+use App\Models\MasterPlant;
 use App\Models\MasterReligion;
 use Illuminate\Database\Eloquent\Model;
 
@@ -143,6 +144,18 @@ final class MasterDataRegistry
                 'flag_label' => null,
                 'references' => [
                     ['model' => EmployeeProfile::class, 'column' => 'job_title_id'],
+                ],
+            ],
+            'plants' => [
+                'slug' => 'plants',
+                'label' => 'Plant',
+                'table' => 'master_plants',
+                'model' => MasterPlant::class,
+                'flag_column' => null,
+                'flag_label' => null,
+                'references' => [
+                    ['model' => EmployeeProfile::class, 'column' => 'payroll_plant_id'],
+                    ['model' => EmployeeProfile::class, 'column' => 'work_plant_id'],
                 ],
             ],
         ];

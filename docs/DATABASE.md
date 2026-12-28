@@ -1,7 +1,7 @@
 # Desain Database — HRIS Dashboard
 
 **Engine:** MySQL 8+ (`hris_db` di lokal/produksi; SQLite `:memory:` pada PHPUnit).  
-**Total Tabel Domain:** 17 tabel (1 `users` + 10 `master_*` + 6 `employee_*`).
+**Total Tabel Domain:** 18 tabel (1 `users` + 11 `master_*` + 6 `employee_*`).
 
 ---
 
@@ -67,6 +67,7 @@ Semua tabel master memiliki struktur dasar seragam:
 | `master_occupations` | `requires_custom_text` (`boolean`, default `false`) | 108 (`Belum/Tidak Bekerja` s.d. `Jiaosheng` + `Lainnya` dengan flag `true`) |
 | `master_mpps` | — | 2 (`MPP`, `Non-MPP`) |
 | `master_job_titles` | — | 8 (`Staff` s.d. `Direktur`) |
+| `master_plants` | — | 4 (`Kantor Pusat`, `Plant 1`, `Plant 2`, `Plant 3`) |
 
 ---
 
@@ -144,8 +145,11 @@ Relasi `1:1` terhadap `users` (`user_id` UNIQUE, `cascadeOnDelete()`). Semua FK 
 | `resign_date` | `date` | NULL | Section 8: Tanggal berhenti bekerja |
 | `mpp_id` | `bigint unsigned` | FK → `master_mpps.id`, NULL, RESTRICT | Section 8: MPP |
 | `job_title_id` | `bigint unsigned` | FK → `master_job_titles.id`, NULL, RESTRICT | Section 8: Jabatan |
-| `payroll_branch` | `varchar(150)` | NULL | Section 8: Cabang penggajian |
-| `work_location` | `varchar(150)` | NULL | Section 8: Lokasi kerja |
+| `payroll_plant_id` | `bigint unsigned` | FK → `master_plants.id`, NULL, RESTRICT | Section 8: Cabang penggajian (Master Plant) |
+| `work_plant_id` | `bigint unsigned` | FK → `master_plants.id`, NULL, RESTRICT | Section 8: Lokasi kerja (Master Plant) |
+| `payroll_branch` | `varchar(150)` | NULL | Cache nama plant cabang penggajian |
+| `work_location` | `varchar(150)` | NULL | Cache nama plant lokasi kerja |
+| `is_blacklisted` | `boolean` | default `false` | Section 8: Checklist Black List |
 | `profile_completion_percentage` | `tinyint unsigned` | NOT NULL, default `0`, INDEX | Skor 0–100% |
 | `is_profile_complete` | `boolean` | NOT NULL, default `false`, INDEX | `true` jika skor = 100% |
 | `timestamps` | `timestamp` | NULL | |

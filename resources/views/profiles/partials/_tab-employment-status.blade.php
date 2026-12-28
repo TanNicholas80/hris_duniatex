@@ -1,4 +1,4 @@
-<x-ui.card title="8. Status Karyawan" subtitle="Data kepegawaian internal: ID Karyawan 9 digit, tanggal kerja, MPP, jabatan, cabang penggajian, dan lokasi kerja.">
+<x-ui.card title="8. Status Karyawan" subtitle="Data kepegawaian internal: ID Karyawan 9 digit, tanggal kerja, MPP, jabatan, cabang penggajian &amp; lokasi kerja (Master Plant), serta status Black List.">
     <form method="POST" action="{{ $routes['employment'] }}" class="space-y-6">
         @csrf
         @method('PUT')
@@ -48,22 +48,36 @@
                 @endforeach
             </x-ui.select>
 
-            <x-ui.input
-                label="Cabang Penggajian"
-                name="payroll_branch"
-                :value="$profile?->payroll_branch"
-                placeholder="Contoh: Kantor Pusat Jakarta"
-                required
-            />
+            <x-ui.select label="Cabang Penggajian (Master Plant)" name="payroll_plant_id" required>
+                <option value="">-- Pilih Plant --</option>
+                @foreach ($masters['plants'] as $item)
+                    <option value="{{ $item->id }}" @selected((string) old('payroll_plant_id', $profile?->payroll_plant_id) === (string) $item->id)>
+                        {{ $item->name }}
+                    </option>
+                @endforeach
+            </x-ui.select>
 
-            <div class="md:col-span-2 lg:col-span-3">
-                <x-ui.input
-                    label="Lokasi Kerja"
-                    name="work_location"
-                    :value="$profile?->work_location"
-                    placeholder="Contoh: Gedung A Lantai 3 / Pabrik Solo"
-                    required
-                />
+            <x-ui.select label="Lokasi Kerja (Master Plant)" name="work_plant_id" required>
+                <option value="">-- Pilih Plant --</option>
+                @foreach ($masters['plants'] as $item)
+                    <option value="{{ $item->id }}" @selected((string) old('work_plant_id', $profile?->work_plant_id) === (string) $item->id)>
+                        {{ $item->name }}
+                    </option>
+                @endforeach
+            </x-ui.select>
+
+            <div class="md:col-span-2 flex items-end pb-2">
+                <input type="hidden" name="is_blacklisted" value="0">
+                <label class="inline-flex items-center gap-2.5 rounded-lg border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-800 cursor-pointer">
+                    <input
+                        type="checkbox"
+                        name="is_blacklisted"
+                        value="1"
+                        @checked((bool) old('is_blacklisted', $profile?->is_blacklisted))
+                        class="rounded border-slate-300 text-brand-600 focus:ring-brand-600"
+                    >
+                    <span>Black List</span>
+                </label>
             </div>
         </div>
 

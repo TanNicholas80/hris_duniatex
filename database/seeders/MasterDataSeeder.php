@@ -13,6 +13,7 @@ use App\Models\MasterMaritalStatus;
 use App\Models\MasterMpp;
 use App\Models\MasterNationality;
 use App\Models\MasterOccupation;
+use App\Models\MasterPlant;
 use App\Models\MasterReligion;
 use Illuminate\Database\Seeder;
 
@@ -285,6 +286,12 @@ class MasterDataSeeder extends Seeder
 
         MasterJobTitle::upsert(
             $buildSimpleRows(['Staff', 'Supervisor', 'Koordinator', 'Manager', 'Factory Manager', 'General Manager', 'VP', 'Direktur']),
+            ['name'],
+            ['is_active', 'sort_order', 'updated_at']
+        );
+
+        MasterPlant::upsert(
+            $buildSimpleRows(['Kantor Pusat', 'Plant 1', 'Plant 2', 'Plant 3']),
             ['name'],
             ['is_active', 'sort_order', 'updated_at']
         );

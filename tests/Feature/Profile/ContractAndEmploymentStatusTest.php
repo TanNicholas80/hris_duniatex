@@ -7,6 +7,7 @@ namespace Tests\Feature\Profile;
 use App\Models\MasterJobTitle;
 use App\Models\MasterMpp;
 use App\Models\MasterNationality;
+use App\Models\MasterPlant;
 use App\Models\User;
 use Database\Seeders\MasterDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -16,7 +17,7 @@ class ContractAndEmploymentStatusTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_admin_can_manage_mpp_and_job_title_masters_and_cannot_delete_in_use(): void
+    public function test_admin_can_manage_mpp_job_title_and_plant_masters_and_cannot_delete_in_use(): void
     {
         $this->seed(MasterDataSeeder::class);
         $admin = User::factory()->admin()->create();
@@ -24,20 +25,26 @@ class ContractAndEmploymentStatusTest extends TestCase
 
         $mpp = MasterMpp::firstOrFail();
         $jobTitle = MasterJobTitle::firstOrFail();
+        $plant = MasterPlant::firstOrFail();
 
         $this->actingAs($admin)->get('/master-data/mpps')->assertOk()->assertSee($mpp->name);
         $this->actingAs($admin)->get('/master-data/job-titles')->assertOk()->assertSee($jobTitle->name);
+        $this->actingAs($admin)->get('/master-data/plants')->assertOk()->assertSee($plant->name);
 
         $employee->profile()->create([
             'mpp_id' => $mpp->id,
             'job_title_id' => $jobTitle->id,
+            'payroll_plant_id' => $plant->id,
+            'work_plant_id' => $plant->id,
         ]);
 
         $this->actingAs($admin)->delete("/master-data/mpps/{$mpp->id}")->assertRedirect()->assertSessionHas('error');
         $this->actingAs($admin)->delete("/master-data/job-titles/{$jobTitle->id}")->assertRedirect()->assertSessionHas('error');
+        $this->actingAs($admin)->delete("/master-data/plants/{$plant->id}")->assertRedirect()->assertSessionHas('error');
 
         $this->assertDatabaseHas('master_mpps', ['id' => $mpp->id]);
         $this->assertDatabaseHas('master_job_titles', ['id' => $jobTitle->id]);
+        $this->assertDatabaseHas('master_plants', ['id' => $plant->id]);
     }
 
     public function test_contract_section_adapts_to_wni_and_wna_and_clears_wna_fields_for_wni(): void
@@ -98,12 +105,13 @@ class ContractAndEmploymentStatusTest extends TestCase
         $this->assertSame('Mandiri', $profile->bank_name);
     }
 
-    public function test_employment_status_section_validates_nine_digit_id_and_persists_all_fields(): void
+    public function test_employment_status_section_validates_nine_digit_id_and_persists_plant_and_blacklist(): void
     {
         $this->seed(MasterDataSeeder::class);
         $user = User::factory()->karyawan()->create();
         $mpp = MasterMpp::firstOrFail();
         $jobTitle = MasterJobTitle::firstOrFail();
+        $plant = MasterPlant::firstOrFail();
 
         // Invalid 8-digit employee_code must fail
         $this->actingAs($user)
@@ -112,8 +120,9 @@ class ContractAndEmploymentStatusTest extends TestCase
                 'join_date' => '2025-03-01',
                 'mpp_id' => $mpp->id,
                 'job_title_id' => $jobTitle->id,
-                'payroll_branch' => 'Jakarta Pusat',
-                'work_location' => 'Head Office',
+                'payroll_plant_id' => $plant->id,
+                'work_plant_id' => $plant->id,
+                'is_blacklisted' => true,
             ])
             ->assertSessionHasErrors('employee_code');
 
@@ -125,17 +134,19 @@ class ContractAndEmploymentStatusTest extends TestCase
                 'resign_date' => null,
                 'mpp_id' => $mpp->id,
                 'job_title_id' => $jobTitle->id,
-                'payroll_branch' => 'Jakarta Pusat',
-                'work_location' => 'Head Office',
+                'payroll_plant_id' => $plant->id,
+                'work_plant_id' => $plant->id,
+                'is_blacklisted' => true,
             ])
             ->assertRedirect(route('profile.edit', ['tab' => 'employment']))
             ->assertSessionHas('success');
 
         $profile = $user->profile()->firstOrFail();
         $this->assertSame('001234567', $profile->employee_code);
-        $this->assertSame('Jakarta Pusat', $profile->payroll_branch);
-        $this->assertSame('Head Office', $profile->work_location);
         $this->assertSame($mpp->id, $profile->mpp_id);
         $this->assertSame($jobTitle->id, $profile->job_title_id);
+        $this->assertSame($plant->id, $profile->payroll_plant_id);
+        $this->assertSame($plant->id, $profile->work_plant_id);
+        $this->assertTrue($profile->is_blacklisted);
     }
 }

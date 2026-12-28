@@ -12,8 +12,8 @@
         enctype="multipart/form-data"
         class="space-y-6"
         x-data="{
-            religionId: '{{ $selectedReligionId ?? '' }}',
-            nationalityId: '{{ $selectedNationalityId ?? '' }}',
+            religionId: @js((string) ($selectedReligionId ?? '')),
+            nationalityId: @js((string) ($selectedNationalityId ?? '')),
             customReligionIds: @js(array_map('strval', $customReligionIds)),
             countryNationalityIds: @js(array_map('strval', $countryNationalityIds)),
             get showReligionOther() { return this.customReligionIds.includes(String(this.religionId)); },

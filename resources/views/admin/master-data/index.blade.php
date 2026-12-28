@@ -7,7 +7,7 @@
         x-data="{
             createOpen: {{ $errors->any() && old('_form_mode') === 'create' ? 'true' : 'false' }},
             editOpen: {{ $errors->any() && old('_form_mode') === 'edit' ? 'true' : 'false' }},
-            editAction: '{{ old('_edit_action', '') }}',
+            editAction: @js((string) old('_edit_action', '')),
             editName: @js(old('name', '')),
             editSortOrder: @js(old('sort_order', 0)),
             editFlag: {{ old($currentConfig['flag_column'] ?? '_none') ? 'true' : 'false' }},
@@ -114,7 +114,7 @@
                                         <form
                                             method="POST"
                                             action="{{ route('admin.master-data.destroy', ['type' => $currentType, 'id' => $item->id]) }}"
-                                            onsubmit="return confirm('Hapus data {{ addslashes($item->name) }}?')"
+                                            @submit.prevent="if (confirm(@js('Hapus data '.$item->name.'?'))) $el.submit()"
                                         >
                                             @csrf
                                             @method('DELETE')

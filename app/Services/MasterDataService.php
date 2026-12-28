@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Support\MasterDataRegistry;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\QueryException;
 
 class MasterDataService
 {
@@ -114,7 +115,15 @@ class MasterDataService
             return false;
         }
 
-        $record->delete();
+        try {
+            $record->delete();
+        } catch (QueryException $e) {
+            if ($e->getCode() === '23000') {
+                return false;
+            }
+
+            throw $e;
+        }
 
         return true;
     }

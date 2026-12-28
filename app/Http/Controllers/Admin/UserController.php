@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Queries\UserFilterQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
@@ -80,35 +81,47 @@ class UserController extends Controller
         $nextRole = UserRole::from((string) $validated['role']);
         $nextActive = $request->boolean('is_active');
 
-        // Self-demote / self-deactivate protection
         if ($actor->id === $user->id && ($nextRole !== UserRole::Admin || ! $nextActive)) {
             return back()
                 ->withInput()
                 ->with('error', 'Anda tidak dapat menonaktifkan atau mencabut role Admin pada akun Anda sendiri.');
         }
 
-        // Last active admin protection
-        if ($user->isAdmin() && $user->is_active && ($nextRole !== UserRole::Admin || ! $nextActive)) {
-            $activeAdmins = User::where('role', UserRole::Admin)->where('is_active', true)->count();
-            if ($activeAdmins <= 1) {
-                return back()
-                    ->withInput()
-                    ->with('error', 'Tidak dapat menonaktifkan atau mengubah role satu-satunya Admin aktif.');
+        $updated = DB::transaction(function () use ($user, $validated, $nextRole, $nextActive): bool {
+            $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedUser->isAdmin() && $lockedUser->is_active && ($nextRole !== UserRole::Admin || ! $nextActive)) {
+                $activeAdmins = User::where('role', UserRole::Admin)
+                    ->where('is_active', true)
+                    ->lockForUpdate()
+                    ->count();
+
+                if ($activeAdmins <= 1) {
+                    return false;
+                }
             }
+
+            $payload = [
+                'name' => trim((string) $validated['name']),
+                'email' => strtolower(trim((string) $validated['email'])),
+                'role' => $nextRole,
+                'is_active' => $nextActive,
+            ];
+
+            if (filled($validated['password'] ?? null)) {
+                $payload['password'] = Hash::make((string) $validated['password']);
+            }
+
+            $lockedUser->update($payload);
+
+            return true;
+        });
+
+        if (! $updated) {
+            return back()
+                ->withInput()
+                ->with('error', 'Tidak dapat menonaktifkan atau mengubah role satu-satunya Admin aktif.');
         }
-
-        $payload = [
-            'name' => trim((string) $validated['name']),
-            'email' => strtolower(trim((string) $validated['email'])),
-            'role' => $nextRole,
-            'is_active' => $nextActive,
-        ];
-
-        if (filled($validated['password'] ?? null)) {
-            $payload['password'] = Hash::make((string) $validated['password']);
-        }
-
-        $user->update($payload);
 
         return redirect()
             ->route('admin.users.index')
@@ -119,15 +132,31 @@ class UserController extends Controller
     {
         Gate::authorize('toggleActive', $user);
 
-        if ($user->isAdmin() && $user->is_active) {
-            $activeAdmins = User::where('role', UserRole::Admin)->where('is_active', true)->count();
-            if ($activeAdmins <= 1) {
-                return back()->with('error', 'Tidak dapat menonaktifkan satu-satunya Admin aktif.');
+        $result = DB::transaction(function () use ($user): ?bool {
+            $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedUser->isAdmin() && $lockedUser->is_active) {
+                $activeAdmins = User::where('role', UserRole::Admin)
+                    ->where('is_active', true)
+                    ->lockForUpdate()
+                    ->count();
+
+                if ($activeAdmins <= 1) {
+                    return null;
+                }
             }
+
+            $nextState = ! $lockedUser->is_active;
+            $lockedUser->update(['is_active' => $nextState]);
+
+            return $nextState;
+        });
+
+        if ($result === null) {
+            return back()->with('error', 'Tidak dapat menonaktifkan satu-satunya Admin aktif.');
         }
 
-        $user->update(['is_active' => ! $user->is_active]);
-        $statusLabel = $user->is_active ? 'diaktifkan' : 'dinonaktifkan';
+        $statusLabel = $result ? 'diaktifkan' : 'dinonaktifkan';
 
         return back()->with('success', "Akun {$user->name} berhasil {$statusLabel}.");
     }

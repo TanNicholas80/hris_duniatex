@@ -7,6 +7,8 @@ namespace App\Http\Requests\Profile;
 use App\Models\MasterNationality;
 use App\Models\MasterReligion;
 use App\Models\User;
+use Closure;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
@@ -28,12 +30,21 @@ class UpdateIdentityRequest extends FormRequest
     {
         /** @var User $target */
         $target = $this->route('user') ?? $this->user();
-        $profileId = $target->profile?->id;
+        $profile = $target->profile;
+        $profileId = $profile?->id;
 
         $religion = $this->filled('religion_id') ? MasterReligion::find($this->integer('religion_id')) : null;
         $nationality = $this->filled('nationality_id') ? MasterNationality::find($this->integer('nationality_id')) : null;
 
-        $validBinaryImage = static function (string $attribute, mixed $value, \Closure $fail): void {
+        $activeOrHistorical = static fn (string $table, ?int $historicalId) => Rule::exists($table, 'id')
+            ->where(static function (Builder $query) use ($historicalId): void {
+                $query->where('is_active', true);
+                if ($historicalId !== null) {
+                    $query->orWhere('id', $historicalId);
+                }
+            });
+
+        $validBinaryImage = static function (string $attribute, mixed $value, Closure $fail): void {
             if (! $value instanceof UploadedFile || ! $value->isValid()) {
                 return;
             }
@@ -41,12 +52,20 @@ class UpdateIdentityRequest extends FormRequest
             $info = @getimagesize($value->getRealPath());
             if ($info === false || ! in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
                 $fail('File yang diunggah bukan gambar valid (JPG, PNG, atau WEBP).');
+
+                return;
+            }
+
+            $width = (int) ($info[0] ?? 0);
+            $height = (int) ($info[1] ?? 0);
+            if ($width <= 0 || $height <= 0 || $width > 8000 || $height > 8000 || ($width * $height) > 40_000_000) {
+                $fail('Resolusi gambar terlalu besar (maksimal 8000×8000 piksel / 40MP).');
             }
         };
 
         return [
             'photo' => ['nullable', 'file', 'image', 'mimetypes:image/jpeg,image/png,image/webp', 'mimes:jpg,jpeg,png,webp', 'max:10240', $validBinaryImage],
-            'full_name' => ['required', 'string', 'max:255'],
+            'full_name' => ['required', 'string', 'max:255', 'regex:/^[^\r\n]+$/'],
             'ktp_number' => [
                 'required',
                 'digits:16',
@@ -61,24 +80,24 @@ class UpdateIdentityRequest extends FormRequest
             'emergency_contact_name' => ['required', 'string', 'max:255'],
             'emergency_contact_phone' => ['required', 'string', 'regex:/^[0-9+\-\s]{8,20}$/'],
             'emergency_contact_relation' => ['required', 'string', 'max:100'],
-            'gender_id' => ['required', 'integer', 'exists:master_genders,id'],
-            'religion_id' => ['required', 'integer', 'exists:master_religions,id'],
+            'gender_id' => ['required', 'integer', $activeOrHistorical('master_genders', $profile?->gender_id)],
+            'religion_id' => ['required', 'integer', $activeOrHistorical('master_religions', $profile?->religion_id)],
             'religion_other' => [
                 Rule::requiredIf((bool) $religion?->requires_custom_text),
                 'nullable',
                 'string',
                 'max:100',
             ],
-            'nationality_id' => ['required', 'integer', 'exists:master_nationalities,id'],
+            'nationality_id' => ['required', 'integer', $activeOrHistorical('master_nationalities', $profile?->nationality_id)],
             'country_id' => [
                 Rule::requiredIf((bool) $nationality?->requires_country),
                 'nullable',
                 'integer',
-                'exists:master_countries,id',
+                $activeOrHistorical('master_countries', $profile?->country_id),
             ],
-            'ethnicity_id' => ['required', 'integer', 'exists:master_ethnicities,id'],
+            'ethnicity_id' => ['required', 'integer', $activeOrHistorical('master_ethnicities', $profile?->ethnicity_id)],
             'child_order' => ['nullable', 'integer', 'min:1', 'max:30'],
-            'marital_status_id' => ['required', 'integer', 'exists:master_marital_statuses,id'],
+            'marital_status_id' => ['required', 'integer', $activeOrHistorical('master_marital_statuses', $profile?->marital_status_id)],
             'marriage_date' => ['nullable', 'date'],
         ];
     }
@@ -99,6 +118,7 @@ class UpdateIdentityRequest extends FormRequest
             'ktp_number.digits' => 'Nomor KTP harus tepat 16 digit angka.',
             'ktp_number.unique' => 'Nomor KTP tersebut sudah terdaftar pada karyawan lain.',
             'full_name.required' => 'Nama lengkap wajib diisi.',
+            'full_name.regex' => 'Nama lengkap tidak boleh mengandung karakter baris baru.',
             'birth_place.required' => 'Tempat lahir wajib diisi.',
             'birth_date.required' => 'Tanggal lahir wajib diisi.',
             'birth_date.before' => 'Tanggal lahir harus sebelum hari ini.',

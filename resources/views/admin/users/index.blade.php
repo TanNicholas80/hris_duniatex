@@ -139,7 +139,7 @@
                                         <form
                                             method="POST"
                                             action="{{ route('admin.users.destroy', $user) }}"
-                                            onsubmit="return confirm('Hapus permanen akun {{ addslashes($user->name) }} beserta seluruh data profil dan dokumen privatnya?')"
+                                            @submit.prevent="if (confirm(@js('Hapus permanen akun '.$user->name.' beserta seluruh data profil dan dokumen privatnya?'))) $el.submit()"
                                         >
                                             @csrf
                                             @method('DELETE')

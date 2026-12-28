@@ -10,8 +10,8 @@
         action="{{ $routes['additional'] }}"
         class="space-y-6"
         x-data="{
-            hasVision: '{{ (string) $hasVisionVal }}',
-            hasIllness: '{{ (string) $hasIllnessVal }}'
+            hasVision: @js((string) $hasVisionVal),
+            hasIllness: @js((string) $hasIllnessVal)
         }"
     >
         @csrf

@@ -6,6 +6,10 @@ namespace App\Services\Exports;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
+use OpenSpout\Common\Entity\Cell;
+use OpenSpout\Common\Entity\Cell\EmptyCell;
+use OpenSpout\Common\Entity\Cell\NumericCell;
+use OpenSpout\Common\Entity\Cell\StringCell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -44,7 +48,7 @@ class EmployeeExcelExportService
 
                 // Sheet 1: Identitas & Keterangan
                 $writer->getCurrentSheet()->setName('Identitas & Keterangan');
-                $writer->addRow(Row::fromValues([
+                $writer->addRow($this->safeRow([
                     'Nama', 'Email', 'Role', 'Status Akun', 'Kelengkapan (%)',
                     'No KTP', 'Tempat Lahir', 'Tanggal Lahir', 'Alamat Domisili',
                     'No HP', 'Telp Rumah', 'Kontak Darurat - Nama', 'Kontak Darurat - Telp', 'Kontak Darurat - Hubungan',
@@ -55,7 +59,7 @@ class EmployeeExcelExportService
 
                 foreach ($users as $user) {
                     $p = $user->profile;
-                    $writer->addRow(Row::fromValues([
+                    $writer->addRow($this->safeRow([
                         $p?->full_name ?? $user->name,
                         $user->email,
                         $user->role->label(),
@@ -88,13 +92,13 @@ class EmployeeExcelExportService
 
                 // Sheet 2: Susunan Keluarga
                 $writer->addNewSheetAndMakeItCurrent()->setName('Susunan Keluarga');
-                $writer->addRow(Row::fromValues([
+                $writer->addRow($this->safeRow([
                     'Nama Karyawan', 'No KTP', 'Kelompok', 'Hubungan', 'Nama Anggota',
                     'Jenis Kelamin', 'Usia', 'Pendidikan', 'Pekerjaan', 'M/BM',
                 ]));
                 foreach ($users as $user) {
                     foreach ($user->familyMembers as $m) {
-                        $writer->addRow(Row::fromValues([
+                        $writer->addRow($this->safeRow([
                             $user->profile?->full_name ?? $user->name,
                             $user->profile?->ktp_number ?? '-',
                             $m->family_group->label(),
@@ -111,12 +115,12 @@ class EmployeeExcelExportService
 
                 // Sheet 3: Pendidikan Formal
                 $writer->addNewSheetAndMakeItCurrent()->setName('Pendidikan Formal');
-                $writer->addRow(Row::fromValues([
+                $writer->addRow($this->safeRow([
                     'Nama Karyawan', 'No KTP', 'Jenjang', 'Sekolah / Institusi', 'Jurusan', 'IPK / Nilai', 'Tahun Masuk', 'Tahun Lulus',
                 ]));
                 foreach ($users as $user) {
                     foreach ($user->educations as $edu) {
-                        $writer->addRow(Row::fromValues([
+                        $writer->addRow($this->safeRow([
                             $user->profile?->full_name ?? $user->name,
                             $user->profile?->ktp_number ?? '-',
                             $edu->level->label(),
@@ -131,12 +135,12 @@ class EmployeeExcelExportService
 
                 // Sheet 4: Kursus & Penataran
                 $writer->addNewSheetAndMakeItCurrent()->setName('Kursus & Penataran');
-                $writer->addRow(Row::fromValues([
+                $writer->addRow($this->safeRow([
                     'Nama Karyawan', 'No KTP', 'Jenis Kursus / Penataran', 'Tahun', 'Lama Kursus', 'Keterangan', 'Dibiayai Oleh',
                 ]));
                 foreach ($users as $user) {
                     foreach ($user->courses as $course) {
-                        $writer->addRow(Row::fromValues([
+                        $writer->addRow($this->safeRow([
                             $user->profile?->full_name ?? $user->name,
                             $user->profile?->ktp_number ?? '-',
                             $course->course_name,
@@ -150,12 +154,12 @@ class EmployeeExcelExportService
 
                 // Sheet 5: Bahasa
                 $writer->addNewSheetAndMakeItCurrent()->setName('Bahasa');
-                $writer->addRow(Row::fromValues([
+                $writer->addRow($this->safeRow([
                     'Nama Karyawan', 'No KTP', 'Kategori', 'Bahasa', 'Penguasaan',
                 ]));
                 foreach ($users as $user) {
                     foreach ($user->languages as $lang) {
-                        $writer->addRow(Row::fromValues([
+                        $writer->addRow($this->safeRow([
                             $user->profile?->full_name ?? $user->name,
                             $user->profile?->ktp_number ?? '-',
                             $lang->type->label(),
@@ -167,12 +171,12 @@ class EmployeeExcelExportService
 
                 // Sheet 6: Riwayat Pekerjaan
                 $writer->addNewSheetAndMakeItCurrent()->setName('Riwayat Pekerjaan');
-                $writer->addRow(Row::fromValues([
+                $writer->addRow($this->safeRow([
                     'Nama Karyawan', 'No KTP', 'Tahun Dari', 'Tahun Sampai', 'Nama & Alamat Perusahaan', 'Jabatan', 'Gaji & Tunjangan', 'Alasan Berhenti',
                 ]));
                 foreach ($users as $user) {
                     foreach ($user->workHistories as $work) {
-                        $writer->addRow(Row::fromValues([
+                        $writer->addRow($this->safeRow([
                             $user->profile?->full_name ?? $user->name,
                             $user->profile?->ktp_number ?? '-',
                             $work->start_year,
@@ -187,12 +191,12 @@ class EmployeeExcelExportService
 
                 // Sheet 7: Kegiatan Lain
                 $writer->addNewSheetAndMakeItCurrent()->setName('Kegiatan Lain');
-                $writer->addRow(Row::fromValues([
+                $writer->addRow($this->safeRow([
                     'Nama Karyawan', 'No KTP', 'Nama Organisasi', 'Jenis', 'Tahun', 'Jabatan', 'Masih Aktif',
                 ]));
                 foreach ($users as $user) {
                     foreach ($user->organizations as $org) {
-                        $writer->addRow(Row::fromValues([
+                        $writer->addRow($this->safeRow([
                             $user->profile?->full_name ?? $user->name,
                             $user->profile?->ktp_number ?? '-',
                             $org->organization_name,
@@ -218,5 +222,33 @@ class EmployeeExcelExportService
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             'Cache-Control' => 'private, no-store',
         ]);
+    }
+
+    /**
+     * Build a spreadsheet row using explicit non-formula cells and neutralize
+     * spreadsheet formula prefixes (=, +, -, @, tab, CR) on untrusted strings.
+     *
+     * @param  array<int, int|float|string|null>  $values
+     */
+    private function safeRow(array $values): Row
+    {
+        $cells = array_map(static function (int|float|string|null $value): Cell {
+            if ($value === null || $value === '') {
+                return new EmptyCell('', null);
+            }
+
+            if (is_int($value) || is_float($value)) {
+                return new NumericCell($value, null);
+            }
+
+            $stringValue = (string) $value;
+            if ($stringValue !== '-' && preg_match('/^[=+\-@\t\r]/', $stringValue) === 1) {
+                $stringValue = "'".$stringValue;
+            }
+
+            return new StringCell($stringValue, null);
+        }, $values);
+
+        return new Row(array_values($cells));
     }
 }

@@ -17,24 +17,32 @@ class DeleteUserAction
             return false;
         }
 
-        if ($target->isAdmin() && $target->is_active) {
-            $activeAdminCount = User::where('role', UserRole::Admin)
-                ->where('is_active', true)
-                ->count();
-
-            if ($activeAdminCount <= 1) {
-                return false;
-            }
-        }
-
         $targetId = $target->id;
 
-        DB::transaction(function () use ($target): void {
-            $target->delete();
+        return DB::transaction(function () use ($targetId): bool {
+            $lockedTarget = User::whereKey($targetId)->lockForUpdate()->first();
+            if ($lockedTarget === null) {
+                return false;
+            }
+
+            if ($lockedTarget->isAdmin() && $lockedTarget->is_active) {
+                $activeAdminCount = User::where('role', UserRole::Admin)
+                    ->where('is_active', true)
+                    ->lockForUpdate()
+                    ->count();
+
+                if ($activeAdminCount <= 1) {
+                    return false;
+                }
+            }
+
+            $lockedTarget->delete();
+
+            DB::afterCommit(static function () use ($targetId): void {
+                Storage::disk('local')->deleteDirectory("employees/{$targetId}");
+            });
+
+            return true;
         });
-
-        Storage::disk('local')->deleteDirectory("employees/{$targetId}");
-
-        return true;
     }
 }

@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Admin\AdminEmployeeProfileController;
+use App\Http\Controllers\Admin\EmployeeExportController;
 use App\Http\Controllers\Admin\MasterDataController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\EmployeeDocumentController;
@@ -45,8 +48,33 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::get('/employees/{user}/files/{type}', [EmployeeDocumentController::class, 'show'])
         ->name('employees.files.show');
 
+    // Admin Routes
     Route::middleware('admin')->name('admin.')->group(function (): void {
-        Route::get('/users', fn () => response('User Management Placeholder'))->name('users.index');
+        Route::prefix('users')->name('users.')->group(function (): void {
+            Route::get('/', [UserController::class, 'index'])->name('index');
+            Route::get('/create', [UserController::class, 'create'])->name('create');
+            Route::post('/', [UserController::class, 'store'])->name('store');
+            Route::get('/export/excel', [EmployeeExportController::class, 'excelBulk'])->name('export.excel-bulk');
+
+            Route::get('/{user}/edit', [UserController::class, 'edit'])->name('edit');
+            Route::put('/{user}', [UserController::class, 'update'])->name('update');
+            Route::patch('/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('toggle-status');
+            Route::delete('/{user}', [UserController::class, 'destroy'])->name('destroy');
+
+            // Admin View & Edit Employee Profile (Shared 6-Section Editor)
+            Route::get('/{user}/profile', [AdminEmployeeProfileController::class, 'show'])->name('profile.show');
+            Route::get('/{user}/profile/edit', [AdminEmployeeProfileController::class, 'edit'])->name('profile.edit');
+            Route::put('/{user}/profile/identity', [AdminEmployeeProfileController::class, 'updateIdentity'])->name('profile.identity.update');
+            Route::put('/{user}/profile/family', [AdminEmployeeProfileController::class, 'updateFamily'])->name('profile.family.update');
+            Route::put('/{user}/profile/education-skills', [AdminEmployeeProfileController::class, 'updateEducationSkills'])->name('profile.education-skills.update');
+            Route::put('/{user}/profile/work-histories', [AdminEmployeeProfileController::class, 'updateWorkHistories'])->name('profile.work-histories.update');
+            Route::put('/{user}/profile/organizations', [AdminEmployeeProfileController::class, 'updateOrganizations'])->name('profile.organizations.update');
+            Route::put('/{user}/profile/additional', [AdminEmployeeProfileController::class, 'updateAdditional'])->name('profile.additional.update');
+
+            // Single Employee Exports
+            Route::get('/{user}/export/pdf', [EmployeeExportController::class, 'pdf'])->name('export.pdf');
+            Route::get('/{user}/export/excel', [EmployeeExportController::class, 'excelSingle'])->name('export.excel');
+        });
 
         Route::prefix('master-data')->name('master-data.')->group(function (): void {
             Route::get('/{type?}', [MasterDataController::class, 'index'])->name('index');

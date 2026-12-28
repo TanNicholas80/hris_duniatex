@@ -1,0 +1,132 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Admin;
+
+use App\Actions\Profile\SyncEducationSkillsAction;
+use App\Actions\Profile\SyncFamilyMembersAction;
+use App\Actions\Profile\SyncOrganizationsAction;
+use App\Actions\Profile\SyncWorkHistoriesAction;
+use App\Actions\Profile\UpdateAdditionalInfoAction;
+use App\Actions\Profile\UpdateIdentityAction;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Profile\SyncEducationSkillsRequest;
+use App\Http\Requests\Profile\SyncFamilyMembersRequest;
+use App\Http\Requests\Profile\SyncOrganizationsRequest;
+use App\Http\Requests\Profile\SyncWorkHistoriesRequest;
+use App\Http\Requests\Profile\UpdateAdditionalInfoRequest;
+use App\Http\Requests\Profile\UpdateIdentityRequest;
+use App\Models\User;
+use App\Services\ProfileFormDataService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class AdminEmployeeProfileController extends Controller
+{
+    public function __construct(
+        private readonly ProfileFormDataService $formDataService,
+    ) {}
+
+    public function show(User $user): View
+    {
+        $user->loadMissing([
+            'profile.gender',
+            'profile.religion',
+            'profile.nationality',
+            'profile.country',
+            'profile.ethnicity',
+            'profile.maritalStatus',
+            'familyMembers.gender',
+            'familyMembers.educationLevel',
+            'educations',
+            'courses',
+            'languages',
+            'workHistories',
+            'organizations',
+        ]);
+
+        return view('admin.users.profile-show', [
+            'targetUser' => $user,
+            'profile' => $user->profile,
+        ]);
+    }
+
+    public function edit(Request $request, User $user): View
+    {
+        $data = $this->formDataService->prepareForEditor($user);
+
+        return view('admin.users.profile-edit', [
+            ...$data,
+            'activeTab' => $request->string('tab', 'identity')->toString(),
+            'routes' => [
+                'identity' => route('admin.users.profile.identity.update', $user),
+                'family' => route('admin.users.profile.family.update', $user),
+                'education' => route('admin.users.profile.education-skills.update', $user),
+                'work' => route('admin.users.profile.work-histories.update', $user),
+                'organizations' => route('admin.users.profile.organizations.update', $user),
+                'additional' => route('admin.users.profile.additional.update', $user),
+            ],
+        ]);
+    }
+
+    public function updateIdentity(UpdateIdentityRequest $request, User $user, UpdateIdentityAction $action): RedirectResponse
+    {
+        $action->execute($user, $request->validated(), $request->file('photo'), $request->file('ktp_file'));
+
+        return redirect()
+            ->route('admin.users.profile.edit', ['user' => $user, 'tab' => 'identity'])
+            ->with('success', "Identitas Diri {$user->name} berhasil diperbarui.");
+    }
+
+    public function updateFamily(SyncFamilyMembersRequest $request, User $user, SyncFamilyMembersAction $action): RedirectResponse
+    {
+        $action->execute($user, $request->validated('members', []));
+
+        return redirect()
+            ->route('admin.users.profile.edit', ['user' => $user, 'tab' => 'family'])
+            ->with('success', "Susunan Keluarga {$user->name} berhasil diperbarui.");
+    }
+
+    public function updateEducationSkills(SyncEducationSkillsRequest $request, User $user, SyncEducationSkillsAction $action): RedirectResponse
+    {
+        $action->execute(
+            $user,
+            $request->validated('educations', []),
+            $request->validated('courses', []),
+            $request->validated('languages', []),
+        );
+
+        return redirect()
+            ->route('admin.users.profile.edit', ['user' => $user, 'tab' => 'education'])
+            ->with('success', "Pendidikan & Ketrampilan {$user->name} berhasil diperbarui.");
+    }
+
+    public function updateWorkHistories(SyncWorkHistoriesRequest $request, User $user, SyncWorkHistoriesAction $action): RedirectResponse
+    {
+        $action->execute($user, $request->validated('work_histories', []));
+
+        return redirect()
+            ->route('admin.users.profile.edit', ['user' => $user, 'tab' => 'work'])
+            ->with('success', "Riwayat Pekerjaan {$user->name} berhasil diperbarui.");
+    }
+
+    public function updateOrganizations(SyncOrganizationsRequest $request, User $user, SyncOrganizationsAction $action): RedirectResponse
+    {
+        $action->execute($user, $request->validated('organizations', []));
+
+        return redirect()
+            ->route('admin.users.profile.edit', ['user' => $user, 'tab' => 'organizations'])
+            ->with('success', "Kegiatan Lain {$user->name} berhasil diperbarui.");
+    }
+
+    public function updateAdditional(UpdateAdditionalInfoRequest $request, User $user, UpdateAdditionalInfoAction $action): RedirectResponse
+    {
+        $action->execute($user, $request->validated());
+
+        return redirect()
+            ->route('admin.users.profile.edit', ['user' => $user, 'tab' => 'additional'])
+            ->with('success', "Keterangan Lain {$user->name} berhasil diperbarui.");
+    }
+}

@@ -1,0 +1,222 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services\Exports;
+
+use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
+use OpenSpout\Common\Entity\Row;
+use OpenSpout\Writer\XLSX\Writer;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+class EmployeeExcelExportService
+{
+    /**
+     * @param  Collection<int, User>  $users
+     */
+    public function download(Collection $users, string $filename): StreamedResponse
+    {
+        $users->loadMissing([
+            'profile.gender',
+            'profile.religion',
+            'profile.nationality',
+            'profile.country',
+            'profile.ethnicity',
+            'profile.maritalStatus',
+            'familyMembers.gender',
+            'familyMembers.educationLevel',
+            'educations',
+            'courses',
+            'languages',
+            'workHistories',
+            'organizations',
+        ]);
+
+        return response()->streamDownload(function () use ($users): void {
+            $tmpFile = tempnam(sys_get_temp_dir(), 'hris_xlsx_');
+            $xlsxPath = $tmpFile.'.xlsx';
+            @rename($tmpFile, $xlsxPath);
+
+            try {
+                $writer = new Writer();
+                $writer->openToFile($xlsxPath);
+
+                // Sheet 1: Identitas & Keterangan
+                $writer->getCurrentSheet()->setName('Identitas & Keterangan');
+                $writer->addRow(Row::fromValues([
+                    'Nama', 'Email', 'Role', 'Status Akun', 'Kelengkapan (%)',
+                    'No KTP', 'Tempat Lahir', 'Tanggal Lahir', 'Alamat Domisili',
+                    'No HP', 'Telp Rumah', 'Kontak Darurat - Nama', 'Kontak Darurat - Telp', 'Kontak Darurat - Hubungan',
+                    'Jenis Kelamin', 'Agama', 'Kewarganegaraan', 'Suku Bangsa', 'Anak Nomor', 'Status Pernikahan', 'Tanggal Menikah',
+                    'Berat Badan (KG)', 'Merokok', 'Gangguan Penglihatan', 'Keterangan Penglihatan',
+                    'Riwayat Sakit Berat', 'Keterangan Sakit Berat',
+                ]));
+
+                foreach ($users as $user) {
+                    $p = $user->profile;
+                    $writer->addRow(Row::fromValues([
+                        $p?->full_name ?? $user->name,
+                        $user->email,
+                        $user->role->label(),
+                        $user->is_active ? 'Aktif' : 'Nonaktif',
+                        $p?->profile_completion_percentage ?? 0,
+                        $p?->ktp_number ?? '-',
+                        $p?->birth_place ?? '-',
+                        $p?->birth_date?->format('Y-m-d') ?? '-',
+                        $p?->domicile_address ?? '-',
+                        $p?->phone_number ?? '-',
+                        $p?->home_phone ?? '-',
+                        $p?->emergency_contact_name ?? '-',
+                        $p?->emergency_contact_phone ?? '-',
+                        $p?->emergency_contact_relation ?? '-',
+                        $p?->gender?->name ?? '-',
+                        $p?->religionDisplay() ?? '-',
+                        $p?->nationalityDisplay() ?? '-',
+                        $p?->ethnicity?->name ?? '-',
+                        $p?->child_order ?? '-',
+                        $p?->maritalStatus?->name ?? '-',
+                        $p?->marriage_date?->format('Y-m-d') ?? '-',
+                        $p?->weight_kg ?? '-',
+                        $p?->is_smoker === null ? '-' : ($p->is_smoker ? 'Iya' : 'Tidak'),
+                        $p?->has_vision_impairment === null ? '-' : ($p->has_vision_impairment ? 'Iya' : 'Tidak'),
+                        $p?->vision_impairment_detail ?? '-',
+                        $p?->has_severe_illness === null ? '-' : ($p->has_severe_illness ? 'Iya' : 'Tidak'),
+                        $p?->severe_illness_detail ?? '-',
+                    ]));
+                }
+
+                // Sheet 2: Susunan Keluarga
+                $writer->addNewSheetAndMakeItCurrent()->setName('Susunan Keluarga');
+                $writer->addRow(Row::fromValues([
+                    'Nama Karyawan', 'No KTP', 'Kelompok', 'Hubungan', 'Nama Anggota',
+                    'Jenis Kelamin', 'Usia', 'Pendidikan', 'Pekerjaan', 'M/BM',
+                ]));
+                foreach ($users as $user) {
+                    foreach ($user->familyMembers as $m) {
+                        $writer->addRow(Row::fromValues([
+                            $user->profile?->full_name ?? $user->name,
+                            $user->profile?->ktp_number ?? '-',
+                            $m->family_group->label(),
+                            $m->relation->label(),
+                            $m->name,
+                            $m->gender?->name ?? '-',
+                            $m->age ?? '-',
+                            $m->educationLevel?->name ?? '-',
+                            $m->occupation ?? '-',
+                            $m->marital_status?->value ?? '-',
+                        ]));
+                    }
+                }
+
+                // Sheet 3: Pendidikan Formal
+                $writer->addNewSheetAndMakeItCurrent()->setName('Pendidikan Formal');
+                $writer->addRow(Row::fromValues([
+                    'Nama Karyawan', 'No KTP', 'Jenjang', 'Sekolah / Institusi', 'Jurusan', 'IPK / Nilai', 'Tahun Masuk', 'Tahun Lulus',
+                ]));
+                foreach ($users as $user) {
+                    foreach ($user->educations as $edu) {
+                        $writer->addRow(Row::fromValues([
+                            $user->profile?->full_name ?? $user->name,
+                            $user->profile?->ktp_number ?? '-',
+                            $edu->level->label(),
+                            $edu->school_name,
+                            $edu->major ?? '-',
+                            $edu->gpa ?? '-',
+                            $edu->start_year ?? '-',
+                            $edu->end_year ?? '-',
+                        ]));
+                    }
+                }
+
+                // Sheet 4: Kursus & Penataran
+                $writer->addNewSheetAndMakeItCurrent()->setName('Kursus & Penataran');
+                $writer->addRow(Row::fromValues([
+                    'Nama Karyawan', 'No KTP', 'Jenis Kursus / Penataran', 'Tahun', 'Lama Kursus', 'Keterangan', 'Dibiayai Oleh',
+                ]));
+                foreach ($users as $user) {
+                    foreach ($user->courses as $course) {
+                        $writer->addRow(Row::fromValues([
+                            $user->profile?->full_name ?? $user->name,
+                            $user->profile?->ktp_number ?? '-',
+                            $course->course_name,
+                            $course->year ?? '-',
+                            $course->duration ?? '-',
+                            $course->certificate_status->label(),
+                            $course->funded_by ?? '-',
+                        ]));
+                    }
+                }
+
+                // Sheet 5: Bahasa
+                $writer->addNewSheetAndMakeItCurrent()->setName('Bahasa');
+                $writer->addRow(Row::fromValues([
+                    'Nama Karyawan', 'No KTP', 'Kategori', 'Bahasa', 'Penguasaan',
+                ]));
+                foreach ($users as $user) {
+                    foreach ($user->languages as $lang) {
+                        $writer->addRow(Row::fromValues([
+                            $user->profile?->full_name ?? $user->name,
+                            $user->profile?->ktp_number ?? '-',
+                            $lang->type->label(),
+                            $lang->language_name,
+                            $lang->proficiency->label(),
+                        ]));
+                    }
+                }
+
+                // Sheet 6: Riwayat Pekerjaan
+                $writer->addNewSheetAndMakeItCurrent()->setName('Riwayat Pekerjaan');
+                $writer->addRow(Row::fromValues([
+                    'Nama Karyawan', 'No KTP', 'Tahun Dari', 'Tahun Sampai', 'Nama & Alamat Perusahaan', 'Jabatan', 'Gaji & Tunjangan', 'Alasan Berhenti',
+                ]));
+                foreach ($users as $user) {
+                    foreach ($user->workHistories as $work) {
+                        $writer->addRow(Row::fromValues([
+                            $user->profile?->full_name ?? $user->name,
+                            $user->profile?->ktp_number ?? '-',
+                            $work->start_year,
+                            $work->end_year ?? 'Sekarang',
+                            $work->company_name_address,
+                            $work->position,
+                            $work->salary_and_benefits ?? '-',
+                            $work->reason_for_leaving ?? '-',
+                        ]));
+                    }
+                }
+
+                // Sheet 7: Kegiatan Lain
+                $writer->addNewSheetAndMakeItCurrent()->setName('Kegiatan Lain');
+                $writer->addRow(Row::fromValues([
+                    'Nama Karyawan', 'No KTP', 'Nama Organisasi', 'Jenis', 'Tahun', 'Jabatan', 'Masih Aktif',
+                ]));
+                foreach ($users as $user) {
+                    foreach ($user->organizations as $org) {
+                        $writer->addRow(Row::fromValues([
+                            $user->profile?->full_name ?? $user->name,
+                            $user->profile?->ktp_number ?? '-',
+                            $org->organization_name,
+                            $org->type ?? '-',
+                            $org->year ?? '-',
+                            $org->position ?? '-',
+                            $org->is_active ? 'Aktif' : 'Tidak',
+                        ]));
+                    }
+                }
+
+                $writer->close();
+
+                $stream = fopen($xlsxPath, 'rb');
+                if ($stream !== false) {
+                    fpassthru($stream);
+                    fclose($stream);
+                }
+            } finally {
+                @unlink($xlsxPath);
+            }
+        }, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
+}

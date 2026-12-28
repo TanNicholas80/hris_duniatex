@@ -1,0 +1,169 @@
+<x-layouts.app
+    title="User Management"
+    heading="User Management"
+    subheading="Kelola akun user, pantau kelengkapan biodata karyawan, lihat/edit profil, serta ekspor PDF dan Excel."
+>
+    {{-- 4 KPI Cards --}}
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total User</p>
+            <p class="mt-2 text-2xl font-extrabold text-slate-900 tabular-nums">{{ $kpis['total'] }}</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Profil Lengkap</p>
+            <p class="mt-2 text-2xl font-extrabold text-emerald-700 tabular-nums">{{ $kpis['complete'] }}</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+            <p class="text-xs font-semibold uppercase tracking-wider text-amber-700">Belum Lengkap</p>
+            <p class="mt-2 text-2xl font-extrabold text-amber-700 tabular-nums">{{ $kpis['incomplete'] }}</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+            <p class="text-xs font-semibold uppercase tracking-wider text-brand-700">Akun Nonaktif</p>
+            <p class="mt-2 text-2xl font-extrabold text-brand-700 tabular-nums">{{ $kpis['inactive'] }}</p>
+        </div>
+    </div>
+
+    {{-- Filter & Table Card --}}
+    <x-ui.card title="Daftar Karyawan &amp; User" :subtitle="'Menampilkan '.$users->total().' user'" :padding="false">
+        <x-slot:header>
+            <x-ui.button
+                :href="route('admin.users.export.excel-bulk', request()->query())"
+                variant="outline-brand"
+                size="sm"
+            >
+                Ekspor Excel (Rekap)
+            </x-ui.button>
+            <x-ui.button :href="route('admin.users.create')" variant="primary" size="sm">
+                + Tambah User
+            </x-ui.button>
+        </x-slot:header>
+
+        {{-- Filter Bar --}}
+        <form method="GET" action="{{ route('admin.users.index') }}" class="p-4 border-b border-slate-100 bg-slate-50/60 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <input
+                type="search"
+                name="q"
+                value="{{ $filters['q'] }}"
+                placeholder="Cari nama, email, No KTP..."
+                class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-brand-600 focus:outline-none"
+            >
+
+            <select name="role" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-brand-600 focus:outline-none">
+                <option value="">Semua Role</option>
+                @foreach ($roles as $r)
+                    <option value="{{ $r->value }}" @selected($filters['role'] === $r->value)>{{ $r->label() }}</option>
+                @endforeach
+            </select>
+
+            <select name="status" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-brand-600 focus:outline-none">
+                <option value="">Semua Status Akun</option>
+                <option value="active" @selected($filters['status'] === 'active')>Aktif</option>
+                <option value="inactive" @selected($filters['status'] === 'inactive')>Nonaktif</option>
+            </select>
+
+            <select name="completeness" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-brand-600 focus:outline-none">
+                <option value="">Semua Kelengkapan</option>
+                <option value="complete" @selected($filters['completeness'] === 'complete')>Profil Lengkap (100%)</option>
+                <option value="incomplete" @selected($filters['completeness'] === 'incomplete')>Belum Lengkap</option>
+            </select>
+
+            <div class="flex items-center gap-2">
+                <x-ui.button type="submit" variant="primary" size="sm" class="flex-1">Terapkan</x-ui.button>
+                <x-ui.button :href="route('admin.users.index')" variant="secondary" size="sm">Reset</x-ui.button>
+            </div>
+        </form>
+
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <tr>
+                        <th class="px-4 py-3 text-left">User / Karyawan</th>
+                        <th class="px-4 py-3 text-left">No KTP</th>
+                        <th class="px-4 py-3 text-left">Role</th>
+                        <th class="px-4 py-3 text-left">Kelengkapan</th>
+                        <th class="px-4 py-3 text-left">Status</th>
+                        <th class="px-4 py-3 text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                    @forelse ($users as $user)
+                        @php
+                            $pct = $user->profile?->profile_completion_percentage ?? 0;
+                            $complete = (bool) ($user->profile?->is_profile_complete ?? false);
+                        @endphp
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="px-4 py-3">
+                                <div class="font-semibold text-slate-900">{{ $user->name }}</div>
+                                <div class="text-xs text-slate-500">{{ $user->email }}</div>
+                            </td>
+                            <td class="px-4 py-3 text-slate-600 tabular-nums">
+                                {{ $user->profile?->ktp_number ?? '—' }}
+                            </td>
+                            <td class="px-4 py-3">
+                                <x-ui.badge :variant="$user->isAdmin() ? 'brand' : 'neutral'">
+                                    {{ $user->role->label() }}
+                                </x-ui.badge>
+                            </td>
+                            <td class="px-4 py-3">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-16 h-2 rounded-full bg-slate-100 overflow-hidden">
+                                        <div class="h-full {{ $complete ? 'bg-emerald-600' : 'bg-brand-600' }}" style="width: {{ $pct }}%"></div>
+                                    </div>
+                                    <span class="text-xs font-semibold tabular-nums {{ $complete ? 'text-emerald-700' : 'text-slate-600' }}">{{ $pct }}%</span>
+                                </div>
+                            </td>
+                            <td class="px-4 py-3">
+                                @if ($user->is_active)
+                                    <x-ui.badge variant="success">Aktif</x-ui.badge>
+                                @else
+                                    <x-ui.badge variant="danger">Nonaktif</x-ui.badge>
+                                @endif
+                            </td>
+                            <td class="px-4 py-3 text-right">
+                                <div class="inline-flex flex-wrap justify-end items-center gap-1.5">
+                                    <x-ui.button :href="route('admin.users.profile.show', $user)" variant="secondary" size="sm">Detail</x-ui.button>
+                                    <x-ui.button :href="route('admin.users.profile.edit', $user)" variant="outline-brand" size="sm">Edit Profil</x-ui.button>
+                                    <x-ui.button :href="route('admin.users.edit', $user)" variant="ghost" size="sm">Akun</x-ui.button>
+                                    <x-ui.button :href="route('admin.users.export.pdf', $user)" variant="ghost" size="sm">PDF</x-ui.button>
+                                    <x-ui.button :href="route('admin.users.export.excel', $user)" variant="ghost" size="sm">Excel</x-ui.button>
+
+                                    @if (auth()->id() !== $user->id)
+                                        <form method="POST" action="{{ route('admin.users.toggle-status', $user) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <x-ui.button type="submit" variant="ghost" size="sm">
+                                                {{ $user->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
+                                            </x-ui.button>
+                                        </form>
+
+                                        <form
+                                            method="POST"
+                                            action="{{ route('admin.users.destroy', $user) }}"
+                                            onsubmit="return confirm('Hapus permanen akun {{ addslashes($user->name) }} beserta seluruh data profil dan dokumen privatnya?')"
+                                        >
+                                            @csrf
+                                            @method('DELETE')
+                                            <x-ui.button type="submit" variant="danger" size="sm">Hapus</x-ui.button>
+                                        </form>
+                                    @endif
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="px-5 py-10 text-center text-slate-500">
+                                Tidak ada data user yang sesuai filter.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if ($users->hasPages())
+            <div class="px-5 py-3.5 border-t border-slate-100">
+                {{ $users->links() }}
+            </div>
+        @endif
+    </x-ui.card>
+</x-layouts.app>

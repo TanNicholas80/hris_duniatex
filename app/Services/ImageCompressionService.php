@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 use Intervention\Image\Drivers\Gd\Driver as GdDriver;
 use Intervention\Image\Format;
 use Intervention\Image\ImageManager;
+use Intervention\Image\Interfaces\ImageInterface;
 
 class ImageCompressionService
 {
@@ -40,7 +41,7 @@ class ImageCompressionService
         return $path;
     }
 
-    private function encodeWithinLimit(\Intervention\Image\Interfaces\ImageInterface $image): string
+    private function encodeWithinLimit(ImageInterface $image): string
     {
         $qualities = [85, 75, 65, 55, 45, 35];
 

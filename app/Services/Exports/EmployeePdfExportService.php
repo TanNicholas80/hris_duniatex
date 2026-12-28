@@ -45,7 +45,7 @@ class EmployeePdfExportService
             'photoDataUri' => $photoDataUri,
         ])->render();
 
-        $options = new Options();
+        $options = new Options;
         $options->set('isRemoteEnabled', false);
         $options->set('defaultFont', 'DejaVu Sans');
 

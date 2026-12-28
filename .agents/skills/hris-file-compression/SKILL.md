@@ -28,7 +28,7 @@ description: >-
 ## 3. Penyajian File Terotorisasi
 
 - Route: `GET /employees/{user}/files/{type}` (`type` ∈ `photo`, `ktp`).
-- Wajib panggil `Gate::authorize('viewDocument', $user)` (`EmployeeProfilePolicy`).
+- Wajib panggil `Gate::authorize('viewDocument', $user)` (`UserPolicy`).
 - Kembalikan response file dengan header `Cache-Control: private, no-store`.
 - Untuk ekspor PDF (DomPDF), baca binary langsung dari `Storage::disk('local')->get($path)` lalu embed sebagai `data:image/jpeg;base64,...`.
 

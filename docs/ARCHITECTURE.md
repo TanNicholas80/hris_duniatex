@@ -67,17 +67,17 @@ app/
 │       └── Profile/                         # 6 FormRequest untuk 6 section My Profile
 ├── Models/                                  # User + 7 Master* + 7 Employee* models
 ├── Policies/
-│   ├── EmployeeProfilePolicy.php            # view, update, viewDocument (owner or admin)
-│   └── UserPolicy.php                       # admin management guards
+│   └── UserPolicy.php                       # RBAC, profile/document IDOR checks & admin guards
 ├── Queries/
 │   └── UserFilterQuery.php                  # Query filter tunggal untuk /users & Bulk Excel
 ├── Services/
-│   ├── ImageCompressionService.php          # Intervention Image v3 (GD) → ≤ 2MB JPEG
+│   ├── ImageCompressionService.php          # Intervention Image v4 (GD) → ≤ 2MB JPEG
 │   ├── ProfileCompletenessService.php       # Kalkulasi & persistensi skor 0–100%
+│   ├── ProfileFormDataService.php           # Loader opsi master aktif + historis untuk editor
 │   ├── MasterDataService.php                # CRUD + proteksi hapus saat direferensikan
 │   └── Exports/
 │       ├── EmployeePdfExportService.php     # DomPDF + base64 private photo
-│       └── EmployeeExcelExportService.php   # OpenSpout .xlsx 7 sheet (individu & rekap)
+│       └── EmployeeExcelExportService.php   # OpenSpout v5 .xlsx 7 sheet (individu & rekap)
 └── Support/
     └── MasterDataRegistry.php               # Registrasi 7 tipe Master Data & metadata
 ```
@@ -96,7 +96,7 @@ Foto profil dan scan KTP adalah data pribadi sensitif (*Personally Identifiable 
    - Menghapus file lama secara otomatis saat user mengganti file.
 3. **Penyajian Terotorisasi (`EmployeeDocumentController`):**
    - Route: `GET /employees/{user}/files/{type}` (`type` = `photo` | `ktp`).
-   - Memanggil `Gate::authorize('viewDocument', $user)` (`EmployeeProfilePolicy`).
+   - Memanggil `Gate::authorize('viewDocument', $user)` (`UserPolicy`).
    - Hanya mengizinkan `$actor->id === $target->id` atau `$actor->isAdmin()`.
    - Mengembalikan respons file dengan header `Cache-Control: private, no-store`.
 
@@ -110,7 +110,7 @@ Foto profil dan scan KTP adalah data pribadi sensitif (*Personally Identifiable 
 - Menampilkan seluruh 6 section dengan gaya header korporat Merah–Putih.
 
 ### 4.2 Excel `.xlsx` (`EmployeeExcelExportService`)
-- Menggunakan `openspout/openspout` v4 untuk penulisan streaming yang ringan memori.
+- Menggunakan `openspout/openspout` v5 untuk penulisan streaming yang ringan memori.
 - Menghasilkan workbook 7 sheet:
   1. `Identitas & Keterangan`
   2. `Susunan Keluarga`

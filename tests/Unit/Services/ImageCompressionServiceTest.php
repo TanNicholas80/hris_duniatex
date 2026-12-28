@@ -32,7 +32,7 @@ class ImageCompressionServiceTest extends TestCase
 
         $uploaded = new UploadedFile($pngPath, 'large-photo.png', 'image/png', null, true);
 
-        $service = new ImageCompressionService();
+        $service = new ImageCompressionService;
         $storedPath = $service->compressAndStore($uploaded, 42, 'photo');
 
         Storage::disk('local')->assertExists($storedPath);

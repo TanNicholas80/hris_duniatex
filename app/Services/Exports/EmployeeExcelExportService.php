@@ -39,7 +39,7 @@ class EmployeeExcelExportService
             @rename($tmpFile, $xlsxPath);
 
             try {
-                $writer = new Writer();
+                $writer = new Writer;
                 $writer->openToFile($xlsxPath);
 
                 // Sheet 1: Identitas & Keterangan

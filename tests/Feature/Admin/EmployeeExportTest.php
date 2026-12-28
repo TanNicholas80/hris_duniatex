@@ -63,7 +63,7 @@ class EmployeeExportTest extends TestCase
         $singlePath = tempnam(sys_get_temp_dir(), 'hris_single_').'.xlsx';
         file_put_contents($singlePath, $singleResponse->streamedContent());
 
-        $reader = new Reader();
+        $reader = new Reader;
         $reader->open($singlePath);
         $sheetNames = [];
         $identityRows = [];
@@ -100,7 +100,7 @@ class EmployeeExportTest extends TestCase
         $bulkPath = tempnam(sys_get_temp_dir(), 'hris_bulk_').'.xlsx';
         file_put_contents($bulkPath, $bulkResponse->streamedContent());
 
-        $bulkReader = new Reader();
+        $bulkReader = new Reader;
         $bulkReader->open($bulkPath);
         $bulkIdentityRows = [];
         foreach ($bulkReader->getSheetIterator() as $sheet) {

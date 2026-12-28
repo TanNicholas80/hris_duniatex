@@ -8,6 +8,7 @@ use App\Models\MasterNationality;
 use App\Models\MasterReligion;
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
 
 class UpdateIdentityRequest extends FormRequest
@@ -33,7 +34,7 @@ class UpdateIdentityRequest extends FormRequest
         $nationality = $this->filled('nationality_id') ? MasterNationality::find($this->integer('nationality_id')) : null;
 
         $validBinaryImage = static function (string $attribute, mixed $value, \Closure $fail): void {
-            if (! $value instanceof \Illuminate\Http\UploadedFile || ! $value->isValid()) {
+            if (! $value instanceof UploadedFile || ! $value->isValid()) {
                 return;
             }
 

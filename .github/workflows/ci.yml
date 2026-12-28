@@ -1,10 +1,14 @@
-name: HRIS Dashboard CI
+name: CI — Quality, Tests & Docker Build
 
 on:
   push:
-    branches: [ main ]
+    branches: [ dev, main ]
   pull_request:
-    branches: [ main ]
+    branches: [ dev, main ]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   laravel-tests:
@@ -19,11 +23,18 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: mbstring, dom, fileinfo, gd, zip, pdo_sqlite, pdo_mysql
+          extensions: mbstring, dom, fileinfo, gd, intl, zip, pdo_sqlite, pdo_mysql
           coverage: none
 
       - name: Validate composer.json
         run: composer validate --strict
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
 
       - name: Install Composer dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
@@ -49,3 +60,25 @@ jobs:
         run: |
           npm ci
           npm run build
+
+  docker-build-check:
+    name: Docker Build Verification (No Push)
+    runs-on: ubuntu-latest
+    needs: laravel-tests
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build multi-stage Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: false
+          load: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

@@ -1,0 +1,169 @@
+name: CD — Deploy to AWS Lightsail (Dev & Prod)
+
+on:
+  push:
+    branches: [ dev, main ]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target deployment environment'
+        required: true
+        default: 'dev'
+        type: choice
+        options:
+          - dev
+          - production
+
+jobs:
+  verify:
+    name: Pre-Deploy Verification (Pint & PHPUnit)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, dom, fileinfo, gd, intl, zip, pdo_sqlite, pdo_mysql
+          coverage: none
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Prepare test environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Check code style (Laravel Pint)
+        run: ./vendor/bin/pint --test
+
+      - name: Run PHPUnit Test Suite
+        run: php artisan test
+
+  deploy-dev:
+    name: Deploy Development (Lightsail VPS · Port 8005)
+    needs: verify
+    runs-on: ubuntu-latest
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/dev') ||
+      (github.event_name == 'workflow_dispatch' && inputs.environment == 'dev')
+    environment:
+      name: dev
+    concurrency:
+      group: deploy-dev
+      cancel-in-progress: false
+
+    steps:
+      - name: Deploy via SSH to Lightsail Development
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          script_stop: true
+          envs: DEPLOY_PATH,APP_PORT
+          script: |
+            set -euo pipefail
+            TARGET_DIR="${DEPLOY_PATH:-/var/www/hris-dashboard-dev}"
+            TARGET_PORT="${APP_PORT:-8005}"
+
+            cd "$TARGET_DIR"
+            git fetch origin dev
+            git checkout dev
+            git pull --ff-only origin dev
+
+            DOCKER_BUILDKIT=1 COMPOSE_DOCKER_CLI_BUILD=1 \
+              docker compose -f compose.yaml up -d --build --remove-orphans
+
+            docker compose -f compose.yaml exec -T app php artisan migrate --force
+            docker compose -f compose.yaml exec -T app php artisan db:seed --class=MasterDataSeeder --force
+
+            # Verify app health through loopback port before finishing
+            for i in $(seq 1 15); do
+              if curl -fsS "http://127.0.0.1:${TARGET_PORT}/up" > /dev/null; then
+                echo "Development healthcheck OK on 127.0.0.1:${TARGET_PORT}"
+                break
+              fi
+              if [ "$i" -eq 15 ]; then
+                echo "Development healthcheck FAILED on 127.0.0.1:${TARGET_PORT}"
+                docker compose -f compose.yaml logs --tail=50 app
+                exit 1
+              fi
+              sleep 2
+            done
+
+            docker image prune -f
+        env:
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/var/www/hris-dashboard-dev' }}
+          APP_PORT: ${{ vars.APP_PORT || '8005' }}
+
+  deploy-prod:
+    name: Deploy Production (Lightsail VPS · Port 8006)
+    needs: verify
+    runs-on: ubuntu-latest
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && inputs.environment == 'production')
+    environment:
+      name: production
+    concurrency:
+      group: deploy-prod
+      cancel-in-progress: false
+
+    steps:
+      - name: Deploy via SSH to Lightsail Production
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          script_stop: true
+          envs: DEPLOY_PATH,APP_PORT
+          script: |
+            set -euo pipefail
+            TARGET_DIR="${DEPLOY_PATH:-/var/www/hris-dashboard-prod}"
+            TARGET_PORT="${APP_PORT:-8006}"
+
+            cd "$TARGET_DIR"
+            git fetch origin main
+            git checkout main
+            git pull --ff-only origin main
+
+            DOCKER_BUILDKIT=1 COMPOSE_DOCKER_CLI_BUILD=1 \
+              docker compose -f compose.prod.yaml up -d --build --remove-orphans
+
+            docker compose -f compose.prod.yaml exec -T app php artisan migrate --force
+            docker compose -f compose.prod.yaml exec -T app php artisan db:seed --class=MasterDataSeeder --force
+            docker compose -f compose.prod.yaml exec -T app php artisan optimize
+
+            # Verify app health through loopback port before finishing
+            for i in $(seq 1 15); do
+              if curl -fsS "http://127.0.0.1:${TARGET_PORT}/up" > /dev/null; then
+                echo "Production healthcheck OK on 127.0.0.1:${TARGET_PORT}"
+                break
+              fi
+              if [ "$i" -eq 15 ]; then
+                echo "Production healthcheck FAILED on 127.0.0.1:${TARGET_PORT}"
+                docker compose -f compose.prod.yaml logs --tail=50 app
+                exit 1
+              fi
+              sleep 2
+            done
+
+            docker image prune -f
+        env:
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/var/www/hris-dashboard-prod' }}
+          APP_PORT: ${{ vars.APP_PORT || '8006' }}

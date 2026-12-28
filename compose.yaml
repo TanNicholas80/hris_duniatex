@@ -1,0 +1,27 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hris-dashboard-dev
+    restart: unless-stopped
+    init: true
+    env_file:
+      - .env
+    environment:
+      APP_ENV: ${APP_ENV:-staging}
+      PHP_OPCACHE_VALIDATE_TIMESTAMPS: "1"
+    ports:
+      - "127.0.0.1:${APP_PORT:-8005}:8080"
+    volumes:
+      # Local bind mount for persistent development uploads (Foto & KTP in storage/app/private)
+      - ./storage:/var/www/html/storage
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

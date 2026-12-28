@@ -1,0 +1,36 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hris-dashboard-prod
+    restart: unless-stopped
+    init: true
+    env_file:
+      - .env
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      PHP_OPCACHE_VALIDATE_TIMESTAMPS: "0"
+    ports:
+      - "127.0.0.1:${APP_PORT:-8006}:8080"
+    volumes:
+      # Persistent named Docker volume for production uploads (Foto & KTP in storage/app/private)
+      - prod_storage:/var/www/html/storage
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+volumes:
+  prod_storage:
+    name: hris_dashboard_prod_storage

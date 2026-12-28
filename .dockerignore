@@ -1,0 +1,61 @@
+# Version control & IDE
+.git
+.gitignore
+.gitattributes
+.github
+.editorconfig
+.vscode
+.idea
+
+# AI Agent context & documentation (not needed in runtime container)
+.agents
+.claude
+.mcp.json
+AGENTS.md
+CLAUDE.md
+boost.json
+docs
+README.md
+
+# Secrets & local environment files (NEVER bake into Docker image)
+.env
+.env.*
+!.env.example
+
+# Dependencies & build artifacts rebuilt in dedicated stages
+vendor
+node_modules
+public/build
+public/hot
+npm-debug.log
+yarn-error.log
+
+# Tests & dev tooling
+tests
+phpunit.xml
+database/*.sqlite
+database/*.sqlite-journal
+
+# Ephemeral runtime storage contents (keep folder structure only)
+storage/logs/*
+!storage/logs/.gitignore
+storage/framework/cache/*
+!storage/framework/cache/.gitignore
+storage/framework/cache/data/*
+!storage/framework/cache/data/.gitignore
+storage/framework/sessions/*
+!storage/framework/sessions/.gitignore
+storage/framework/testing/*
+!storage/framework/testing/.gitignore
+storage/framework/views/*
+!storage/framework/views/.gitignore
+storage/app/private/*
+!storage/app/private/.gitignore
+storage/app/public/*
+!storage/app/public/.gitignore
+
+# Local compose / docker files
+compose.yaml
+compose.prod.yaml
+Dockerfile
+.dockerignore

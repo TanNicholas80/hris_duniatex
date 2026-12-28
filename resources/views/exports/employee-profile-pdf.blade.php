@@ -165,7 +165,17 @@
         <tr><td class="label">Berat Badan (KG)</td><td>{{ $profile?->weight_kg ? $profile->weight_kg.' KG' : '-' }}</td></tr>
         <tr><td class="label">Apakah Anda Merokok?</td><td>{{ $profile?->is_smoker === null ? '-' : ($profile->is_smoker ? 'Iya' : 'Tidak') }}</td></tr>
         <tr><td class="label">Gangguan Penglihatan</td><td>{{ $profile?->has_vision_impairment === null ? '-' : ($profile->has_vision_impairment ? 'Iya ('.$profile->vision_impairment_detail.')' : 'Tidak') }}</td></tr>
-        <tr><td class="label">Riwayat Sakit Berat / Rawat Inap</td><td>{{ $profile?->has_severe_illness === null ? '-' : ($profile->has_severe_illness ? 'Iya ('.$profile->severe_illness_detail.')' : 'Tidak') }}</td></tr>
+        <tr><td class="label">Sakit Berat / Rawat Inap</td><td>{{ $profile?->severeIllnessDisplay() ?? '-' }}</td></tr>
+        <tr><td class="label">Kecelakaan Lalu Lintas / Lainnya</td><td>{{ $profile?->trafficAccidentDisplay() ?? '-' }}</td></tr>
+        <tr><td class="label">Mengikuti Psikotest</td><td>{{ $profile?->psychotestDisplay() ?? '-' }}</td></tr>
+        <tr><td class="label">Perawatan Psikologi</td><td>{{ $profile?->has_psychological_treatment === null ? '-' : ($profile->has_psychological_treatment ? 'Pernah' : 'Tidak') }}</td></tr>
+        <tr><td class="label">Pelatihan Militer / Menwa</td><td>{{ $profile?->has_military_training === null ? '-' : ($profile->has_military_training ? 'Pernah' : 'Tidak') }}</td></tr>
+        <tr><td class="label">Memanipulasi Data</td><td>{{ $profile?->has_manipulated_data === null ? '-' : ($profile->has_manipulated_data ? 'Pernah' : 'Tidak') }}</td></tr>
+        <tr><td class="label">Menggunakan Uang Perusahaan / Pelanggan</td><td>{{ $profile?->has_misused_funds === null ? '-' : ($profile->has_misused_funds ? 'Pernah' : 'Tidak') }}</td></tr>
+        <tr><td class="label">Berurusan dengan Polisi</td><td>{{ $profile?->has_police_record === null ? '-' : ($profile->has_police_record ? 'Pernah ('.$profile->police_record_detail.')' : 'Tidak') }}</td></tr>
+        <tr><td class="label">Terlibat Obat-Obatan Terlarang</td><td>{{ $profile?->has_drug_involvement === null ? '-' : ($profile->has_drug_involvement ? 'Pernah ('.$profile->drug_involvement_detail.')' : 'Tidak') }}</td></tr>
+        <tr><td class="label">Senang Membaca</td><td>{{ $profile?->likes_reading === null ? '-' : ($profile->likes_reading ? 'Iya ('.$profile->favorite_reading.')' : 'Tidak') }}</td></tr>
+        <tr><td class="label">Urutan Prinsip Dasar Bekerja</td><td>{{ $profile?->workPrinciplesDisplay() ?? '-' }}</td></tr>
     </table>
 </body>
 </html>

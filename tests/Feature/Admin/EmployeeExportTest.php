@@ -152,6 +152,20 @@ class EmployeeExportTest extends TestCase
             'is_smoker' => false,
             'has_vision_impairment' => false,
             'has_severe_illness' => false,
+            'has_traffic_accident' => false,
+            'has_psychotest' => false,
+            'has_psychological_treatment' => false,
+            'has_military_training' => false,
+            'has_manipulated_data' => false,
+            'has_misused_funds' => false,
+            'has_police_record' => false,
+            'has_drug_involvement' => false,
+            'likes_reading' => true,
+            'favorite_reading' => 'Artikel teknologi',
+            'work_principles_order' => [
+                'Keahlian', 'Kedisiplinan', 'Kejujuran', 'Tanggung Jawab',
+                'Religiusitas', 'Sopan Santun', 'Komunikasi', 'Kerja Sama',
+            ],
         ]);
 
         $employee->familyMembers()->create([

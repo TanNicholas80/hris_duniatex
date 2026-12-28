@@ -103,9 +103,21 @@ Baris dinamis:
 - `weight_kg`: Berat Badan (KG) — required numeric `20`–`300`.
 - `is_smoker`: Apakah Anda merokok? — required boolean (`Tidak` / `Iya`).
 - `has_vision_impairment`: Apakah Anda memiliki gangguan penglihatan? — required boolean (`Tidak` / `Iya`).
-  - `vision_impairment_detail`: **Wajib diisi** jika `Iya` (contoh: minus/silinder/plus/lainnya); otomatis di-set `null` jika `Tidak`.
-- `has_severe_illness`: Pernahkah Anda menderita sakit berat sampai dirawat di rumah sakit / menderita sakit yang lama sembuh? — required boolean (`Tidak` / `Iya`).
-  - `severe_illness_detail`: **Wajib diisi** jika `Iya`; otomatis di-set `null` jika `Tidak`.
+  - `vision_impairment_detail`: **Wajib diisi** jika `Iya` (`Minus / Plus / Silinder / Lainnya`); otomatis di-set `null` jika `Tidak`.
+- `has_severe_illness`: Pernahkah Anda menderita sakit berat sampai dirawat di rumah sakit / menderita sakit yang lama sembuh? — required boolean (`Tidak` / `Pernah`).
+  - `severe_illness_year` (Tahun?), `severe_illness_duration` (Berapa Lama?), `severe_illness_type` (Jenis Sakit?): **Wajib diisi** jika `Pernah`; otomatis di-set `null` jika `Tidak`.
+- `has_traffic_accident`: Pernahkah Anda mengalami kecelakaan lalu lintas / yang lainnya? (`Tidak` / `Pernah`).
+  - `traffic_accident_year` (Tahun?), `traffic_accident_type` (Kecelakaan Apa?), `traffic_accident_impact` (Akibat Kecelakaan?): **Wajib diisi** jika `Pernah`.
+- `has_psychotest`: Pernahkah Anda mengikuti psikotest? (`Tidak` / `Pernah`).
+  - `psychotest_year` (Tahun?), `psychotest_location` (Dimana?), `psychotest_purpose` (Keperluan?): **Wajib diisi** jika `Pernah`.
+- `has_psychological_treatment`: Pernahkah Anda mendapatkan perawatan psikologi? (`Tidak` / `Pernah`).
+- `has_military_training`: Pernahkah Anda mengikuti pelatihan militer / menwa? (`Tidak` / `Pernah`).
+- `has_manipulated_data`: Pernahkah Anda memanipulasi data? (`Tidak` / `Pernah`).
+- `has_misused_funds`: Pernahkah Anda menggunakan uang perusahaan / pelanggan? (`Tidak` / `Pernah`).
+- `has_police_record`: Pernahkah Anda berurusan dengan polisi? (`Tidak` / `Pernah`) + `police_record_detail` (`apa?`, wajib jika `Pernah`).
+- `has_drug_involvement`: Pernahkah Anda terlibat dengan obat-obatan terlarang? (`Tidak` / `Pernah`) + `drug_involvement_detail` (`apa?`, wajib jika `Pernah`).
+- `likes_reading`: Apakah Anda senang membaca? (`Tidak` / `Iya`) + `favorite_reading` (`Bacaan yang disukai?`, wajib jika `Iya`).
+- `work_principles_order`: Urutkan prinsip dasar Anda dalam bekerja (array 8 item berurutan 1–8: `Keahlian`, `Kedisiplinan`, `Kejujuran`, `Tanggung Jawab`, `Religiusitas`, `Sopan Santun`, `Komunikasi`, `Kerja Sama`).
 
 ---
 

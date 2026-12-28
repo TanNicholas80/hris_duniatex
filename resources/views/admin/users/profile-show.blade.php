@@ -185,7 +185,7 @@
 
         {{-- Section 6: Keterangan Lain --}}
         <x-ui.card title="6. Keterangan Lain">
-            <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+            <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
                 <div>
                     <dt class="text-xs text-slate-500">Berat Badan</dt>
                     <dd class="font-semibold text-slate-900 tabular-nums">{{ $profile?->weight_kg ? $profile->weight_kg.' KG' : '—' }}</dd>
@@ -201,10 +201,54 @@
                     </dd>
                 </div>
                 <div>
-                    <dt class="text-xs text-slate-500">Riwayat Sakit Berat / RS</dt>
+                    <dt class="text-xs text-slate-500">Sakit Berat / Dirawat RS</dt>
+                    <dd class="font-semibold text-slate-900">{{ $profile?->severeIllnessDisplay() ?? '—' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs text-slate-500">Kecelakaan Lalu Lintas / Lainnya</dt>
+                    <dd class="font-semibold text-slate-900">{{ $profile?->trafficAccidentDisplay() ?? '—' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs text-slate-500">Mengikuti Psikotest</dt>
+                    <dd class="font-semibold text-slate-900">{{ $profile?->psychotestDisplay() ?? '—' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs text-slate-500">Perawatan Psikologi</dt>
+                    <dd class="font-semibold text-slate-900">{{ $profile?->has_psychological_treatment === null ? '—' : ($profile->has_psychological_treatment ? 'Pernah' : 'Tidak') }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs text-slate-500">Pelatihan Militer / Menwa</dt>
+                    <dd class="font-semibold text-slate-900">{{ $profile?->has_military_training === null ? '—' : ($profile->has_military_training ? 'Pernah' : 'Tidak') }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs text-slate-500">Memanipulasi Data</dt>
+                    <dd class="font-semibold text-slate-900">{{ $profile?->has_manipulated_data === null ? '—' : ($profile->has_manipulated_data ? 'Pernah' : 'Tidak') }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs text-slate-500">Menggunakan Uang Perusahaan / Pelanggan</dt>
+                    <dd class="font-semibold text-slate-900">{{ $profile?->has_misused_funds === null ? '—' : ($profile->has_misused_funds ? 'Pernah' : 'Tidak') }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs text-slate-500">Berurusan dengan Polisi</dt>
                     <dd class="font-semibold text-slate-900">
-                        {{ $profile?->has_severe_illness === null ? '—' : ($profile->has_severe_illness ? 'Iya ('.$profile->severe_illness_detail.')' : 'Tidak') }}
+                        {{ $profile?->has_police_record === null ? '—' : ($profile->has_police_record ? 'Pernah ('.$profile->police_record_detail.')' : 'Tidak') }}
                     </dd>
+                </div>
+                <div>
+                    <dt class="text-xs text-slate-500">Terlibat Obat-Obatan Terlarang</dt>
+                    <dd class="font-semibold text-slate-900">
+                        {{ $profile?->has_drug_involvement === null ? '—' : ($profile->has_drug_involvement ? 'Pernah ('.$profile->drug_involvement_detail.')' : 'Tidak') }}
+                    </dd>
+                </div>
+                <div class="sm:col-span-2 lg:col-span-3">
+                    <dt class="text-xs text-slate-500">Senang Membaca</dt>
+                    <dd class="font-semibold text-slate-900">
+                        {{ $profile?->likes_reading === null ? '—' : ($profile->likes_reading ? 'Iya — Bacaan disukai: '.$profile->favorite_reading : 'Tidak') }}
+                    </dd>
+                </div>
+                <div class="sm:col-span-2 lg:col-span-3 pt-2 border-t border-slate-100">
+                    <dt class="text-xs text-slate-500 mb-1">Urutan Prinsip Dasar Bekerja</dt>
+                    <dd class="font-semibold text-slate-900">{{ $profile?->workPrinciplesDisplay() ?? '—' }}</dd>
                 </div>
             </dl>
         </x-ui.card>

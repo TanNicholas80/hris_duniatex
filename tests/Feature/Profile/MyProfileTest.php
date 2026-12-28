@@ -234,9 +234,29 @@ class MyProfileTest extends TestCase
                 'has_vision_impairment' => true,
                 'vision_impairment_detail' => '',
                 'has_severe_illness' => true,
-                'severe_illness_detail' => '',
+                'severe_illness_year' => '',
+                'severe_illness_duration' => '',
+                'severe_illness_type' => '',
+                'has_traffic_accident' => false,
+                'has_psychotest' => false,
+                'has_psychological_treatment' => false,
+                'has_military_training' => false,
+                'has_manipulated_data' => false,
+                'has_misused_funds' => false,
+                'has_police_record' => false,
+                'has_drug_involvement' => false,
+                'likes_reading' => false,
+                'work_principles_order' => [
+                    'Keahlian', 'Kedisiplinan', 'Kejujuran', 'Tanggung Jawab',
+                    'Religiusitas', 'Sopan Santun', 'Komunikasi', 'Kerja Sama',
+                ],
             ])
-            ->assertSessionHasErrors(['vision_impairment_detail', 'severe_illness_detail']);
+            ->assertSessionHasErrors([
+                'vision_impairment_detail',
+                'severe_illness_year',
+                'severe_illness_duration',
+                'severe_illness_type',
+            ]);
 
         // Save valid Section 6 => +15% = 100% Lengkap
         $this->actingAs($user)
@@ -247,6 +267,19 @@ class MyProfileTest extends TestCase
                 'vision_impairment_detail' => 'Minus 1.5 kiri & kanan',
                 'has_severe_illness' => false,
                 'severe_illness_detail' => 'Should be cleared',
+                'has_traffic_accident' => false,
+                'has_psychotest' => false,
+                'has_psychological_treatment' => false,
+                'has_military_training' => false,
+                'has_manipulated_data' => false,
+                'has_misused_funds' => false,
+                'has_police_record' => false,
+                'has_drug_involvement' => false,
+                'likes_reading' => false,
+                'work_principles_order' => [
+                    'Keahlian', 'Kedisiplinan', 'Kejujuran', 'Tanggung Jawab',
+                    'Religiusitas', 'Sopan Santun', 'Komunikasi', 'Kerja Sama',
+                ],
             ])
             ->assertRedirect()
             ->assertSessionHas('success');

@@ -9,6 +9,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class EmployeeProfile extends Model
 {
+    /** @var array<int, string> */
+    public const array DEFAULT_WORK_PRINCIPLES = [
+        'Keahlian',
+        'Kedisiplinan',
+        'Kejujuran',
+        'Tanggung Jawab',
+        'Religiusitas',
+        'Sopan Santun',
+        'Komunikasi',
+        'Kerja Sama',
+    ];
+
     protected $fillable = [
         'user_id',
         'photo_path',
@@ -37,7 +49,29 @@ class EmployeeProfile extends Model
         'has_vision_impairment',
         'vision_impairment_detail',
         'has_severe_illness',
+        'severe_illness_year',
+        'severe_illness_duration',
+        'severe_illness_type',
         'severe_illness_detail',
+        'has_traffic_accident',
+        'traffic_accident_year',
+        'traffic_accident_type',
+        'traffic_accident_impact',
+        'has_psychotest',
+        'psychotest_year',
+        'psychotest_location',
+        'psychotest_purpose',
+        'has_psychological_treatment',
+        'has_military_training',
+        'has_manipulated_data',
+        'has_misused_funds',
+        'has_police_record',
+        'police_record_detail',
+        'has_drug_involvement',
+        'drug_involvement_detail',
+        'likes_reading',
+        'favorite_reading',
+        'work_principles_order',
         'profile_completion_percentage',
         'is_profile_complete',
     ];
@@ -52,6 +86,19 @@ class EmployeeProfile extends Model
             'is_smoker' => 'boolean',
             'has_vision_impairment' => 'boolean',
             'has_severe_illness' => 'boolean',
+            'severe_illness_year' => 'integer',
+            'has_traffic_accident' => 'boolean',
+            'traffic_accident_year' => 'integer',
+            'has_psychotest' => 'boolean',
+            'psychotest_year' => 'integer',
+            'has_psychological_treatment' => 'boolean',
+            'has_military_training' => 'boolean',
+            'has_manipulated_data' => 'boolean',
+            'has_misused_funds' => 'boolean',
+            'has_police_record' => 'boolean',
+            'has_drug_involvement' => 'boolean',
+            'likes_reading' => 'boolean',
+            'work_principles_order' => 'array',
             'profile_completion_percentage' => 'integer',
             'is_profile_complete' => 'boolean',
         ];
@@ -123,5 +170,83 @@ class EmployeeProfile extends Model
         }
 
         return $this->nationality->name;
+    }
+
+    public function severeIllnessDisplay(): string
+    {
+        if ($this->has_severe_illness === null) {
+            return '—';
+        }
+
+        if (! $this->has_severe_illness) {
+            return 'Tidak';
+        }
+
+        $parts = array_filter([
+            $this->severe_illness_year ? 'Tahun: '.$this->severe_illness_year : null,
+            filled($this->severe_illness_duration) ? 'Lama: '.$this->severe_illness_duration : null,
+            filled($this->severe_illness_type) ? 'Jenis: '.$this->severe_illness_type : null,
+        ]);
+
+        if ($parts !== []) {
+            return 'Pernah ('.implode(', ', $parts).')';
+        }
+
+        return filled($this->severe_illness_detail)
+            ? 'Pernah ('.$this->severe_illness_detail.')'
+            : 'Pernah';
+    }
+
+    public function trafficAccidentDisplay(): string
+    {
+        if ($this->has_traffic_accident === null) {
+            return '—';
+        }
+
+        if (! $this->has_traffic_accident) {
+            return 'Tidak';
+        }
+
+        $parts = array_filter([
+            $this->traffic_accident_year ? 'Tahun: '.$this->traffic_accident_year : null,
+            filled($this->traffic_accident_type) ? 'Kecelakaan: '.$this->traffic_accident_type : null,
+            filled($this->traffic_accident_impact) ? 'Akibat: '.$this->traffic_accident_impact : null,
+        ]);
+
+        return $parts !== [] ? 'Pernah ('.implode(', ', $parts).')' : 'Pernah';
+    }
+
+    public function psychotestDisplay(): string
+    {
+        if ($this->has_psychotest === null) {
+            return '—';
+        }
+
+        if (! $this->has_psychotest) {
+            return 'Tidak';
+        }
+
+        $parts = array_filter([
+            $this->psychotest_year ? 'Tahun: '.$this->psychotest_year : null,
+            filled($this->psychotest_location) ? 'Dimana: '.$this->psychotest_location : null,
+            filled($this->psychotest_purpose) ? 'Keperluan: '.$this->psychotest_purpose : null,
+        ]);
+
+        return $parts !== [] ? 'Pernah ('.implode(', ', $parts).')' : 'Pernah';
+    }
+
+    public function workPrinciplesDisplay(): string
+    {
+        $order = $this->work_principles_order;
+        if (! is_array($order) || $order === []) {
+            return '—';
+        }
+
+        $numbered = [];
+        foreach (array_values($order) as $index => $principle) {
+            $numbered[] = ($index + 1).'. '.$principle;
+        }
+
+        return implode(' | ', $numbered);
     }
 }

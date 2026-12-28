@@ -101,7 +101,29 @@ Relasi `1:1` terhadap `users` (`user_id` UNIQUE, `cascadeOnDelete()`). Semua FK 
 | `has_vision_impairment` | `boolean` | NULL | Section 6: Gangguan Penglihatan |
 | `vision_impairment_detail` | `varchar(255)` | NULL | Keterangan minus/silinder/plus/lainnya |
 | `has_severe_illness` | `boolean` | NULL | Section 6: Riwayat Sakit Berat/Dirawat RS |
-| `severe_illness_detail` | `text` | NULL | Keterangan riwayat sakit berat |
+| `severe_illness_year` | `smallint unsigned` | NULL | Tahun sakit berat |
+| `severe_illness_duration` | `varchar(100)` | NULL | Berapa lama sakit berat |
+| `severe_illness_type` | `varchar(255)` | NULL | Jenis sakit berat |
+| `severe_illness_detail` | `text` | NULL | Ringkasan riwayat sakit berat |
+| `has_traffic_accident` | `boolean` | NULL | Kecelakaan lalu lintas / lainnya |
+| `traffic_accident_year` | `smallint unsigned` | NULL | Tahun kecelakaan |
+| `traffic_accident_type` | `varchar(255)` | NULL | Jenis kecelakaan |
+| `traffic_accident_impact` | `varchar(255)` | NULL | Akibat kecelakaan |
+| `has_psychotest` | `boolean` | NULL | Mengikuti psikotest |
+| `psychotest_year` | `smallint unsigned` | NULL | Tahun psikotest |
+| `psychotest_location` | `varchar(255)` | NULL | Lokasi psikotest |
+| `psychotest_purpose` | `varchar(255)` | NULL | Keperluan psikotest |
+| `has_psychological_treatment` | `boolean` | NULL | Perawatan psikologi |
+| `has_military_training` | `boolean` | NULL | Pelatihan militer / menwa |
+| `has_manipulated_data` | `boolean` | NULL | Pernah memanipulasi data |
+| `has_misused_funds` | `boolean` | NULL | Menggunakan uang perusahaan / pelanggan |
+| `has_police_record` | `boolean` | NULL | Berurusan dengan polisi |
+| `police_record_detail` | `varchar(500)` | NULL | Keterangan urusan polisi |
+| `has_drug_involvement` | `boolean` | NULL | Terlibat obat-obatan terlarang |
+| `drug_involvement_detail` | `varchar(500)` | NULL | Keterangan obat terlarang |
+| `likes_reading` | `boolean` | NULL | Senang membaca |
+| `favorite_reading` | `varchar(500)` | NULL | Bacaan yang disukai |
+| `work_principles_order` | `json` | NULL | Urutan 8 prinsip dasar bekerja |
 | `profile_completion_percentage` | `tinyint unsigned` | NOT NULL, default `0`, INDEX | Skor 0–100% |
 | `is_profile_complete` | `boolean` | NOT NULL, default `false`, INDEX | `true` jika skor = 100% |
 | `timestamps` | `timestamp` | NULL | |

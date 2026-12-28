@@ -83,6 +83,17 @@ class ProfileCompletenessService
             || $profile->is_smoker === null
             || $profile->has_vision_impairment === null
             || $profile->has_severe_illness === null
+            || $profile->has_traffic_accident === null
+            || $profile->has_psychotest === null
+            || $profile->has_psychological_treatment === null
+            || $profile->has_military_training === null
+            || $profile->has_manipulated_data === null
+            || $profile->has_misused_funds === null
+            || $profile->has_police_record === null
+            || $profile->has_drug_involvement === null
+            || $profile->likes_reading === null
+            || ! is_array($profile->work_principles_order)
+            || count($profile->work_principles_order) !== 8
         ) {
             return false;
         }
@@ -91,7 +102,33 @@ class ProfileCompletenessService
             return false;
         }
 
-        if ($profile->has_severe_illness && blank($profile->severe_illness_detail)) {
+        if ($profile->has_severe_illness
+            && (blank($profile->severe_illness_year) || blank($profile->severe_illness_duration) || blank($profile->severe_illness_type))
+        ) {
+            return false;
+        }
+
+        if ($profile->has_traffic_accident
+            && (blank($profile->traffic_accident_year) || blank($profile->traffic_accident_type) || blank($profile->traffic_accident_impact))
+        ) {
+            return false;
+        }
+
+        if ($profile->has_psychotest
+            && (blank($profile->psychotest_year) || blank($profile->psychotest_location) || blank($profile->psychotest_purpose))
+        ) {
+            return false;
+        }
+
+        if ($profile->has_police_record && blank($profile->police_record_detail)) {
+            return false;
+        }
+
+        if ($profile->has_drug_involvement && blank($profile->drug_involvement_detail)) {
+            return false;
+        }
+
+        if ($profile->likes_reading && blank($profile->favorite_reading)) {
             return false;
         }
 

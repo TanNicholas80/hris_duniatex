@@ -92,7 +92,7 @@
                         <li><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-semibold">Blok Kuning (Kolom J–Q)</span> wajib diisi jika <strong>WNA</strong> dan <strong>tidak boleh diisi</strong> jika WNI.</li>
                         <li><strong>TANGGAL AKHIR</strong> kontrak dan <strong>TANGGAL BERHENTI BEKERJA</strong> boleh dikosongkan untuk karyawan tetap/aktif.</li>
                         <li><strong>NOMER REKENING</strong> wajib angka; gunakan format Text agar angka <code>0</code> di depan tidak hilang.</li>
-                        <li><strong>Akun Login Otomatis:</strong> jika kolom <code>EMAIL (OPSIONAL)</code> kosong → otomatis <code>{ID KARYAWAN}@hris.local</code>, password awal = <code>ID KARYAWAN</code>, dan role default = <strong>Karyawan</strong>.</li>
+                        <li><strong>Akun Login &amp; Role:</strong> Kolom <code>ROLE</code> <strong>wajib diisi</strong> memilih dari daftar Master Role Pengguna. Jika kolom <code>EMAIL (OPSIONAL)</code> kosong → otomatis <code>{ID KARYAWAN}@hris.local</code> dan password awal = <code>ID KARYAWAN</code>.</li>
                     </ul>
 
                     <div class="pt-2">

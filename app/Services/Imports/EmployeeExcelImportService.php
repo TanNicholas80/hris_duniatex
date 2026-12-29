@@ -550,13 +550,15 @@ class EmployeeExcelImportService
             $addError($targetCol, "Email {$email} sudah terdaftar / duplikat");
         }
 
-        // 12. ROLE (opsional — default Karyawan)
+        // 12. ROLE (wajib diisi dari Master Role Pengguna)
         $roleRaw = $cells[EmployeeImportSchema::COL_ROLE];
         $role = UserRole::Karyawan;
-        if ($roleRaw !== '') {
+        if ($roleRaw === '') {
+            $addError(EmployeeImportSchema::COL_ROLE, 'ROLE wajib diisi');
+        } else {
             $resolvedRole = $roleMap[mb_strtolower($roleRaw)] ?? null;
             if ($resolvedRole === null) {
-                $addError(EmployeeImportSchema::COL_ROLE, "ROLE '{$roleRaw}' tidak dikenali");
+                $addError(EmployeeImportSchema::COL_ROLE, "ROLE '{$roleRaw}' tidak sesuai Master Role Pengguna");
             } else {
                 $role = $resolvedRole;
             }
@@ -729,7 +731,7 @@ class EmployeeExcelImportService
                 $style = match (true) {
                     in_array($colIndex, EmployeeImportSchema::wniColumns(), true) => $headerWni,
                     in_array($colIndex, EmployeeImportSchema::wnaColumns(), true) => $headerWna,
-                    $colIndex >= EmployeeImportSchema::COL_EMAIL => $headerOptional,
+                    $colIndex === EmployeeImportSchema::COL_EMAIL => $headerOptional,
                     default => $headerDefault,
                 };
                 $headerCells[] = new StringCell($label, $style);

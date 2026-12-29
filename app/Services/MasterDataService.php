@@ -51,7 +51,8 @@ class MasterDataService
 
         $query = $modelClass::query()
             ->when(filled($search), function (Builder $query) use ($search): void {
-                $query->where('name', 'like', '%'.trim((string) $search).'%');
+                $likeOp = $query->getConnection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+                $query->where('name', $likeOp, '%'.trim((string) $search).'%');
             });
 
         foreach ($filters as $column => $entry) {

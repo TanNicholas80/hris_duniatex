@@ -158,7 +158,8 @@ final class ColumnFilter
             default => '%'.$value.'%',
         };
 
-        $query->where($columnSql, 'like', $pattern);
+        $likeOp = $query->getConnection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+        $query->where($columnSql, $likeOp, $pattern);
     }
 
     /**
@@ -177,7 +178,11 @@ final class ColumnFilter
         $sqlOp = self::comparisonOperator($op);
         $num = (float) $value;
         $binding = ((float) (int) $num === $num) ? (int) $num : $num;
-        $query->whereRaw("{$expressionSql} {$sqlOp} (? + 0)", [$binding]);
+        if ($query->getConnection()->getDriverName() === 'sqlite') {
+            $query->whereRaw("{$expressionSql} {$sqlOp} (? + 0)", [$binding]);
+        } else {
+            $query->whereRaw("{$expressionSql} {$sqlOp} ?", [$binding]);
+        }
     }
 
     /**

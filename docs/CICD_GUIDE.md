@@ -11,8 +11,10 @@ flowchart LR
     Client["Browser HTTPS"] --> Nginx["Nginx Host (AWS Lightsail VPS)\nTLS Termination + client_max_body_size 15M"]
     Nginx -- "dev domain → 127.0.0.1:8008" --> DevApp["Docker Container: hris-dashboard-dev\n(compose.yaml · Port 8080 · non-root www-data)"]
     Nginx -- "prod domain → 127.0.0.1:8009" --> ProdApp["Docker Container: hris-dashboard-prod\n(compose.prod.yaml · Port 8080 · non-root www-data)"]
-    DevApp --> DevVol["Bind Mount ./storage\n(Foto & KTP Privat)"]
-    ProdApp --> ProdVol["Docker Volume: prod_storage\n(Foto & KTP Privat Persisten)"]
+    DevApp --> DevVol["Bind Mount ./storage\n(Foto, KTP, KK Privat)"]
+    DevApp --> DevDB["PostgreSQL 16 Container\n(hris-dashboard-dev-db · Volume dev_pgdata)"]
+    ProdApp --> ProdVol["Docker Volume: prod_storage\n(Foto, KTP, KK Privat Persisten)"]
+    ProdApp --> ProdDB["PostgreSQL 16 Container\n(hris-dashboard-prod-db · Volume prod_pgdata)"]
 ```
 
 | Environment | Branch Git | GitHub Environment | Direktori VPS Default (`vars.DEPLOY_PATH`) | Compose File | Port Loopback | Penyimpanan Upload (`storage/`) |
@@ -89,7 +91,7 @@ git clone -b main <REPO_URL> /var/www/hris-dashboard-prod
 cp /var/www/hris-dashboard-prod/.env.example /var/www/hris-dashboard-prod/.env
 ```
 
-> **Tip `DB_HOST`:** Jika MySQL berjalan di host VPS Lightsail yang sama, set `DB_HOST=host.docker.internal` pada `.env` (sudah dipetakan via `extra_hosts` di `compose.yaml` dan `compose.prod.yaml`) dan izinkan bind/user MySQL dari subnet bridge Docker.
+> **Tip Database PostgreSQL:** Kedua file compose sudah menyertakan container `db` (`postgres:16-alpine`) dengan healthcheck `pg_isready` dan volume persisten (`dev_pgdata` / `prod_pgdata`). Cukup set `DB_CONNECTION=pgsql`, `DB_HOST=db`, `DB_PORT=5432`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` di `.env` — tidak perlu instalasi MySQL/PostgreSQL di host VPS.
 
 ### 4.2 Contoh Konfigurasi Nginx Host (AWS Lightsail)
 Buat server block terpisah di `/etc/nginx/sites-available/` untuk domain dev (`8008`) dan prod (`8009`):

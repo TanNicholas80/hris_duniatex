@@ -7,6 +7,7 @@ namespace App\Services\Imports;
 use App\Enums\UserRole;
 use App\Models\MasterJobTitle;
 use App\Models\MasterMpp;
+use App\Models\MasterNationality;
 use App\Models\MasterPlant;
 use OpenSpout\Common\Entity\Cell\StringCell;
 use OpenSpout\Common\Entity\Row;
@@ -26,16 +27,12 @@ class EmployeeExcelTemplateService
 {
     public function download(): StreamedResponse
     {
-        $mpps = MasterMpp::active()->ordered()->pluck('name')->all();
-        $jobTitles = MasterJobTitle::active()->ordered()->pluck('name')->all();
-        $plants = MasterPlant::active()->ordered()->pluck('name')->all();
-        $roles = array_map(static fn (UserRole $r): string => $r->label(), UserRole::cases());
+        $lists = self::referenceLists();
+        $samplePlant = $lists['plants'][0] ?? 'DMST 1';
+        $sampleMpp = $lists['mpps'][0] ?? 'Produksi';
+        $sampleJob = $lists['jobTitles'][0] ?? 'Operator';
 
-        $samplePlant = $plants[0] ?? 'DMST 1';
-        $sampleMpp = $mpps[0] ?? 'Produksi';
-        $sampleJob = $jobTitles[0] ?? 'Operator';
-
-        return response()->streamDownload(function () use ($mpps, $jobTitles, $plants, $roles, $samplePlant, $sampleMpp, $sampleJob): void {
+        return response()->streamDownload(function () use ($lists, $samplePlant, $sampleMpp, $sampleJob): void {
             $tmpFile = tempnam(sys_get_temp_dir(), 'hris_tpl_');
             $xlsxPath = $tmpFile.'.xlsx';
             @rename($tmpFile, $xlsxPath);
@@ -166,96 +163,16 @@ class EmployeeExcelTemplateService
                 $writer->addRow($this->buildDataRow($wnaExample, $cellBorder));
 
                 // Sheet 2: Panduan & Master Data
-                $sheet2 = $writer->addNewSheetAndMakeItCurrent();
-                $sheet2->setName('Panduan & Master Data');
-                $sheet2->setSheetView(new SheetView(freezeRow: 2, freezeColumn: 'A'));
-                $sheet2->setColumnWidth(28.0, 1);
-                $sheet2->setColumnWidth(64.0, 2);
-                $sheet2->setColumnWidth(32.0, 3);
-                $sheet2->setColumnWidth(26.0, 4);
-
-                $ruleTitleStyle = new Style(
-                    fontBold: true,
-                    fontSize: 10,
-                    fontColor: '0F172A',
-                    fontName: 'Calibri',
-                    cellAlignment: CellAlignment::LEFT,
-                    cellVerticalAlignment: CellVerticalAlignment::CENTER,
-                    shouldWrapText: true,
-                    border: $cellBorder,
-                    backgroundColor: 'F8FAFC',
-                );
-                $ruleDescStyle = new Style(
-                    fontSize: 10,
-                    fontColor: '334155',
-                    fontName: 'Calibri',
-                    cellAlignment: CellAlignment::LEFT,
-                    cellVerticalAlignment: CellVerticalAlignment::CENTER,
-                    shouldWrapText: true,
-                    border: $cellBorder,
-                    backgroundColor: 'FFFFFF',
-                );
-                $masterCellEven = new Style(
-                    fontSize: 10,
-                    fontColor: '0F172A',
-                    fontName: 'Calibri',
-                    cellAlignment: CellAlignment::LEFT,
-                    cellVerticalAlignment: CellVerticalAlignment::CENTER,
-                    border: $cellBorder,
-                    backgroundColor: 'FFFFFF',
-                );
-                $masterCellOdd = new Style(
-                    fontSize: 10,
-                    fontColor: '0F172A',
-                    fontName: 'Calibri',
-                    cellAlignment: CellAlignment::LEFT,
-                    cellVerticalAlignment: CellVerticalAlignment::CENTER,
-                    border: $cellBorder,
-                    backgroundColor: 'F8FAFC',
-                );
-
-                $writer->addRow(new Row([
-                    new StringCell('Aturan Pengisian', $headerDefault),
-                    new StringCell('Keterangan', $headerDefault),
-                ], height: 28.0));
-
-                $rules = [
-                    ['Hapus Baris Contoh', 'Hapus baris 2 & 3 (Contoh WNI & WNA) pada sheet Upload Data (HR) sebelum mengunggah data asli.'],
-                    ['NO KTP & ID KARYAWAN', 'NO KTP wajib 16 digit unik; ID KARYAWAN wajib 9 digit unik. Format sel sebagai Text (@) agar angka 0 di depan tidak hilang.'],
-                    ['Blok Biru (WNI: Kolom E–I)', 'WAJIB diisi jika KEWARGANEGARAAN = WNI, dan HARUS KOSONG jika WNA. TANGGAL AKHIR opsional untuk kontrak tetap (PKWTT).'],
-                    ['Blok Kuning (WNA: Kolom J–Q)', 'WAJIB diisi jika KEWARGANEGARAAN = WNA, dan HARUS KOSONG jika WNI. FASILITAS: Rumah / Mobil / Rumah, Mobil / Tidak.'],
-                    ['Format Tanggal', 'Gunakan format YYYY-MM-DD (mis. 2026-01-15) atau DD/MM/YYYY (mis. 15/01/2026).'],
-                    ['MPP Lain-Lain', 'Jika memilih Lain-Lain, tuliskan keterangan dalam tanda kurung, misal: Lain-Lain (Logistik Eksternal).'],
-                    ['BLACK LIST', 'Isi dengan Ya atau Tidak.'],
-                    ['EMAIL & ROLE (Opsional)', 'Jika EMAIL kosong → otomatis {ID KARYAWAN}@hris.local. Password awal otomatis = ID KARYAWAN (9 digit). Jika ROLE kosong → Karyawan.'],
-                ];
-                foreach ($rules as [$ruleTitle, $ruleDesc]) {
-                    $writer->addRow(new Row([
-                        new StringCell($ruleTitle, $ruleTitleStyle),
-                        new StringCell($ruleDesc, $ruleDescStyle),
-                    ], height: 30.0));
-                }
-
-                $writer->addRow(new Row([new StringCell('', null)], height: 16.0));
-                $writer->addRow(new Row([
-                    new StringCell('Master MPP', $headerWni),
-                    new StringCell('Master Jabatan', $headerWni),
-                    new StringCell('Master Plant (Cabang / Lokasi / Unit)', $headerWni),
-                    new StringCell('Role Pengguna', $headerWni),
-                ], height: 30.0));
-
-                $maxRows = max(count($mpps), count($jobTitles), count($plants), count($roles));
-                for ($i = 0; $i < $maxRows; $i++) {
-                    $rowStyle = ($i % 2 === 0) ? $masterCellEven : $masterCellOdd;
-                    $writer->addRow(new Row([
-                        new StringCell($mpps[$i] ?? '', $rowStyle),
-                        new StringCell($jobTitles[$i] ?? '', $rowStyle),
-                        new StringCell($plants[$i] ?? '', $rowStyle),
-                        new StringCell($roles[$i] ?? '', $rowStyle),
-                    ], height: 22.0));
-                }
+                $masterStartRow = self::appendReferenceSheet($writer, $lists, $headerDefault, $headerWni, $cellBorder);
 
                 $writer->close();
+
+                // Inject Excel dropdown Data Validation referencing Sheet 2 ('Panduan & Master Data')
+                ExcelDropdownInjector::inject(
+                    $xlsxPath,
+                    self::dropdownValidations($lists, $masterStartRow),
+                    sheetNumber: 1
+                );
 
                 $stream = fopen($xlsxPath, 'rb');
                 if ($stream !== false) {
@@ -269,6 +186,227 @@ class EmployeeExcelTemplateService
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             'Cache-Control' => 'private, no-store',
         ]);
+    }
+
+    /**
+     * @return array{
+     *     nationalities: array<int, string>,
+     *     mpps: array<int, string>,
+     *     jobTitles: array<int, string>,
+     *     plants: array<int, string>,
+     *     roles: array<int, string>,
+     *     blacklist: array<int, string>
+     * }
+     */
+    public static function referenceLists(): array
+    {
+        return [
+            'nationalities' => MasterNationality::active()->ordered()->pluck('name')->all(),
+            'mpps' => MasterMpp::active()->ordered()->pluck('name')->all(),
+            'jobTitles' => MasterJobTitle::active()->ordered()->pluck('name')->all(),
+            'plants' => MasterPlant::active()->ordered()->pluck('name')->all(),
+            'roles' => array_map(static fn (UserRole $r): string => $r->label(), UserRole::cases()),
+            'blacklist' => ['Ya', 'Tidak'],
+        ];
+    }
+
+    /**
+     * @param  array{
+     *     nationalities: array<int, string>,
+     *     mpps: array<int, string>,
+     *     jobTitles: array<int, string>,
+     *     plants: array<int, string>,
+     *     roles: array<int, string>,
+     *     blacklist: array<int, string>
+     * }  $lists
+     */
+    public static function appendReferenceSheet(
+        Writer $writer,
+        array $lists,
+        Style $headerDefault,
+        Style $headerWni,
+        Border $cellBorder
+    ): int {
+        $sheet2 = $writer->addNewSheetAndMakeItCurrent();
+        $sheet2->setName('Panduan & Master Data');
+        $sheet2->setSheetView(new SheetView(freezeRow: 2, freezeColumn: 'A'));
+        $sheet2->setColumnWidth(28.0, 1);
+        $sheet2->setColumnWidth(64.0, 2);
+        $sheet2->setColumnWidth(32.0, 3);
+        $sheet2->setColumnWidth(26.0, 4);
+        $sheet2->setColumnWidth(24.0, 5);
+        $sheet2->setColumnWidth(16.0, 6);
+
+        $ruleTitleStyle = new Style(
+            fontBold: true,
+            fontSize: 10,
+            fontColor: '0F172A',
+            fontName: 'Calibri',
+            cellAlignment: CellAlignment::LEFT,
+            cellVerticalAlignment: CellVerticalAlignment::CENTER,
+            shouldWrapText: true,
+            border: $cellBorder,
+            backgroundColor: 'F8FAFC',
+        );
+        $ruleDescStyle = new Style(
+            fontSize: 10,
+            fontColor: '334155',
+            fontName: 'Calibri',
+            cellAlignment: CellAlignment::LEFT,
+            cellVerticalAlignment: CellVerticalAlignment::CENTER,
+            shouldWrapText: true,
+            border: $cellBorder,
+            backgroundColor: 'FFFFFF',
+        );
+        $masterCellEven = new Style(
+            fontSize: 10,
+            fontColor: '0F172A',
+            fontName: 'Calibri',
+            cellAlignment: CellAlignment::LEFT,
+            cellVerticalAlignment: CellVerticalAlignment::CENTER,
+            border: $cellBorder,
+            backgroundColor: 'FFFFFF',
+        );
+        $masterCellOdd = new Style(
+            fontSize: 10,
+            fontColor: '0F172A',
+            fontName: 'Calibri',
+            cellAlignment: CellAlignment::LEFT,
+            cellVerticalAlignment: CellVerticalAlignment::CENTER,
+            border: $cellBorder,
+            backgroundColor: 'F8FAFC',
+        );
+
+        $writer->addRow(new Row([
+            new StringCell('Aturan Pengisian', $headerDefault),
+            new StringCell('Keterangan', $headerDefault),
+        ], height: 28.0));
+
+        $rules = [
+            ['Hapus Baris Contoh', 'Hapus baris 2 & 3 (Contoh WNI & WNA) pada sheet Upload Data (HR) sebelum mengunggah data asli.'],
+            ['NO KTP & ID KARYAWAN', 'NO KTP wajib 16 digit unik; ID KARYAWAN wajib 9 digit unik. Format sel sebagai Text (@) agar angka 0 di depan tidak hilang.'],
+            ['Blok Biru (WNI: Kolom E–I)', 'WAJIB diisi jika KEWARGANEGARAAN = WNI, dan HARUS KOSONG jika WNA. TANGGAL AKHIR opsional untuk kontrak tetap (PKWTT).'],
+            ['Blok Kuning (WNA: Kolom J–Q)', 'WAJIB diisi jika KEWARGANEGARAAN = WNA, dan HARUS KOSONG jika WNI. FASILITAS: Rumah / Mobil / Rumah, Mobil / Tidak.'],
+            ['Format Tanggal', 'Gunakan format YYYY-MM-DD (mis. 2026-01-15) atau DD/MM/YYYY (mis. 15/01/2026).'],
+            ['MPP Lain-Lain', 'Jika memilih Lain-Lain, tuliskan keterangan dalam tanda kurung, misal: Lain-Lain (Logistik Eksternal).'],
+            ['BLACK LIST', 'Isi dengan Ya atau Tidak.'],
+            ['EMAIL & ROLE (Opsional)', 'Jika EMAIL kosong → otomatis {ID KARYAWAN}@hris.local. Password awal otomatis = ID KARYAWAN (9 digit). Jika ROLE kosong → Karyawan.'],
+        ];
+        foreach ($rules as [$ruleTitle, $ruleDesc]) {
+            $writer->addRow(new Row([
+                new StringCell($ruleTitle, $ruleTitleStyle),
+                new StringCell($ruleDesc, $ruleDescStyle),
+            ], height: 30.0));
+        }
+
+        $writer->addRow(new Row([new StringCell('', null)], height: 16.0));
+        $writer->addRow(new Row([
+            new StringCell('Master MPP', $headerWni),
+            new StringCell('Master Jabatan', $headerWni),
+            new StringCell('Master Plant (Cabang / Lokasi / Unit)', $headerWni),
+            new StringCell('Role Pengguna', $headerWni),
+            new StringCell('Master Kewarganegaraan', $headerWni),
+            new StringCell('Black List', $headerWni),
+        ], height: 30.0));
+
+        $masterStartRow = 12;
+        $maxRows = max(
+            count($lists['mpps']),
+            count($lists['jobTitles']),
+            count($lists['plants']),
+            count($lists['roles']),
+            count($lists['nationalities']),
+            count($lists['blacklist']),
+        );
+        for ($i = 0; $i < $maxRows; $i++) {
+            $rowStyle = ($i % 2 === 0) ? $masterCellEven : $masterCellOdd;
+            $writer->addRow(new Row([
+                new StringCell($lists['mpps'][$i] ?? '', $rowStyle),
+                new StringCell($lists['jobTitles'][$i] ?? '', $rowStyle),
+                new StringCell($lists['plants'][$i] ?? '', $rowStyle),
+                new StringCell($lists['roles'][$i] ?? '', $rowStyle),
+                new StringCell($lists['nationalities'][$i] ?? '', $rowStyle),
+                new StringCell($lists['blacklist'][$i] ?? '', $rowStyle),
+            ], height: 22.0));
+        }
+
+        return $masterStartRow;
+    }
+
+    /**
+     * @param  array{
+     *     nationalities: array<int, string>,
+     *     mpps: array<int, string>,
+     *     jobTitles: array<int, string>,
+     *     plants: array<int, string>,
+     *     roles: array<int, string>,
+     *     blacklist: array<int, string>
+     * }  $lists
+     * @return array<int, array{sqref: string, formula: string, strict?: bool, promptTitle?: string, prompt?: string}>
+     */
+    public static function dropdownValidations(array $lists, int $masterStartRow, int $maxRow = 1000): array
+    {
+        $refSheet = "'Panduan & Master Data'";
+        $validations = [];
+
+        if ($lists['nationalities'] !== []) {
+            $endNat = $masterStartRow + count($lists['nationalities']) - 1;
+            $validations[] = [
+                'sqref' => "D2:D{$maxRow}",
+                'formula' => "{$refSheet}!\$E\${$masterStartRow}:\$E\${$endNat}",
+                'strict' => true,
+                'promptTitle' => 'Kewarganegaraan',
+                'prompt' => 'Pilih WNI (isi blok biru) atau WNA (isi blok kuning).',
+            ];
+        }
+
+        if ($lists['mpps'] !== []) {
+            $endMpp = $masterStartRow + count($lists['mpps']) - 1;
+            $validations[] = [
+                'sqref' => "T2:T{$maxRow}",
+                'formula' => "{$refSheet}!\$A\${$masterStartRow}:\$A\${$endMpp}",
+                'strict' => false,
+                'promptTitle' => 'MPP',
+                'prompt' => 'Pilih dari Master MPP. Jika Lain-Lain, ketik format: Lain-Lain (Keterangan).',
+            ];
+        }
+
+        if ($lists['jobTitles'] !== []) {
+            $endJob = $masterStartRow + count($lists['jobTitles']) - 1;
+            $validations[] = [
+                'sqref' => "U2:U{$maxRow}",
+                'formula' => "{$refSheet}!\$B\${$masterStartRow}:\$B\${$endJob}",
+                'strict' => true,
+            ];
+        }
+
+        if ($lists['plants'] !== []) {
+            $endPlant = $masterStartRow + count($lists['plants']) - 1;
+            $plantRange = "{$refSheet}!\$C\${$masterStartRow}:\$C\${$endPlant}";
+            $validations[] = ['sqref' => "V2:V{$maxRow}", 'formula' => $plantRange, 'strict' => true];
+            $validations[] = ['sqref' => "W2:W{$maxRow}", 'formula' => $plantRange, 'strict' => true];
+            $validations[] = ['sqref' => "X2:X{$maxRow}", 'formula' => $plantRange, 'strict' => true];
+        }
+
+        if ($lists['blacklist'] !== []) {
+            $endBlacklist = $masterStartRow + count($lists['blacklist']) - 1;
+            $validations[] = [
+                'sqref' => "Y2:Y{$maxRow}",
+                'formula' => "{$refSheet}!\$F\${$masterStartRow}:\$F\${$endBlacklist}",
+                'strict' => true,
+            ];
+        }
+
+        if ($lists['roles'] !== []) {
+            $endRole = $masterStartRow + count($lists['roles']) - 1;
+            $validations[] = [
+                'sqref' => "AA2:AA{$maxRow}",
+                'formula' => "{$refSheet}!\$D\${$masterStartRow}:\$D\${$endRole}",
+                'strict' => true,
+            ];
+        }
+
+        return $validations;
     }
 
     /**

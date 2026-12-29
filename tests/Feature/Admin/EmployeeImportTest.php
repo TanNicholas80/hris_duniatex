@@ -64,6 +64,21 @@ class EmployeeImportTest extends TestCase
             $this->assertSame(['Upload Data (HR)', 'Panduan & Master Data'], $sheetNames);
             $this->assertSame(array_values(EmployeeImportSchema::headers()), $firstSheetRows[0]);
             $this->assertCount(3, $firstSheetRows); // header + 2 sample rows (WNI & WNA)
+
+            // Verify Excel dropdown Data Validation XML referencing 'Panduan & Master Data'
+            $zip = new \ZipArchive;
+            $this->assertTrue($zip->open($path) === true);
+            $sheet1Xml = (string) $zip->getFromName('xl/worksheets/sheet1.xml');
+            $zip->close();
+
+            $this->assertStringContainsString('<dataValidations', $sheet1Xml);
+            foreach (['D2:D1000', 'T2:T1000', 'U2:U1000', 'V2:V1000', 'W2:W1000', 'X2:X1000', 'Y2:Y1000', 'AA2:AA1000'] as $sqref) {
+                $this->assertStringContainsString('sqref="'.$sqref.'"', $sheet1Xml);
+            }
+            $this->assertStringContainsString("'Panduan &amp; Master Data'!\$E\$12:\$E\$13", $sheet1Xml);
+            $this->assertStringContainsString("'Panduan &amp; Master Data'!\$A\$12:\$A\$15", $sheet1Xml);
+            $this->assertStringContainsString("'Panduan &amp; Master Data'!\$C\$12:\$C\$14", $sheet1Xml);
+            $this->assertLessThan(strpos($sheet1Xml, '<legacyDrawing'), strpos($sheet1Xml, '<dataValidations'));
         } finally {
             @unlink($path);
         }

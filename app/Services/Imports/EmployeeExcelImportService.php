@@ -749,7 +749,16 @@ class EmployeeExcelImportService
                 $writer->addRow(new Row($rowCells, height: 28.0));
             }
 
+            $lists = EmployeeExcelTemplateService::referenceLists();
+            $masterStartRow = EmployeeExcelTemplateService::appendReferenceSheet($writer, $lists, $headerDefault, $headerWni, $cellBorder);
+
             $writer->close();
+
+            ExcelDropdownInjector::inject(
+                $xlsxPath,
+                EmployeeExcelTemplateService::dropdownValidations($lists, $masterStartRow, max(1000, count($failedRows) + 10)),
+                sheetNumber: 1
+            );
 
             $binary = file_get_contents($xlsxPath);
             Storage::disk('local')->put("imports/errors/{$actor->id}/{$token}.xlsx", $binary !== false ? $binary : '');

@@ -38,6 +38,9 @@
         <x-ui.card :title="'Daftar '.$currentConfig['label']" :subtitle="'Total '.$items->total().' data terdaftar'" :padding="false">
             <x-slot:header>
                 <form method="GET" action="{{ route('admin.master-data.index', ['type' => $currentType]) }}" class="flex items-center gap-2">
+                    @if ($perPage !== 15)
+                        <input type="hidden" name="per_page" value="{{ $perPage }}">
+                    @endif
                     @foreach ($activeSorts as $sortCol => $sortDir)
                         <input type="hidden" name="sorts[{{ $sortCol }}]" value="{{ $sortDir }}">
                     @endforeach
@@ -177,11 +180,14 @@
                 </table>
             </div>
 
-            @if ($items->hasPages())
-                <div class="px-5 py-3.5 border-t border-slate-100">
-                    {{ $items->links() }}
-                </div>
-            @endif
+            <x-ui.table-pagination
+                :paginator="$items"
+                :action="route('admin.master-data.index', ['type' => $currentType])"
+                :per-page="$perPage"
+                :per-page-options="$perPageOptions"
+                :active-sorts="$activeSorts"
+                :active-filters="$activeFilters"
+            />
         </x-ui.card>
 
         {{-- Modal Tambah --}}

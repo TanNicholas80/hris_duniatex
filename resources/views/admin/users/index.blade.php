@@ -19,6 +19,9 @@
     <x-ui.card title="Daftar Karyawan & User" :subtitle="'Menampilkan '.$users->total().' user'" :padding="false">
         <x-slot:header>
             <form method="GET" action="{{ route('admin.users.index') }}" class="flex flex-wrap items-center gap-2">
+                @if ($perPage !== 15)
+                    <input type="hidden" name="per_page" value="{{ $perPage }}">
+                @endif
                 @foreach ($activeSorts as $sortCol => $sortDir)
                     <input type="hidden" name="sorts[{{ $sortCol }}]" value="{{ $sortDir }}">
                 @endforeach
@@ -189,10 +192,13 @@
             </table>
         </div>
 
-        @if ($users->hasPages())
-            <div class="px-5 py-3.5 border-t border-slate-100">
-                {{ $users->links() }}
-            </div>
-        @endif
+        <x-ui.table-pagination
+            :paginator="$users"
+            :action="route('admin.users.index')"
+            :per-page="$perPage"
+            :per-page-options="$perPageOptions"
+            :active-sorts="$activeSorts"
+            :active-filters="$activeFilters"
+        />
     </x-ui.card>
 </x-layouts.app>

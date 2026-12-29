@@ -198,5 +198,19 @@ class MasterDataManagementTest extends TestCase
 
         $created = MasterMpp::where('name', 'Logistik')->firstOrFail();
         $this->assertSame(5, $created->sort_order);
+
+        // Per-page pagination selector works across Master Data tables (e.g. countries)
+        $this->actingAs($admin)
+            ->get('/master-data/countries?per_page=10')
+            ->assertOk()
+            ->assertSee('name="per_page"', false)
+            ->assertSee('total 240')
+            ->assertSee('Afghanistan')
+            ->assertDontSee('Australia'); // Australia is #14 (on page 2 when per_page=10)
+
+        $this->actingAs($admin)
+            ->get('/master-data/countries?per_page=50')
+            ->assertOk()
+            ->assertSee('Australia');
     }
 }

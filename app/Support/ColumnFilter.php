@@ -11,6 +11,18 @@ use Illuminate\Http\Request;
 final class ColumnFilter
 {
     /**
+     * @var array<int, int>
+     */
+    public const array PER_PAGE_OPTIONS = [10, 15, 25, 50, 100];
+
+    public static function extractPerPage(Request $request, int $default = 15): int
+    {
+        $perPage = $request->integer('per_page', $default);
+
+        return in_array($perPage, self::PER_PAGE_OPTIONS, true) ? $perPage : $default;
+    }
+
+    /**
      * @return array<string, string>
      */
     public static function operatorsFor(string $type): array

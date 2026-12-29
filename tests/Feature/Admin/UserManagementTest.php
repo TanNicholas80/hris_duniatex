@@ -297,6 +297,7 @@ class UserManagementTest extends TestCase
             ->get(route('admin.users.index', ['sorts' => ['status' => 'desc', 'user' => 'desc']]))
             ->assertOk()
             ->assertSee('href="http://localhost:8000/users?sorts%5Bstatus%5D=desc"', false)
-            ->assertSee('Hapus urutan User / Karyawan');
+            ->assertSee('Hapus urutan User / Karyawan')
+            ->assertSee('name="per_page"', false);
     }
 }

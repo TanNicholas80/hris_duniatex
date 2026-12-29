@@ -32,7 +32,8 @@ class UserController extends Controller
 
     public function index(Request $request): View
     {
-        $users = $this->filterQuery->apply($request)->paginate(15)->withQueryString();
+        $perPage = ColumnFilter::extractPerPage($request);
+        $users = $this->filterQuery->apply($request)->paginate($perPage)->withQueryString();
         $kpis = $this->filterQuery->kpis();
         $activeSorts = ColumnFilter::extractSorts($request, UserFilterQuery::SORTABLE_COLUMNS);
         $activeFilters = ColumnFilter::extract($request, UserFilterQuery::FILTERABLE_COLUMNS);
@@ -43,6 +44,8 @@ class UserController extends Controller
             'search' => $request->string('q')->toString(),
             'activeFilters' => $activeFilters,
             'activeSorts' => $activeSorts,
+            'perPage' => $perPage,
+            'perPageOptions' => ColumnFilter::PER_PAGE_OPTIONS,
         ]);
     }
 

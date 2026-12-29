@@ -171,6 +171,9 @@
                 @if (filled(request()->query('q')))
                     <input type="hidden" name="q" value="{{ request()->query('q') }}">
                 @endif
+                @if (filled(request()->query('per_page')))
+                    <input type="hidden" name="per_page" value="{{ request()->query('per_page') }}">
+                @endif
                 @foreach ($sortsMap as $sortCol => $sortDirection)
                     <input type="hidden" name="sorts[{{ $sortCol }}]" value="{{ $sortDirection }}">
                 @endforeach

@@ -27,12 +27,14 @@ class MasterDataController extends Controller
         $search = $request->string('q')->toString();
         $activeFilters = ColumnFilter::extract($request, MasterDataService::FILTERABLE_COLUMNS);
         $activeSorts = ColumnFilter::extractSorts($request, MasterDataService::SORTABLE_COLUMNS);
+        $perPage = ColumnFilter::extractPerPage($request);
 
         $items = $this->masterDataService->paginate(
             $type,
             $search,
             $activeFilters,
             $activeSorts,
+            $perPage,
         );
 
         return view('admin.master-data.index', [
@@ -43,6 +45,8 @@ class MasterDataController extends Controller
             'search' => $search,
             'activeFilters' => $activeFilters,
             'activeSorts' => $activeSorts,
+            'perPage' => $perPage,
+            'perPageOptions' => ColumnFilter::PER_PAGE_OPTIONS,
         ]);
     }
 

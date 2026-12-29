@@ -3,9 +3,21 @@
     $countryNationalityIds = $masters['nationalities']->where('requires_country', true)->pluck('id')->values()->all();
     $selectedReligionId = old('religion_id', $profile?->religion_id);
     $selectedNationalityId = old('nationality_id', $profile?->nationality_id);
+    $canEdit = $permissions['identity']['editable'] ?? false;
+    $canUpload = $permissions['identity']['upload'] ?? false;
 @endphp
 
-<x-ui.card title="1. Identitas Diri" subtitle="Isi data identitas sesuai KTP dan domisili saat ini. Upload Foto & Scan KTP otomatis dikompresi maksimal 2MB.">
+<x-ui.card title="1. Identitas Diri" subtitle="Isi data identitas sesuai KTP dan domisili saat ini. Upload Foto, Scan KTP &amp; Scan KK otomatis dikompresi maksimal 2MB.">
+    @if (! $canEdit)
+        <div class="mb-4 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs font-medium text-amber-800">
+            Mode Hanya Baca — Role Anda hanya dapat melihat informasi pada bagian ini.
+        </div>
+    @elseif (! $canUpload)
+        <div class="mb-4 rounded-xl bg-slate-50 border border-slate-200 px-4 py-2.5 text-xs text-slate-600">
+            Role Anda dapat memperbarui data teks Identitas Diri. Unggah file Foto, KTP, dan KK dikelola oleh Personalia / Admin.
+        </div>
+    @endif
+
     <form
         method="POST"
         action="{{ $routes['identity'] }}"
@@ -23,6 +35,7 @@
         @csrf
         @method('PUT')
 
+        <fieldset @disabled(! $canEdit) class="space-y-6">
         {{-- Upload Foto, Scan KTP & Scan KK --}}
         <div class="grid grid-cols-1 md:grid-cols-3 gap-5 p-4 rounded-xl bg-slate-50 border border-slate-200">
             <div>
@@ -39,13 +52,17 @@
                         <x-ui.badge variant="success">Sudah Terunggah</x-ui.badge>
                     </div>
                 @endif
-                <input
-                    id="photo"
-                    name="photo"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 cursor-pointer"
-                >
+                @if ($canUpload)
+                    <input
+                        id="photo"
+                        name="photo"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 cursor-pointer"
+                    >
+                @elseif (! $profile?->photo_path)
+                    <p class="text-xs text-slate-400 italic">Belum diunggah.</p>
+                @endif
                 @error('photo')
                     <p class="mt-1 text-xs text-brand-700">{{ $message }}</p>
                 @enderror
@@ -67,13 +84,17 @@
                         <x-ui.badge variant="success">Sudah Terunggah</x-ui.badge>
                     </div>
                 @endif
-                <input
-                    id="ktp_file"
-                    name="ktp_file"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 cursor-pointer"
-                >
+                @if ($canUpload)
+                    <input
+                        id="ktp_file"
+                        name="ktp_file"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 cursor-pointer"
+                    >
+                @elseif (! $profile?->ktp_path)
+                    <p class="text-xs text-slate-400 italic">Belum diunggah.</p>
+                @endif
                 @error('ktp_file')
                     <p class="mt-1 text-xs text-brand-700">{{ $message }}</p>
                 @enderror
@@ -95,13 +116,17 @@
                         <x-ui.badge variant="success">Sudah Terunggah</x-ui.badge>
                     </div>
                 @endif
-                <input
-                    id="kk_file"
-                    name="kk_file"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 cursor-pointer"
-                >
+                @if ($canUpload)
+                    <input
+                        id="kk_file"
+                        name="kk_file"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 cursor-pointer"
+                    >
+                @elseif (! $profile?->kk_path)
+                    <p class="text-xs text-slate-400 italic">Belum diunggah.</p>
+                @endif
                 @error('kk_file')
                     <p class="mt-1 text-xs text-brand-700">{{ $message }}</p>
                 @enderror
@@ -234,8 +259,12 @@
             </div>
         </div>
 
-        <div class="flex justify-end pt-3 border-t border-slate-100">
-            <x-ui.button type="submit" variant="primary">Simpan Identitas Diri</x-ui.button>
-        </div>
+        </fieldset>
+
+        @if ($canEdit)
+            <div class="flex justify-end pt-3 border-t border-slate-100">
+                <x-ui.button type="submit" variant="primary">Simpan Identitas Diri</x-ui.button>
+            </div>
+        @endif
     </form>
 </x-ui.card>

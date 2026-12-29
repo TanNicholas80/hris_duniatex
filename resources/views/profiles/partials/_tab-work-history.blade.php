@@ -1,4 +1,5 @@
 @php
+    $canEdit = $permissions['work']['editable'] ?? false;
     $workData = old('work_histories') ?? $targetUser->workHistories->map(fn ($w): array => [
         'start_year' => (string) $w->start_year,
         'end_year' => $w->end_year ? (string) $w->end_year : '',
@@ -10,6 +11,12 @@
 @endphp
 
 <x-ui.card title="4. Riwayat Pekerjaan / Pengalaman" subtitle="Tambahkan pengalaman kerja sebelumnya (opsional bagi fresh graduate).">
+    @if (! $canEdit)
+        <div class="mb-4 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs font-medium text-amber-800">
+            Mode Hanya Baca — Role Anda hanya dapat melihat informasi pada bagian ini.
+        </div>
+    @endif
+
     <form
         method="POST"
         action="{{ $routes['work'] }}"
@@ -32,9 +39,12 @@
         @csrf
         @method('PUT')
 
+        <fieldset @disabled(! $canEdit) class="space-y-5">
         <div class="flex justify-between items-center">
             <p class="text-xs text-slate-500">Urutkan dari pengalaman paling relevan atau terbaru.</p>
-            <x-ui.button type="button" variant="outline-brand" size="sm" @click="addItem()">+ Tambah Pengalaman Kerja</x-ui.button>
+            @if ($canEdit)
+                <x-ui.button type="button" variant="outline-brand" size="sm" @click="addItem()">+ Tambah Pengalaman Kerja</x-ui.button>
+            @endif
         </div>
 
         <template x-if="items.length === 0">
@@ -48,7 +58,9 @@
                 <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3">
                     <div class="flex items-center justify-between">
                         <span class="text-sm font-bold text-slate-900" x-text="`Pengalaman #${idx + 1}`"></span>
-                        <button type="button" @click="removeItem(idx)" class="text-xs font-semibold text-brand-700 hover:underline cursor-pointer">Hapus</button>
+                        @if ($canEdit)
+                            <button type="button" @click="removeItem(idx)" class="text-xs font-semibold text-brand-700 hover:underline cursor-pointer">Hapus</button>
+                        @endif
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
@@ -81,8 +93,12 @@
             </template>
         </div>
 
-        <div class="flex justify-end pt-3 border-t border-slate-100">
-            <x-ui.button type="submit" variant="primary">Simpan Riwayat Pekerjaan</x-ui.button>
-        </div>
+        </fieldset>
+
+        @if ($canEdit)
+            <div class="flex justify-end pt-3 border-t border-slate-100">
+                <x-ui.button type="submit" variant="primary">Simpan Riwayat Pekerjaan</x-ui.button>
+            </div>
+        @endif
     </form>
 </x-ui.card>

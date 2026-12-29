@@ -1,9 +1,20 @@
-<x-ui.card title="8. Status Karyawan" subtitle="Data kepegawaian internal: ID Karyawan 9 digit, tanggal kerja, MPP, jabatan, cabang penggajian &amp; lokasi kerja (Master Plant), serta status Black List.">
+@php
+    $canEdit = $permissions['employment']['editable'] ?? false;
+@endphp
+
+<x-ui.card title="9. Status Karyawan" subtitle="Data kepegawaian internal: ID Karyawan 9 digit, tanggal kerja, MPP, jabatan, cabang penggajian &amp; lokasi kerja (Master Plant), serta status Black List.">
+    @if (! $canEdit)
+        <div class="mb-4 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs font-medium text-amber-800">
+            Mode Hanya Baca — Role Anda hanya dapat melihat informasi pada bagian ini.
+        </div>
+    @endif
+
     <form method="POST" action="{{ $routes['employment'] }}" class="space-y-6">
         @csrf
         @method('PUT')
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <fieldset @disabled(! $canEdit) class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <x-ui.input
                 label="ID Karyawan (Wajib 9 Digit)"
                 name="employee_code"
@@ -78,11 +89,14 @@
                     >
                     <span>Black List</span>
                 </label>
+                </div>
             </div>
-        </div>
+        </fieldset>
 
-        <div class="flex justify-end pt-3 border-t border-slate-100">
-            <x-ui.button type="submit" variant="primary">Simpan Status Karyawan</x-ui.button>
-        </div>
+        @if ($canEdit)
+            <div class="flex justify-end pt-3 border-t border-slate-100">
+                <x-ui.button type="submit" variant="primary">Simpan Status Karyawan</x-ui.button>
+            </div>
+        @endif
     </form>
 </x-ui.card>

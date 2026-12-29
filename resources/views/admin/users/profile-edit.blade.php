@@ -1,7 +1,7 @@
 <x-layouts.app
     :title="'Edit Profil — '.$targetUser->name"
     :heading="'Edit Profil Karyawan: '.$targetUser->name"
-    subheading="Perubahan oleh Admin langsung tersimpan pada 6 bagian data karyawan."
+    subheading="Perubahan tersimpan sesuai hak akses role Anda pada setiap bagian."
 >
     <div class="flex flex-wrap items-center justify-between gap-2">
         <x-ui.button :href="route('admin.users.index')" variant="secondary" size="sm">&larr; Kembali ke User Management</x-ui.button>
@@ -15,5 +15,7 @@
         'enums' => $enums,
         'routes' => $routes,
         'activeTab' => $activeTab,
+        'permissions' => $permissions,
+        'readableSections' => $readableSections,
     ])
 </x-layouts.app>

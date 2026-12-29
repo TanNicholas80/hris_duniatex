@@ -71,7 +71,7 @@ class EmployeeDocumentSecurityTest extends TestCase
         Storage::fake('local');
         $this->seed(MasterDataSeeder::class);
 
-        $user = User::factory()->karyawan()->create();
+        $user = User::factory()->admin()->create();
 
         $fakeDisguised = UploadedFile::fake()->createWithContent('evil.jpg', '<?php echo "hacked"; ?>');
 

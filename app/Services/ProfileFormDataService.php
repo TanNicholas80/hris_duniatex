@@ -20,14 +20,16 @@ use App\Models\MasterOccupation;
 use App\Models\MasterPlant;
 use App\Models\MasterReligion;
 use App\Models\User;
+use App\Support\RolePermissionMatrix;
 
 class ProfileFormDataService
 {
     /**
      * @return array<string, mixed>
      */
-    public function prepareForEditor(User $targetUser): array
+    public function prepareForEditor(User $targetUser, ?User $actor = null): array
     {
+        $actor ??= $targetUser;
         $targetUser->loadMissing([
             'profile.gender',
             'profile.religion',
@@ -118,6 +120,8 @@ class ProfileFormDataService
                 'certificateStatuses' => CertificateStatus::cases(),
                 'languageProficiencies' => LanguageProficiency::cases(),
             ],
+            'permissions' => RolePermissionMatrix::forRole($actor->role),
+            'readableSections' => RolePermissionMatrix::readableSectionKeys($actor->role),
         ];
     }
 }

@@ -1,4 +1,5 @@
 @php
+    $canEdit = $permissions['additional']['editable'] ?? false;
     $boolVal = static fn (mixed $oldVal, ?bool $dbVal, string $default = '0'): string => (string) ($oldVal ?? ($dbVal === null ? $default : ($dbVal ? '1' : '0')));
 
     $isSmokerVal = $boolVal(old('is_smoker'), $profile?->is_smoker, '');
@@ -22,6 +23,12 @@
 @endphp
 
 <x-ui.card title="6. Keterangan Lain" subtitle="Informasi kesehatan, riwayat pribadi, hobi membaca, dan urutan prinsip dasar bekerja.">
+    @if (! $canEdit)
+        <div class="mb-4 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs font-medium text-amber-800">
+            Mode Hanya Baca — Role Anda hanya dapat melihat informasi pada bagian ini.
+        </div>
+    @endif
+
     <form
         method="POST"
         action="{{ $routes['additional'] }}"
@@ -50,6 +57,7 @@
         @csrf
         @method('PUT')
 
+        <fieldset @disabled(! $canEdit) class="space-y-6">
         {{-- Berat Badan & Merokok --}}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             <x-ui.input
@@ -402,8 +410,12 @@
             @enderror
         </div>
 
-        <div class="flex justify-end pt-3 border-t border-slate-100">
-            <x-ui.button type="submit" variant="primary">Simpan Keterangan Lain</x-ui.button>
-        </div>
+        </fieldset>
+
+        @if ($canEdit)
+            <div class="flex justify-end pt-3 border-t border-slate-100">
+                <x-ui.button type="submit" variant="primary">Simpan Keterangan Lain</x-ui.button>
+            </div>
+        @endif
     </form>
 </x-ui.card>

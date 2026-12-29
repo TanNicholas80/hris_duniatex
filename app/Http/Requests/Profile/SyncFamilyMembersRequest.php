@@ -7,6 +7,7 @@ namespace App\Http\Requests\Profile;
 use App\Enums\FamilyGroup;
 use App\Enums\FamilyMaritalStatus;
 use App\Enums\FamilyRelation;
+use App\Enums\ProfileSection;
 use App\Models\MasterOccupation;
 use App\Models\User;
 use Illuminate\Database\Query\Builder;
@@ -20,8 +21,23 @@ class SyncFamilyMembersRequest extends FormRequest
     {
         /** @var User|null $target */
         $target = $this->route('user') ?? $this->user();
+        $actor = $this->user();
 
-        return $this->user() !== null && $target !== null && $this->user()->can('updateProfile', $target);
+        if ($actor === null || $target === null || ! $actor->can('updateSection', [$target, ProfileSection::Family->value])) {
+            return false;
+        }
+
+        if (! $actor->can('createFamilyMember', $target)) {
+            $nonEmptySubmitted = collect($this->input('members', []))
+                ->filter(static fn (mixed $m): bool => is_array($m) && trim((string) ($m['name'] ?? '')) !== '')
+                ->count();
+
+            if ($nonEmptySubmitted > $target->familyMembers()->count()) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

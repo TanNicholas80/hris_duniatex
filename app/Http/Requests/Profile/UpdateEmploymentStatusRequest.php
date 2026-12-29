@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Profile;
 
+use App\Enums\ProfileSection;
 use App\Models\User;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
@@ -16,7 +17,9 @@ class UpdateEmploymentStatusRequest extends FormRequest
         /** @var User|null $target */
         $target = $this->route('user') ?? $this->user();
 
-        return $this->user() !== null && $target !== null && $this->user()->can('updateProfile', $target);
+        return $this->user() !== null
+            && $target !== null
+            && $this->user()->can('updateSection', [$target, ProfileSection::Employment->value]);
     }
 
     /**

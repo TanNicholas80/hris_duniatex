@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Profile;
 
+use App\Enums\ProfileSection;
 use App\Models\MasterNationality;
 use App\Models\MasterReligion;
 use App\Models\User;
@@ -19,8 +20,18 @@ class UpdateIdentityRequest extends FormRequest
     {
         /** @var User|null $target */
         $target = $this->route('user') ?? $this->user();
+        $actor = $this->user();
 
-        return $this->user() !== null && $target !== null && $this->user()->can('updateProfile', $target);
+        if ($actor === null || $target === null || ! $actor->can('updateSection', [$target, ProfileSection::Identity->value])) {
+            return false;
+        }
+
+        $hasUpload = $this->hasFile('photo') || $this->hasFile('ktp_file') || $this->hasFile('kk_file');
+        if ($hasUpload && ! $actor->can('uploadIdentityDocuments', $target)) {
+            return false;
+        }
+
+        return true;
     }
 
     /**

@@ -50,9 +50,9 @@ class IdentityAdditionalFieldsTest extends TestCase
             'marital_status_id' => MasterMaritalStatus::firstOrFail()->id,
         ];
 
-        $this->actingAs($owner)
-            ->put(route('profile.identity.update'), $payload)
-            ->assertRedirect(route('profile.edit', ['tab' => 'identity']))
+        $this->actingAs($admin)
+            ->put(route('admin.users.profile.identity.update', $owner), $payload)
+            ->assertRedirect(route('admin.users.profile.edit', ['user' => $owner, 'tab' => 'identity']))
             ->assertSessionHas('success');
 
         $profile = $owner->profile()->firstOrFail();

@@ -278,14 +278,35 @@ class MasterDataSeeder extends Seeder
             ['requires_custom_text', 'is_active', 'sort_order', 'updated_at']
         );
 
+        MasterMpp::whereNotIn('name', ['Produksi', 'Engineering', 'Inspector QC', 'Lain-Lain'])->delete();
         MasterMpp::upsert(
-            $buildSimpleRows(['MPP', 'Non-MPP']),
+            $buildSimpleRows(['Produksi', 'Engineering', 'Inspector QC', 'Lain-Lain']),
             ['name'],
             ['is_active', 'sort_order', 'updated_at']
         );
 
+        $jobTitles = [
+            'Operator',
+            'Supervisor',
+            'Ka Shift/Ka Sie',
+            'Manager Produksi',
+            'Manager Operasional',
+            'Teknisi',
+            'Manager Engineering',
+            'Inspector',
+            'Manager QC',
+            'Magang',
+            'Training',
+            'Penerjemah',
+            'Dokter',
+            'Ekspedisi',
+            'Sopir',
+            'Petugas Muat',
+            'Admin',
+        ];
+        MasterJobTitle::whereNotIn('name', $jobTitles)->delete();
         MasterJobTitle::upsert(
-            $buildSimpleRows(['Staff', 'Supervisor', 'Koordinator', 'Manager', 'Factory Manager', 'General Manager', 'VP', 'Direktur']),
+            $buildSimpleRows($jobTitles),
             ['name'],
             ['is_active', 'sort_order', 'updated_at']
         );

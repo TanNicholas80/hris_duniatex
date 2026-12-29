@@ -1,8 +1,21 @@
 @php
     $completion = $profile?->profile_completion_percentage ?? 0;
     $isComplete = (bool) ($profile?->is_profile_complete ?? false);
-    $validTabs = ['identity', 'family', 'education', 'work', 'organizations', 'additional', 'contract', 'employment'];
-    $initialTab = in_array($activeTab, $validTabs, true) ? $activeTab : 'identity';
+    $allowedTabs = $readableSections ?? \App\Support\RolePermissionMatrix::readableSectionKeys(auth()->user()->role);
+    $initialTab = in_array($activeTab, $allowedTabs, true) ? $activeTab : ($allowedTabs[0] ?? 'identity');
+
+    $allTabs = [
+        'identity' => '1. Identitas Diri',
+        'family' => '2. Susunan Keluarga',
+        'education' => '3. Pendidikan & Ketrampilan',
+        'work' => '4. Riwayat Pekerjaan',
+        'organizations' => '5. Kegiatan Lain',
+        'additional' => '6. Keterangan Lain',
+        'contract' => '7. Kontrak Kerja',
+        'payroll' => '8. Penggajian',
+        'employment' => '9. Status Karyawan',
+    ];
+    $tabs = array_filter($allTabs, static fn (string $key): bool => in_array($key, $allowedTabs, true), ARRAY_FILTER_USE_KEY);
 @endphp
 
 <div x-data="{ tab: @js($initialTab) }" class="space-y-5">
@@ -30,7 +43,7 @@
                             <x-ui.badge variant="warning">Belum Lengkap</x-ui.badge>
                         @endif
                     </div>
-                    <p class="text-xs text-slate-500 mt-0.5">{{ $targetUser->email }}</p>
+                    <p class="text-xs text-slate-500 mt-0.5">{{ $targetUser->email }} · {{ $targetUser->role->label() }}</p>
                 </div>
             </div>
 
@@ -46,7 +59,7 @@
                     ></div>
                 </div>
                 <p class="text-[11px] text-slate-400 mt-1">
-                    Wajib: Identitas + Foto &amp; KTP (55%), Keluarga (15%), Pendidikan (15%), Keterangan Lain (15%).
+                    Menampilkan {{ count($tabs) }} bagian sesuai hak akses role Anda.
                 </p>
             </div>
         </div>
@@ -64,20 +77,8 @@
         </div>
     @endif
 
-    {{-- 6 Section Tabs --}}
+    {{-- Permission-Filtered Section Tabs --}}
     <div class="bg-white rounded-xl border border-slate-200 p-1.5 flex flex-wrap gap-1 shadow-2xs">
-        @php
-            $tabs = [
-                'identity' => '1. Identitas Diri',
-                'family' => '2. Susunan Keluarga',
-                'education' => '3. Pendidikan & Ketrampilan',
-                'work' => '4. Riwayat Pekerjaan',
-                'organizations' => '5. Kegiatan Lain',
-                'additional' => '6. Keterangan Lain',
-                'contract' => '7. Kontrak Kerja',
-                'employment' => '8. Status Karyawan',
-            ];
-        @endphp
         @foreach ($tabs as $key => $label)
             <button
                 type="button"
@@ -91,35 +92,57 @@
     </div>
 
     {{-- Tab Panels --}}
-    <div x-show="tab === 'identity'" x-cloak>
-        @include('profiles.partials._tab-identity')
-    </div>
+    @if ($permissions['identity']['read'] ?? false)
+        <div x-show="tab === 'identity'" x-cloak>
+            @include('profiles.partials._tab-identity')
+        </div>
+    @endif
 
-    <div x-show="tab === 'family'" x-cloak>
-        @include('profiles.partials._tab-family')
-    </div>
+    @if ($permissions['family']['read'] ?? false)
+        <div x-show="tab === 'family'" x-cloak>
+            @include('profiles.partials._tab-family')
+        </div>
+    @endif
 
-    <div x-show="tab === 'education'" x-cloak>
-        @include('profiles.partials._tab-education')
-    </div>
+    @if ($permissions['education']['read'] ?? false)
+        <div x-show="tab === 'education'" x-cloak>
+            @include('profiles.partials._tab-education')
+        </div>
+    @endif
 
-    <div x-show="tab === 'work'" x-cloak>
-        @include('profiles.partials._tab-work-history')
-    </div>
+    @if ($permissions['work']['read'] ?? false)
+        <div x-show="tab === 'work'" x-cloak>
+            @include('profiles.partials._tab-work-history')
+        </div>
+    @endif
 
-    <div x-show="tab === 'organizations'" x-cloak>
-        @include('profiles.partials._tab-organizations')
-    </div>
+    @if ($permissions['organizations']['read'] ?? false)
+        <div x-show="tab === 'organizations'" x-cloak>
+            @include('profiles.partials._tab-organizations')
+        </div>
+    @endif
 
-    <div x-show="tab === 'additional'" x-cloak>
-        @include('profiles.partials._tab-additional')
-    </div>
+    @if ($permissions['additional']['read'] ?? false)
+        <div x-show="tab === 'additional'" x-cloak>
+            @include('profiles.partials._tab-additional')
+        </div>
+    @endif
 
-    <div x-show="tab === 'contract'" x-cloak>
-        @include('profiles.partials._tab-contract')
-    </div>
+    @if ($permissions['contract']['read'] ?? false)
+        <div x-show="tab === 'contract'" x-cloak>
+            @include('profiles.partials._tab-contract')
+        </div>
+    @endif
 
-    <div x-show="tab === 'employment'" x-cloak>
-        @include('profiles.partials._tab-employment-status')
-    </div>
+    @if ($permissions['payroll']['read'] ?? false)
+        <div x-show="tab === 'payroll'" x-cloak>
+            @include('profiles.partials._tab-payroll')
+        </div>
+    @endif
+
+    @if ($permissions['employment']['read'] ?? false)
+        <div x-show="tab === 'employment'" x-cloak>
+            @include('profiles.partials._tab-employment-status')
+        </div>
+    @endif
 </div>

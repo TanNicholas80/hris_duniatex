@@ -15,7 +15,7 @@ class AdditionalInfoSectionTest extends TestCase
 
     public function test_additional_info_validates_all_conditional_fields_and_work_principles_order(): void
     {
-        $user = User::factory()->karyawan()->create();
+        $user = User::factory()->admin()->create();
 
         // When "Pernah" / "Iya" selected without details, validation must fail
         $this->actingAs($user)
@@ -55,7 +55,7 @@ class AdditionalInfoSectionTest extends TestCase
 
     public function test_additional_info_saves_all_fields_and_clears_conditional_fields_when_switched_to_tidak(): void
     {
-        $user = User::factory()->karyawan()->create();
+        $user = User::factory()->admin()->create();
         $orderedPrinciples = [
             'Kejujuran',
             'Tanggung Jawab',

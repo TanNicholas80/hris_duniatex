@@ -22,12 +22,12 @@ class MyProfileTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_karyawan_can_complete_all_six_sections_and_reach_100_percent_completeness(): void
+    public function test_authorized_role_can_complete_all_six_sections_and_reach_100_percent_completeness(): void
     {
         Storage::fake('local');
         $this->seed(MasterDataSeeder::class);
 
-        $user = User::factory()->karyawan()->create(['name' => 'Nama Awal']);
+        $user = User::factory()->admin()->create(['name' => 'Nama Awal']);
 
         $gender = MasterGender::where('name', 'Laki-Laki')->firstOrFail();
         $religionOther = MasterReligion::where('name', 'Lainnya')->firstOrFail();

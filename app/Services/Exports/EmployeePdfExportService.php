@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services\Exports;
 
+use App\Enums\UserRole;
 use App\Models\User;
+use App\Support\RolePermissionMatrix;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Illuminate\Http\Response;
@@ -13,7 +15,7 @@ use Illuminate\Support\Str;
 
 class EmployeePdfExportService
 {
-    public function download(User $user): Response
+    public function download(User $user, ?User $actor = null): Response
     {
         $user->loadMissing([
             'profile.gender',
@@ -44,10 +46,15 @@ class EmployeePdfExportService
             }
         }
 
+        $permissions = $actor !== null
+            ? RolePermissionMatrix::forRole($actor->role)
+            : RolePermissionMatrix::forRole(UserRole::SuperAdmin);
+
         $html = view('exports.employee-profile-pdf', [
             'user' => $user,
             'profile' => $user->profile,
             'photoDataUri' => $photoDataUri,
+            'permissions' => $permissions,
         ])->render();
 
         $options = new Options;

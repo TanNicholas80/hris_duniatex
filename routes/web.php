@@ -43,6 +43,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         Route::put('/organizations', [ProfileController::class, 'updateOrganizations'])->name('organizations.update');
         Route::put('/additional', [ProfileController::class, 'updateAdditional'])->name('additional.update');
         Route::put('/contract', [ProfileController::class, 'updateContract'])->name('contract.update');
+        Route::put('/payroll', [ProfileController::class, 'updatePayroll'])->name('payroll.update');
         Route::put('/employment-status', [ProfileController::class, 'updateEmploymentStatus'])->name('employment-status.update');
     });
 
@@ -73,6 +74,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
             Route::put('/{user}/profile/organizations', [AdminEmployeeProfileController::class, 'updateOrganizations'])->name('profile.organizations.update');
             Route::put('/{user}/profile/additional', [AdminEmployeeProfileController::class, 'updateAdditional'])->name('profile.additional.update');
             Route::put('/{user}/profile/contract', [AdminEmployeeProfileController::class, 'updateContract'])->name('profile.contract.update');
+            Route::put('/{user}/profile/payroll', [AdminEmployeeProfileController::class, 'updatePayroll'])->name('profile.payroll.update');
             Route::put('/{user}/profile/employment-status', [AdminEmployeeProfileController::class, 'updateEmploymentStatus'])->name('profile.employment-status.update');
 
             // Single Employee Exports

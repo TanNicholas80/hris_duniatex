@@ -22,7 +22,6 @@ class UpdateContractAction
             $profile->update([
                 'contract_start_date' => $data['contract_start_date'],
                 'contract_end_date' => filled($data['contract_end_date'] ?? null) ? $data['contract_end_date'] : null,
-                'salary' => (float) $data['salary'],
                 'leave_entitlement' => $isWna && filled($data['leave_entitlement'] ?? null)
                     ? trim((string) $data['leave_entitlement'])
                     : null,
@@ -31,8 +30,6 @@ class UpdateContractAction
                     : null,
                 'facility_house' => $isWna && (bool) ($data['facility_house'] ?? false),
                 'facility_car' => $isWna && (bool) ($data['facility_car'] ?? false),
-                'bank_name' => trim((string) $data['bank_name']),
-                'bank_account_number' => trim((string) $data['bank_account_number']),
             ]);
 
             return $profile->fresh();

@@ -8,6 +8,7 @@ use App\Enums\CertificateStatus;
 use App\Enums\EducationLevel;
 use App\Enums\LanguageProficiency;
 use App\Enums\LanguageType;
+use App\Enums\ProfileSection;
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -19,7 +20,9 @@ class SyncEducationSkillsRequest extends FormRequest
         /** @var User|null $target */
         $target = $this->route('user') ?? $this->user();
 
-        return $this->user() !== null && $target !== null && $this->user()->can('updateProfile', $target);
+        return $this->user() !== null
+            && $target !== null
+            && $this->user()->can('updateSection', [$target, ProfileSection::Education->value]);
     }
 
     /**

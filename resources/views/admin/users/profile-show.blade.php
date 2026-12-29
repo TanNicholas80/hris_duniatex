@@ -75,6 +75,7 @@
         </x-ui.card>
 
         {{-- Section 2: Susunan Keluarga --}}
+        @if ($permissions['family']['read'] ?? false)
         <x-ui.card title="2. Susunan Keluarga" :padding="false">
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-200 text-sm">
@@ -107,8 +108,10 @@
                 </table>
             </div>
         </x-ui.card>
+        @endif
 
         {{-- Section 3: Pendidikan, Kursus, Bahasa --}}
+        @if ($permissions['education']['read'] ?? false)
         <x-ui.card title="3. Pendidikan &amp; Ketrampilan" class="space-y-4">
             <div>
                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Pendidikan Formal</h3>
@@ -158,9 +161,12 @@
                 </div>
             </div>
         </x-ui.card>
+        @endif
 
         {{-- Section 4 & 5 --}}
+        @if (($permissions['work']['read'] ?? false) || ($permissions['organizations']['read'] ?? false))
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            @if ($permissions['work']['read'] ?? false)
             <x-ui.card title="4. Riwayat Pekerjaan / Pengalaman">
                 @forelse ($targetUser->workHistories as $w)
                     <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-sm mb-3 last:mb-0">
@@ -176,7 +182,9 @@
                     <p class="text-sm text-slate-400">Belum ada riwayat pekerjaan.</p>
                 @endforelse
             </x-ui.card>
+            @endif
 
+            @if ($permissions['organizations']['read'] ?? false)
             <x-ui.card title="5. Kegiatan Lain (Organisasi)">
                 @forelse ($targetUser->organizations as $o)
                     <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-sm mb-3 last:mb-0 flex items-center justify-between gap-2">
@@ -192,9 +200,12 @@
                     <p class="text-sm text-slate-400">Belum ada catatan kegiatan organisasi.</p>
                 @endforelse
             </x-ui.card>
+            @endif
         </div>
+        @endif
 
         {{-- Section 6: Keterangan Lain --}}
+        @if ($permissions['additional']['read'] ?? false)
         <x-ui.card title="6. Keterangan Lain">
             <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
                 <div>
@@ -263,9 +274,11 @@
                 </div>
             </dl>
         </x-ui.card>
+        @endif
 
-        {{-- Section 7 & 8: Kontrak Kerja & Status Karyawan --}}
+        {{-- Section 7, 8 & 9: Kontrak Kerja, Penggajian & Status Karyawan --}}
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            @if ($permissions['contract']['read'] ?? false)
             <x-ui.card title="7. Kontrak Kerja ({{ $profile?->nationality?->requires_country ? 'WNA' : 'WNI' }})">
                 <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                     <div>
@@ -275,14 +288,6 @@
                     <div>
                         <dt class="text-xs text-slate-500">Tanggal Akhir Kontrak</dt>
                         <dd class="font-semibold text-slate-900">{{ $profile?->contract_end_date?->format('d/m/Y') ?? 'Tetap / —' }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-xs text-slate-500">Gaji</dt>
-                        <dd class="font-semibold text-slate-900 tabular-nums">{{ $profile?->salary !== null ? 'Rp '.number_format($profile->salary, 0, ',', '.') : '—' }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-xs text-slate-500">Bank &amp; No Rekening</dt>
-                        <dd class="font-semibold text-slate-900 tabular-nums">{{ $profile?->bank_name ?? '—' }} · {{ $profile?->bank_account_number ?? '—' }}</dd>
                     </div>
                     @if ($profile?->nationality?->requires_country)
                         <div>
@@ -302,8 +307,29 @@
                     @endif
                 </dl>
             </x-ui.card>
+            @endif
 
-            <x-ui.card title="8. Status Karyawan">
+            @if ($permissions['payroll']['read'] ?? false)
+            <x-ui.card title="8. Penggajian">
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                    <div class="sm:col-span-2">
+                        <dt class="text-xs text-slate-500">Gaji</dt>
+                        <dd class="font-semibold text-slate-900 tabular-nums">{{ $profile?->salary !== null ? 'Rp '.number_format($profile->salary, 0, ',', '.') : '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs text-slate-500">Nama Bank</dt>
+                        <dd class="font-semibold text-slate-900">{{ $profile?->bank_name ?? '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs text-slate-500">Nomor Rekening</dt>
+                        <dd class="font-semibold text-slate-900 tabular-nums">{{ $profile?->bank_account_number ?? '—' }}</dd>
+                    </div>
+                </dl>
+            </x-ui.card>
+            @endif
+
+            @if ($permissions['employment']['read'] ?? false)
+            <x-ui.card title="9. Status Karyawan">
                 <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                     <div>
                         <dt class="text-xs text-slate-500">ID Karyawan (9 Digit)</dt>
@@ -345,6 +371,7 @@
                     </div>
                 </dl>
             </x-ui.card>
+            @endif
         </div>
 
         {{-- Modal Preview Scan KTP & KK --}}

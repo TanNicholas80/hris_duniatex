@@ -1,4 +1,5 @@
 @php
+    $canEdit = $permissions['organizations']['editable'] ?? false;
     $orgData = old('organizations') ?? $targetUser->organizations->map(fn ($o): array => [
         'organization_name' => $o->organization_name,
         'type' => $o->type ?? '',
@@ -12,6 +13,12 @@
     title="5. Kegiatan Lain (Organisasi)"
     subtitle="Organisasi Politik – Sosial – Olah Raga – Kesenian – Kerohanian yang diikuti."
 >
+    @if (! $canEdit)
+        <div class="mb-4 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs font-medium text-amber-800">
+            Mode Hanya Baca — Role Anda hanya dapat melihat informasi pada bagian ini.
+        </div>
+    @endif
+
     <form
         method="POST"
         action="{{ $routes['organizations'] }}"
@@ -27,9 +34,12 @@
         @csrf
         @method('PUT')
 
-        <div class="flex justify-end">
-            <x-ui.button type="button" variant="outline-brand" size="sm" @click="addItem()">+ Tambah Organisasi</x-ui.button>
-        </div>
+        <fieldset @disabled(! $canEdit) class="space-y-5">
+        @if ($canEdit)
+            <div class="flex justify-end">
+                <x-ui.button type="button" variant="outline-brand" size="sm" @click="addItem()">+ Tambah Organisasi</x-ui.button>
+            </div>
+        @endif
 
         <template x-if="items.length === 0">
             <div class="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
@@ -71,14 +81,20 @@
                                 <option value="0">Tidak</option>
                             </select>
                         </div>
-                        <button type="button" @click="removeItem(idx)" class="text-xs font-semibold text-brand-700 pb-2 cursor-pointer">Hapus</button>
+                        @if ($canEdit)
+                            <button type="button" @click="removeItem(idx)" class="text-xs font-semibold text-brand-700 pb-2 cursor-pointer">Hapus</button>
+                        @endif
                     </div>
                 </div>
             </template>
         </div>
 
-        <div class="flex justify-end pt-3 border-t border-slate-100">
-            <x-ui.button type="submit" variant="primary">Simpan Kegiatan Lain</x-ui.button>
-        </div>
+        </fieldset>
+
+        @if ($canEdit)
+            <div class="flex justify-end pt-3 border-t border-slate-100">
+                <x-ui.button type="submit" variant="primary">Simpan Kegiatan Lain</x-ui.button>
+            </div>
+        @endif
     </form>
 </x-ui.card>

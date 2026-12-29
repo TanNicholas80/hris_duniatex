@@ -1,4 +1,5 @@
 @php
+    $canEdit = $permissions['education']['editable'] ?? false;
     $educationsMap = $targetUser->educations->keyBy(fn ($e): string => $e->level->value);
     $presetEducations = old('educations');
     if ($presetEducations === null) {
@@ -32,6 +33,12 @@
 @endphp
 
 <x-ui.card title="3. Pendidikan &amp; Ketrampilan" subtitle="Riwayat pendidikan formal, kursus/penataran, serta bahasa daerah dan bahasa asing yang dikuasai.">
+    @if (! $canEdit)
+        <div class="mb-4 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs font-medium text-amber-800">
+            Mode Hanya Baca — Role Anda hanya dapat melihat informasi pada bagian ini.
+        </div>
+    @endif
+
     <form
         method="POST"
         action="{{ $routes['education'] }}"
@@ -52,6 +59,7 @@
         @csrf
         @method('PUT')
 
+        <fieldset @disabled(! $canEdit) class="space-y-8">
         {{-- 3A. Pendidikan Formal --}}
         <div class="space-y-3">
             <h3 class="text-sm font-bold text-slate-900">Pendidikan Formal</h3>
@@ -100,7 +108,9 @@
         <div class="space-y-3 pt-4 border-t border-slate-100">
             <div class="flex items-center justify-between">
                 <h3 class="text-sm font-bold text-slate-900">Kursus / Penataran</h3>
-                <x-ui.button type="button" variant="outline-brand" size="sm" @click="addCourse()">+ Tambah Kursus</x-ui.button>
+                @if ($canEdit)
+                    <x-ui.button type="button" variant="outline-brand" size="sm" @click="addCourse()">+ Tambah Kursus</x-ui.button>
+                @endif
             </div>
 
             <template x-if="courses.length === 0">
@@ -135,7 +145,9 @@
                                 <label class="block text-xs font-medium text-slate-600 mb-1">Dibiayai Oleh</label>
                                 <input type="text" :name="`courses[${idx}][funded_by]`" x-model="course.funded_by" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-brand-600 focus:outline-none">
                             </div>
-                            <button type="button" @click="removeCourse(idx)" class="text-xs font-semibold text-brand-700 pb-2 cursor-pointer">Hapus</button>
+                            @if ($canEdit)
+                                <button type="button" @click="removeCourse(idx)" class="text-xs font-semibold text-brand-700 pb-2 cursor-pointer">Hapus</button>
+                            @endif
                         </div>
                     </div>
                 </template>
@@ -146,10 +158,12 @@
         <div class="space-y-3 pt-4 border-t border-slate-100">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <h3 class="text-sm font-bold text-slate-900">Bahasa Daerah &amp; Bahasa Asing yang Dikuasai</h3>
-                <div class="flex gap-2">
-                    <x-ui.button type="button" variant="outline-brand" size="sm" @click="addLanguage('daerah')">+ Bahasa Daerah</x-ui.button>
-                    <x-ui.button type="button" variant="secondary" size="sm" @click="addLanguage('asing')">+ Bahasa Asing</x-ui.button>
-                </div>
+                @if ($canEdit)
+                    <div class="flex gap-2">
+                        <x-ui.button type="button" variant="outline-brand" size="sm" @click="addLanguage('daerah')">+ Bahasa Daerah</x-ui.button>
+                        <x-ui.button type="button" variant="secondary" size="sm" @click="addLanguage('asing')">+ Bahasa Asing</x-ui.button>
+                    </div>
+                @endif
             </div>
 
             <template x-if="languages.length === 0">
@@ -166,7 +180,9 @@
                                 :class="lang.type === 'daerah' ? 'bg-brand-50 text-brand-700' : 'bg-slate-200 text-slate-700'"
                                 x-text="lang.type === 'daerah' ? 'Bahasa Daerah' : 'Bahasa Asing'"
                             ></span>
-                            <button type="button" @click="removeLanguage(idx)" class="text-xs font-semibold text-brand-700 cursor-pointer">Hapus</button>
+                            @if ($canEdit)
+                                <button type="button" @click="removeLanguage(idx)" class="text-xs font-semibold text-brand-700 cursor-pointer">Hapus</button>
+                            @endif
                         </div>
                         <div class="flex-1 min-w-[140px]">
                             <label class="block text-xs font-medium text-slate-600 mb-1">Nama Bahasa</label>
@@ -185,8 +201,12 @@
             </div>
         </div>
 
-        <div class="flex justify-end pt-3 border-t border-slate-100">
-            <x-ui.button type="submit" variant="primary">Simpan Pendidikan &amp; Ketrampilan</x-ui.button>
-        </div>
+        </fieldset>
+
+        @if ($canEdit)
+            <div class="flex justify-end pt-3 border-t border-slate-100">
+                <x-ui.button type="submit" variant="primary">Simpan Pendidikan &amp; Ketrampilan</x-ui.button>
+            </div>
+        @endif
     </form>
 </x-ui.card>

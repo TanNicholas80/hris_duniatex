@@ -12,6 +12,7 @@ use App\Actions\Profile\UpdateAdditionalInfoAction;
 use App\Actions\Profile\UpdateContractAction;
 use App\Actions\Profile\UpdateEmploymentStatusAction;
 use App\Actions\Profile\UpdateIdentityAction;
+use App\Actions\Profile\UpdatePayrollAction;
 use App\Http\Requests\Profile\SyncEducationSkillsRequest;
 use App\Http\Requests\Profile\SyncFamilyMembersRequest;
 use App\Http\Requests\Profile\SyncOrganizationsRequest;
@@ -20,6 +21,7 @@ use App\Http\Requests\Profile\UpdateAdditionalInfoRequest;
 use App\Http\Requests\Profile\UpdateContractRequest;
 use App\Http\Requests\Profile\UpdateEmploymentStatusRequest;
 use App\Http\Requests\Profile\UpdateIdentityRequest;
+use App\Http\Requests\Profile\UpdatePayrollRequest;
 use App\Services\ProfileFormDataService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,11 +35,16 @@ class ProfileController extends Controller
 
     public function edit(Request $request): View
     {
-        $data = $this->formDataService->prepareForEditor($request->user());
+        $actor = $request->user();
+        $data = $this->formDataService->prepareForEditor($actor, $actor);
+        $requestedTab = $request->string('tab', 'identity')->toString();
+        $activeTab = in_array($requestedTab, $data['readableSections'], true)
+            ? $requestedTab
+            : ($data['readableSections'][0] ?? 'identity');
 
         return view('profiles.edit', [
             ...$data,
-            'activeTab' => $request->string('tab', 'identity')->toString(),
+            'activeTab' => $activeTab,
             'routes' => [
                 'identity' => route('profile.identity.update'),
                 'family' => route('profile.family.update'),
@@ -46,6 +53,7 @@ class ProfileController extends Controller
                 'organizations' => route('profile.organizations.update'),
                 'additional' => route('profile.additional.update'),
                 'contract' => route('profile.contract.update'),
+                'payroll' => route('profile.payroll.update'),
                 'employment' => route('profile.employment-status.update'),
             ],
         ]);
@@ -123,6 +131,15 @@ class ProfileController extends Controller
         return redirect()
             ->route('profile.edit', ['tab' => 'contract'])
             ->with('success', 'Kontrak Kerja berhasil disimpan.');
+    }
+
+    public function updatePayroll(UpdatePayrollRequest $request, UpdatePayrollAction $action): RedirectResponse
+    {
+        $action->execute($request->user(), $request->validated());
+
+        return redirect()
+            ->route('profile.edit', ['tab' => 'payroll'])
+            ->with('success', 'Data Penggajian berhasil disimpan.');
     }
 
     public function updateEmploymentStatus(UpdateEmploymentStatusRequest $request, UpdateEmploymentStatusAction $action): RedirectResponse

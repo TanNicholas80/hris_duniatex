@@ -1,5 +1,7 @@
 @php
     $customOccupationIds = $masters['occupations']->where('requires_custom_text', true)->pluck('id')->values()->all();
+    $canEdit = $permissions['family']['editable'] ?? false;
+    $canCreate = $permissions['family']['create'] ?? false;
 
     $existingMembers = old('members');
     if ($existingMembers === null) {
@@ -15,7 +17,7 @@
             'marital_status' => $m->marital_status?->value ?? '',
         ])->values()->all();
 
-        if ($existingMembers === []) {
+        if ($existingMembers === [] && $canCreate) {
             $existingMembers = [
                 ['family_group' => 'asal', 'relation' => 'ayah', 'name' => '', 'gender_id' => '', 'age' => '', 'education_level_id' => '', 'occupation_id' => '', 'occupation_other' => '', 'marital_status' => 'M'],
                 ['family_group' => 'asal', 'relation' => 'ibu', 'name' => '', 'gender_id' => '', 'age' => '', 'education_level_id' => '', 'occupation_id' => '', 'occupation_other' => '', 'marital_status' => 'M'],
@@ -25,6 +27,12 @@
 @endphp
 
 <x-ui.card title="2. Susunan Keluarga" subtitle="Isi data Keluarga Asal (Ayah, Ibu, Saudara) dan Keluarga Inti (Istri/Suami, Anak). Nama otomatis tersimpan HURUF KAPITAL (CAPS LOCK).">
+    @if (! $canEdit)
+        <div class="mb-4 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs font-medium text-amber-800">
+            Mode Hanya Baca — Role Anda hanya dapat melihat informasi pada bagian ini.
+        </div>
+    @endif
+
     <form
         method="POST"
         action="{{ $routes['family'] }}"
@@ -59,13 +67,16 @@
         @csrf
         @method('PUT')
 
-        <div class="flex flex-wrap gap-2">
-            <x-ui.button type="button" variant="outline-brand" size="sm" @click="addMember('asal', 'ayah')">+ Ayah</x-ui.button>
-            <x-ui.button type="button" variant="outline-brand" size="sm" @click="addMember('asal', 'ibu')">+ Ibu</x-ui.button>
-            <x-ui.button type="button" variant="outline-brand" size="sm" @click="addMember('asal', 'saudara')">+ Tambah Saudara</x-ui.button>
-            <x-ui.button type="button" variant="secondary" size="sm" @click="addMember('inti', 'pasangan')">+ Istri / Suami</x-ui.button>
-            <x-ui.button type="button" variant="secondary" size="sm" @click="addMember('inti', 'anak')">+ Tambah Anak</x-ui.button>
-        </div>
+        <fieldset @disabled(! $canEdit) class="space-y-6">
+        @if ($canCreate)
+            <div class="flex flex-wrap gap-2">
+                <x-ui.button type="button" variant="outline-brand" size="sm" @click="addMember('asal', 'ayah')">+ Ayah</x-ui.button>
+                <x-ui.button type="button" variant="outline-brand" size="sm" @click="addMember('asal', 'ibu')">+ Ibu</x-ui.button>
+                <x-ui.button type="button" variant="outline-brand" size="sm" @click="addMember('asal', 'saudara')">+ Tambah Saudara</x-ui.button>
+                <x-ui.button type="button" variant="secondary" size="sm" @click="addMember('inti', 'pasangan')">+ Istri / Suami</x-ui.button>
+                <x-ui.button type="button" variant="secondary" size="sm" @click="addMember('inti', 'anak')">+ Tambah Anak</x-ui.button>
+            </div>
+        @endif
 
         <div class="space-y-3">
             <template x-for="(member, index) in members" :key="index">
@@ -79,13 +90,15 @@
                             ></span>
                             <span class="text-sm font-bold text-slate-900" x-text="relationLabel(member.relation)"></span>
                         </div>
-                        <button
-                            type="button"
-                            @click="removeMember(index)"
-                            class="text-xs font-semibold text-brand-700 hover:underline cursor-pointer"
-                        >
-                            Hapus Baris
-                        </button>
+                        @if ($canEdit)
+                            <button
+                                type="button"
+                                @click="removeMember(index)"
+                                class="text-xs font-semibold text-brand-700 hover:underline cursor-pointer"
+                            >
+                                Hapus Baris
+                            </button>
+                        @endif
                     </div>
 
                     <input type="hidden" :name="`members[${index}][family_group]`" x-model="member.family_group">
@@ -190,8 +203,12 @@
             </template>
         </div>
 
-        <div class="flex justify-end pt-3 border-t border-slate-100">
-            <x-ui.button type="submit" variant="primary">Simpan Susunan Keluarga</x-ui.button>
-        </div>
+        </fieldset>
+
+        @if ($canEdit)
+            <div class="flex justify-end pt-3 border-t border-slate-100">
+                <x-ui.button type="submit" variant="primary">Simpan Susunan Keluarga</x-ui.button>
+            </div>
+        @endif
     </form>
 </x-ui.card>

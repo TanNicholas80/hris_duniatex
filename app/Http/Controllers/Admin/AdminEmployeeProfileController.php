@@ -12,6 +12,7 @@ use App\Actions\Profile\UpdateAdditionalInfoAction;
 use App\Actions\Profile\UpdateContractAction;
 use App\Actions\Profile\UpdateEmploymentStatusAction;
 use App\Actions\Profile\UpdateIdentityAction;
+use App\Actions\Profile\UpdatePayrollAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Profile\SyncEducationSkillsRequest;
 use App\Http\Requests\Profile\SyncFamilyMembersRequest;
@@ -21,8 +22,10 @@ use App\Http\Requests\Profile\UpdateAdditionalInfoRequest;
 use App\Http\Requests\Profile\UpdateContractRequest;
 use App\Http\Requests\Profile\UpdateEmploymentStatusRequest;
 use App\Http\Requests\Profile\UpdateIdentityRequest;
+use App\Http\Requests\Profile\UpdatePayrollRequest;
 use App\Models\User;
 use App\Services\ProfileFormDataService;
+use App\Support\RolePermissionMatrix;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -33,7 +36,7 @@ class AdminEmployeeProfileController extends Controller
         private readonly ProfileFormDataService $formDataService,
     ) {}
 
-    public function show(User $user): View
+    public function show(Request $request, User $user): View
     {
         $user->loadMissing([
             'profile.gender',
@@ -59,16 +62,22 @@ class AdminEmployeeProfileController extends Controller
         return view('admin.users.profile-show', [
             'targetUser' => $user,
             'profile' => $user->profile,
+            'permissions' => RolePermissionMatrix::forRole($request->user()->role),
         ]);
     }
 
     public function edit(Request $request, User $user): View
     {
-        $data = $this->formDataService->prepareForEditor($user);
+        $actor = $request->user();
+        $data = $this->formDataService->prepareForEditor($user, $actor);
+        $requestedTab = $request->string('tab', 'identity')->toString();
+        $activeTab = in_array($requestedTab, $data['readableSections'], true)
+            ? $requestedTab
+            : ($data['readableSections'][0] ?? 'identity');
 
         return view('admin.users.profile-edit', [
             ...$data,
-            'activeTab' => $request->string('tab', 'identity')->toString(),
+            'activeTab' => $activeTab,
             'routes' => [
                 'identity' => route('admin.users.profile.identity.update', $user),
                 'family' => route('admin.users.profile.family.update', $user),
@@ -77,6 +86,7 @@ class AdminEmployeeProfileController extends Controller
                 'organizations' => route('admin.users.profile.organizations.update', $user),
                 'additional' => route('admin.users.profile.additional.update', $user),
                 'contract' => route('admin.users.profile.contract.update', $user),
+                'payroll' => route('admin.users.profile.payroll.update', $user),
                 'employment' => route('admin.users.profile.employment-status.update', $user),
             ],
         ]);
@@ -154,6 +164,15 @@ class AdminEmployeeProfileController extends Controller
         return redirect()
             ->route('admin.users.profile.edit', ['user' => $user, 'tab' => 'contract'])
             ->with('success', "Kontrak Kerja {$user->name} berhasil diperbarui.");
+    }
+
+    public function updatePayroll(UpdatePayrollRequest $request, User $user, UpdatePayrollAction $action): RedirectResponse
+    {
+        $action->execute($user, $request->validated());
+
+        return redirect()
+            ->route('admin.users.profile.edit', ['user' => $user, 'tab' => 'payroll'])
+            ->with('success', "Data Penggajian {$user->name} berhasil diperbarui.");
     }
 
     public function updateEmploymentStatus(UpdateEmploymentStatusRequest $request, User $user, UpdateEmploymentStatusAction $action): RedirectResponse

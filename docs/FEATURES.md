@@ -15,7 +15,7 @@ Dokumen ini merinci setiap modul, rute, field input, aturan validasi, dan perila
 - **Aturan Bisnis:**
   - Rate limit: maksimal 5 kali gagal login per menit per kombinasi `email + IP`.
   - Cek `is_active`: jika `false`, login ditolak dengan pesan *"Akun Anda telah dinonaktifkan. Hubungi Admin HR."*
-  - Redirect sukses: `admin` → `/users`, `karyawan` → `/profile`.
+  - Redirect sukses: role berhak akses Admin (`super_admin`, `it_division`, `hr_manager`, `personalia`, `admin_personalia`) → `/users`, role lainnya → `/profile`.
 - **Middleware `active`:** Setiap request terautentikasi memverifikasi `auth()->user()->is_active`. Jika dinonaktifkan saat sesi masih hidup, sesi langsung di-invalidate dan diarahkan ke `/login`.
 
 ### 1.2 Logout (`POST /logout`)
@@ -27,11 +27,21 @@ Dokumen ini merinci setiap modul, rute, field input, aturan validasi, dan perila
 
 ---
 
-## Fitur 2: My Profile (6 Section — Shared Karyawan & Admin)
+## Fitur 2: My Profile (9 Section & Matriks Hak Akses Role)
 
-Rute Karyawan/Diri Sendiri: `/profile` (GET + 6 endpoint PUT per section).  
-Rute Admin Edit Karyawan: `/users/{user}/profile/edit` (GET + 6 endpoint PUT per section).  
-Keduanya memakai Blade partial, FormRequest, dan Action yang sama.
+Rute Karyawan/Diri Sendiri: `/profile` (GET + 9 endpoint PUT per section).  
+Rute Admin Edit Karyawan: `/users/{user}/profile/edit` (GET + 9 endpoint PUT per section).  
+Keduanya memakai Blade partial, FormRequest, dan Action yang sama, serta mematuhi matriks izin per role & section (`App\Support\RolePermissionMatrix`, mengacu pada Sheet Excel `User ID` — mengabaikan izin `Delete`, menegakkan `Upload`, `Create`, `Read`, dan `Update`):
+
+- **Tab terlihat sesuai izin `Read`**, mode *Hanya Baca* (`<fieldset disabled>`) tampil bila `Create`/`Update` = `false`, upload Foto/Scan KTP/Scan KK tersembunyi & ditolak `403` bila `upload` = `false`, dan penambahan baris keluarga baru ditolak `403` bila `family.create` = `false`.
+- **Matriks Izin Ringkas (`Upload` / `Create` / `Read` / `Update`):**
+  - `Super Admin`: Penuh pada semua 9 section (1–9).
+  - `IT Division`: Penuh pada Identitas (`upload` + CRUD), Keluarga, Pendidikan, Pekerjaan, Organisasi, Keterangan Lain, dan Status Karyawan; `Kontrak Kerja` & `Penggajian` tidak diizinkan (`false`).
+  - `HR Manager`: Identitas (`read` & `update` teks tanpa `upload`/`create`), Keluarga (`read` & `update` baris ada tanpa `create`), `Kontrak Kerja` & `Status Karyawan` penuh (`true`); Pendidikan, Pekerjaan, Organisasi, Keterangan Lain, `Penggajian` = `false`.
+  - `Personalia` & `Admin Personalia`: Identitas (`upload` + CRUD), Keluarga (`true`), `Kontrak Kerja` (`true`), `Status Karyawan` (`true`); Pendidikan, Pekerjaan, Organisasi, Keterangan Lain, `Penggajian` = `false`.
+  - `Payroll`: Identitas & Keluarga hanya `read` (`Mode Hanya Baca`); `Penggajian` penuh (`true`); section lainnya = `false`.
+  - `Owner`, `Direktur`, `Koordinator Akunting`, `VP SCM`, `VP Quality`, `Factory Manager`: Identitas & Keluarga hanya `read` (`Mode Hanya Baca`); section lainnya = `false`.
+  - `Karyawan`: Identitas (`read` & `update` teks tanpa `upload`/`create`), Keluarga penuh (`true`); section 3–9 = `false`.
 
 ### Progress Kelengkapan Profil
 Dihitung otomatis dan disimpan di `employee_profiles` (`profile_completion_percentage` & `is_profile_complete`):
@@ -125,15 +135,21 @@ Baris dinamis:
 
 ### Section 7: Kontrak Kerja (`PUT .../contract`)
 Menyesuaikan status kewarganegaraan karyawan pada Identitas Diri (`WNI` vs `WNA`):
-- **Field Umum (WNI & WNA):** `contract_start_date` (Tanggal Masuk), `contract_end_date` (Tanggal Akhir, opsional untuk PKWTT), `salary` (Gaji), `bank_name` (Nama Bank), `bank_account_number` (Nomor Rekening).
+- **Field Umum (WNI & WNA):** `contract_start_date` (Tanggal Masuk), `contract_end_date` (Tanggal Akhir, opsional untuk PKWTT).
 - **Field Tambahan Khusus WNA:** `leave_entitlement` (Cuti), `accommodation_allowance` (Nominal untuk bayar tiket pesawat), `facility_house` (Fasilitas Rumah), `facility_car` (Fasilitas Mobil) — otomatis dibersihkan ke `null`/`false` jika karyawan berstatus `WNI`.
 
-### Section 8: Status Karyawan (`PUT .../employment-status`)
+### Section 8: Penggajian (`PUT .../payroll`)
+Terpisah dari Kontrak Kerja sesuai matriks akses Sheet `User ID` (hanya dapat diakses oleh `Super Admin` dan `Payroll`):
+- `salary` (Gaji — numeric ≥ 0)
+- `bank_name` (Nama Bank)
+- `bank_account_number` (Nomor Rekening)
+
+### Section 9: Status Karyawan (`PUT .../employment-status`)
 - `employee_code`: ID Karyawan — **wajib tepat 9 digit angka** (`digits:9`, unique).
 - `join_date`: Tanggal Masuk Bekerja (`date`).
 - `resign_date`: Tanggal Berhenti Bekerja (`date`, nullable).
-- `mpp_id`: Select dari Master MPP (`master_mpps`).
-- `job_title_id`: Select dari Master Jabatan (`master_job_titles`).
+- `mpp_id`: Select dari Master MPP (`master_mpps` — 4 opsi: `Produksi`, `Engineering`, `Inspector QC`, `Lain-Lain`).
+- `job_title_id`: Select dari Master Jabatan (`master_job_titles` — 17 jabatan dari `Operator` s.d. `Admin`).
 - `payroll_plant_id`: Cabang Penggajian — Select dari Master Plant (`master_plants`).
 - `work_plant_id`: Lokasi Kerja — Select dari Master Plant (`master_plants`).
 - `is_blacklisted`: Black List — checklist (`boolean`, default `false`).
@@ -150,12 +166,12 @@ Menyesuaikan status kewarganegaraan karyawan pada Identitas Diri (`WNI` vs `WNA`
   - Proteksi: Admin dilarang menghapus, menonaktifkan, atau menurunkan role dirinya sendiri; juga dilarang menghapus/menonaktifkan satu-satunya Admin aktif tersisa.
   - Hard Delete (`destroy`) menghapus data profil + seluruh relasi + direktori file privat `storage/app/private/employees/{user_id}/`.
 - **Detail & Edit Profil Karyawan:**
-  - `GET /users/{user}/profile`: Tampilan read-only 6 section lengkap + preview Foto & modal Scan KTP + tombol Edit, PDF, Excel.
-  - `GET /users/{user}/profile/edit`: Form editor 6 section bersama.
+  - `GET /users/{user}/profile`: Tampilan read-only 9 section (mengikuti izin `read` role aktor) + preview Foto & modal Scan KTP/KK + tombol Edit, PDF, Excel.
+  - `GET /users/{user}/profile/edit`: Form editor 9 section bersama (mengikuti matriks izin per role & section).
 - **Ekspor Data:**
-  - `GET /users/{user}/export/pdf`: Biodata 6 section bergaya formal Merah–Putih dengan foto ter-embed base64.
-  - `GET /users/{user}/export/excel`: `.xlsx` 7 sheet untuk 1 karyawan.
-  - `GET /users/export/excel`: `.xlsx` 7 sheet untuk seluruh user yang cocok dengan filter aktif.
+  - `GET /users/{user}/export/pdf`: Biodata 9 section bergaya formal Merah–Putih dengan foto ter-embed base64; section yang `read = false` bagi role pengekspor otomatis disembunyikan.
+  - `GET /users/{user}/export/excel`: `.xlsx` 7 sheet untuk 1 karyawan (kolom/sheet di luar hak `read` aktor diganti `'-'` / dikosongkan).
+  - `GET /users/export/excel`: `.xlsx` 7 sheet untuk seluruh user yang cocok dengan filter aktif (mengikuti hak `read` aktor).
 
 ---
 

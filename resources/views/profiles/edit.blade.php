@@ -1,7 +1,7 @@
 <x-layouts.app
     title="My Profile"
     heading="My Profile"
-    subheading="Lengkapi dan perbarui data pribadi Anda pada 6 bagian formulir di bawah ini."
+    subheading="Lihat dan kelola data profil sesuai hak akses role Anda."
 >
     @include('profiles.partials._editor', [
         'targetUser' => $targetUser,
@@ -10,5 +10,7 @@
         'enums' => $enums,
         'routes' => $routes,
         'activeTab' => $activeTab,
+        'permissions' => $permissions,
+        'readableSections' => $readableSections,
     ])
 </x-layouts.app>

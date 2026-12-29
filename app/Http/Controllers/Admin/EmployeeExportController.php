@@ -23,16 +23,16 @@ class EmployeeExportController extends Controller
         private readonly UserFilterQuery $filterQuery,
     ) {}
 
-    public function pdf(User $user): Response
+    public function pdf(Request $request, User $user): Response
     {
-        return $this->pdfService->download($user);
+        return $this->pdfService->download($user, $request->user());
     }
 
-    public function excelSingle(User $user): StreamedResponse
+    public function excelSingle(Request $request, User $user): StreamedResponse
     {
         $filename = 'data-karyawan-'.Str::slug($user->name ?: 'karyawan').'-'.$user->id.'.xlsx';
 
-        return $this->excelService->download(new Collection([$user]), $filename);
+        return $this->excelService->download(new Collection([$user]), $filename, $request->user());
     }
 
     public function excelBulk(Request $request): StreamedResponse
@@ -40,6 +40,6 @@ class EmployeeExportController extends Controller
         $users = $this->filterQuery->apply($request)->get();
         $filename = 'rekap-data-karyawan-'.date('Ymd-His').'.xlsx';
 
-        return $this->excelService->download($users, $filename);
+        return $this->excelService->download($users, $filename, $request->user());
     }
 }

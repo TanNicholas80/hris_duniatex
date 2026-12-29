@@ -102,7 +102,7 @@ class EmployeeExcelTemplateService
                     $style = match (true) {
                         in_array($colIndex, EmployeeImportSchema::wniColumns(), true) => $headerWni,
                         in_array($colIndex, EmployeeImportSchema::wnaColumns(), true) => $headerWna,
-                        $colIndex >= EmployeeImportSchema::COL_EMAIL => $headerOptional,
+                        $colIndex === EmployeeImportSchema::COL_EMAIL => $headerOptional,
                         default => $headerDefault,
                     };
                     $headerCells[] = new StringCell($label, $style);
@@ -130,7 +130,7 @@ class EmployeeExcelTemplateService
                     $samplePlant,
                     'Tidak',
                     '',
-                    '',
+                    'Karyawan',
                 ];
                 $writer->addRow($this->buildDataRow($wniExample, $cellBorder));
 
@@ -291,7 +291,7 @@ class EmployeeExcelTemplateService
             ['Format Tanggal', 'Gunakan format YYYY-MM-DD (mis. 2026-01-15) atau DD/MM/YYYY (mis. 15/01/2026).'],
             ['MPP Lain-Lain', 'Jika memilih Lain-Lain, tuliskan keterangan dalam tanda kurung, misal: Lain-Lain (Logistik Eksternal).'],
             ['BLACK LIST', 'Isi dengan Ya atau Tidak.'],
-            ['EMAIL & ROLE (Opsional)', 'Jika EMAIL kosong → otomatis {ID KARYAWAN}@hris.local. Password awal otomatis = ID KARYAWAN (9 digit). Jika ROLE kosong → Karyawan.'],
+            ['EMAIL (Opsional) & ROLE (Wajib)', 'Jika EMAIL kosong → otomatis {ID KARYAWAN}@hris.local. Password awal otomatis = ID KARYAWAN (9 digit). Kolom ROLE WAJIB diisi sesuai Master Role Pengguna pada tabel referensi di bawah.'],
         ];
         foreach ($rules as [$ruleTitle, $ruleDesc]) {
             $writer->addRow(new Row([
@@ -305,7 +305,7 @@ class EmployeeExcelTemplateService
             new StringCell('Master MPP', $headerWni),
             new StringCell('Master Jabatan', $headerWni),
             new StringCell('Master Plant (Cabang / Lokasi / Unit)', $headerWni),
-            new StringCell('Role Pengguna', $headerWni),
+            new StringCell('Master Role Pengguna', $headerWni),
             new StringCell('Master Kewarganegaraan', $headerWni),
             new StringCell('Black List', $headerWni),
         ], height: 30.0));
@@ -347,6 +347,7 @@ class EmployeeExcelTemplateService
      *     sqref: string,
      *     formula: string,
      *     type?: 'list'|'custom',
+     *     allowBlank?: bool,
      *     strict?: bool,
      *     promptTitle?: string,
      *     prompt?: string,
@@ -445,7 +446,12 @@ class EmployeeExcelTemplateService
             $validations[] = [
                 'sqref' => "AA2:AA{$maxRow}",
                 'formula' => "{$refSheet}!\$D\${$masterStartRow}:\$D\${$endRole}",
+                'allowBlank' => false,
                 'strict' => true,
+                'promptTitle' => 'Role Pengguna (Wajib)',
+                'prompt' => 'Wajib pilih salah satu role dari Master Role Pengguna.',
+                'errorTitle' => 'Role Wajib Diisi',
+                'error' => 'Kolom ROLE wajib diisi dan harus dipilih dari Master Role Pengguna.',
             ];
         }
 
@@ -491,7 +497,7 @@ class EmployeeExcelTemplateService
         foreach ($values as $colIndex => $value) {
             $isTextNum = in_array($colIndex, EmployeeImportSchema::textNumericColumns(), true);
             $isCentered = in_array($colIndex, EmployeeImportSchema::centeredDataColumns(), true);
-            $bgColor = $colIndex >= EmployeeImportSchema::COL_EMAIL ? 'F8FAFC' : 'FFFFFF';
+            $bgColor = $colIndex === EmployeeImportSchema::COL_EMAIL ? 'F8FAFC' : 'FFFFFF';
 
             $style = new Style(
                 fontSize: 10,

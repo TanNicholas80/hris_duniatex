@@ -21,6 +21,7 @@ final class ExcelDropdownInjector
      *     sqref: string,
      *     formula: string,
      *     type?: 'list'|'custom',
+     *     allowBlank?: bool,
      *     strict?: bool,
      *     promptTitle?: string,
      *     prompt?: string,
@@ -127,7 +128,7 @@ final class ExcelDropdownInjector
                     $type = $rule['type'] ?? 'list';
                     $dv = $dom->createElementNS(self::SPREADSHEET_NS, 'dataValidation');
                     $dv->setAttribute('type', $type);
-                    $dv->setAttribute('allowBlank', '1');
+                    $dv->setAttribute('allowBlank', ($rule['allowBlank'] ?? true) ? '1' : '0');
                     // Note: In ECMA-376 OOXML, omitting showDropDown (or setting 0) DISPLAYS the dropdown arrow.
                     $dv->setAttribute('showInputMessage', '1');
 

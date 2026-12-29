@@ -59,7 +59,7 @@ final class EmployeeImportSchema
 
     public const int COL_BLACKLIST = 24;
 
-    // Opsional Akun: Z-AA
+    // Opsional Email: Z; Wajib Role: AA
     public const int COL_EMAIL = 25;
 
     public const int COL_ROLE = 26;
@@ -99,7 +99,7 @@ final class EmployeeImportSchema
             self::COL_UNIT_PLANT => 'UNIT',
             self::COL_BLACKLIST => 'BLACK LIST',
             self::COL_EMAIL => 'EMAIL (OPSIONAL)',
-            self::COL_ROLE => 'ROLE (OPSIONAL)',
+            self::COL_ROLE => 'ROLE',
         ];
     }
 
@@ -198,7 +198,7 @@ final class EmployeeImportSchema
             24 => 14.0, // X: UNIT
             25 => 14.0, // Y: BLACK LIST
             26 => 28.0, // Z: EMAIL (OPSIONAL)
-            27 => 22.0, // AA: ROLE (OPSIONAL)
+            27 => 22.0, // AA: ROLE
         ];
 
         if ($includeErrorColumn) {

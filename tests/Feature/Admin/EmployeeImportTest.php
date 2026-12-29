@@ -51,11 +51,16 @@ class EmployeeImportTest extends TestCase
             $reader->open($path);
             $sheetNames = [];
             $firstSheetRows = [];
+            $referenceSheetRows = [];
             foreach ($reader->getSheetIterator() as $sheet) {
                 $sheetNames[] = $sheet->getName();
                 if ($sheet->getName() === 'Upload Data (HR)') {
                     foreach ($sheet->getRowIterator() as $row) {
                         $firstSheetRows[] = $row->toArray();
+                    }
+                } elseif ($sheet->getName() === 'Panduan & Master Data') {
+                    foreach ($sheet->getRowIterator() as $row) {
+                        $referenceSheetRows[] = $row->toArray();
                     }
                 }
             }
@@ -63,15 +68,31 @@ class EmployeeImportTest extends TestCase
 
             $this->assertSame(['Upload Data (HR)', 'Panduan & Master Data'], $sheetNames);
             $this->assertSame(array_values(EmployeeImportSchema::headers()), $firstSheetRows[0]);
+            $this->assertSame('ROLE', $firstSheetRows[0][EmployeeImportSchema::COL_ROLE]);
             $this->assertCount(3, $firstSheetRows); // header + 2 sample rows (WNI & WNA)
+            $this->assertSame('Karyawan', $firstSheetRows[1][EmployeeImportSchema::COL_ROLE]);
             $this->assertSame('JP-8899001122', $firstSheetRows[2][EmployeeImportSchema::COL_KTP]);
+            $this->assertSame('Master Role Pengguna', $referenceSheetRows[9][3] ?? null);
+
+            $roleColumnValues = array_values(array_filter(array_map(
+                static fn (array $r): string => (string) ($r[3] ?? ''),
+                array_slice($referenceSheetRows, 10)
+            ), static fn (string $v): bool => $v !== ''));
+            $this->assertSame(
+                array_map(static fn (UserRole $r): string => $r->label(), UserRole::cases()),
+                $roleColumnValues
+            );
 
             // Verify Excel dropdown Data Validation + WNI/WNA Conditional Formatting & Custom Lock XML
             $zip = new \ZipArchive;
             $this->assertTrue($zip->open($path) === true);
             $sheet1Xml = (string) $zip->getFromName('xl/worksheets/sheet1.xml');
+            $sheet2Xml = (string) $zip->getFromName('xl/worksheets/sheet2.xml');
             $stylesXml = (string) $zip->getFromName('xl/styles.xml');
             $zip->close();
+
+            $this->assertStringContainsString('<c r="D11"', $sheet2Xml);
+            $this->assertStringContainsString('<c r="D12"', $sheet2Xml);
 
             $this->assertStringContainsString('<dxfs count="3">', $stylesXml);
             $this->assertStringContainsString('rgb="FFDBEAFE"', $stylesXml);
@@ -87,6 +108,8 @@ class EmployeeImportTest extends TestCase
             foreach (['A2:A1000', 'D2:D1000', 'E2:I1000', 'J2:Q1000', 'T2:T1000', 'U2:U1000', 'V2:V1000', 'W2:W1000', 'X2:X1000', 'Y2:Y1000', 'AA2:AA1000'] as $sqref) {
                 $this->assertStringContainsString('sqref="'.$sqref.'"', $sheet1Xml);
             }
+            $this->assertStringContainsString('allowBlank="0"', $sheet1Xml);
+            $this->assertStringContainsString("'Panduan &amp; Master Data'!\$D\$12:\$D\$24", $sheet1Xml);
             $this->assertStringContainsString('IF($D2="WNI",AND(LEN(A2)=16,ISNUMBER(VALUE(A2))),LEN(TRIM(A2))&gt;=1)', $sheet1Xml);
             $this->assertStringContainsString('type="custom"', $sheet1Xml);
             $this->assertStringContainsString("'Panduan &amp; Master Data'!\$E\$12:\$E\$13", $sheet1Xml);
@@ -214,13 +237,13 @@ class EmployeeImportTest extends TestCase
 
         $rows = [
             array_values(EmployeeImportSchema::headers()),
-            // Row 2: Valid WNI (auto-email, default password = ID Karyawan, leading zeros preserved)
+            // Row 2: Valid WNI (auto-email, default password = ID Karyawan, required role = Karyawan, leading zeros preserved)
             [
                 '3171010000111111', '001122334', 'Siti Rahayu', 'WNI',
                 '2026-01-10', '', '5500000', 'BCA', '0099887766',
                 '', '', '', '', '', '', '', '',
                 '2026-01-10', '', 'Produksi', 'Operator', 'DMST 1', 'DMST 2', 'DMST 3', 'Tidak',
-                '', '',
+                '', 'Karyawan',
             ],
             // Row 3: Valid WNA (foreign non-16-digit ID, custom email, Payroll role, MPP Lain-Lain with detail)
             [
@@ -236,9 +259,9 @@ class EmployeeImportTest extends TestCase
                 '2026-05-01', '2026-04-01', '5000000', 'BRI', '00123456',
                 '', '', '', '12 Hari', '', '', '', '',
                 '2026-05-01', '', 'Produksi', 'Operator', 'Plant Tidak Ada', 'DMST 1', 'DMST 1', 'Tidak',
-                '', '',
+                '', 'Karyawan',
             ],
-            // Row 5: Error (WNA filled WNI salary, non-numeric bank account, invalid blacklist)
+            // Row 5: Error (WNA filled WNI salary, non-numeric bank account, invalid blacklist, empty required ROLE)
             [
                 '3171010000444444', '001122337', 'John Error WNA', 'WNA',
                 '', '', '9999999', '', '',
@@ -324,6 +347,7 @@ class EmployeeImportTest extends TestCase
                 $this->assertStringContainsString('Kolom WNA', (string) $errRows[1][EmployeeImportSchema::COL_ERROR_NOTES]);
                 $this->assertStringContainsString('Kolom WNI', (string) $errRows[2][EmployeeImportSchema::COL_ERROR_NOTES]);
                 $this->assertStringContainsString('NOMER REKENING', (string) $errRows[2][EmployeeImportSchema::COL_ERROR_NOTES]);
+                $this->assertStringContainsString('ROLE wajib diisi', (string) $errRows[2][EmployeeImportSchema::COL_ERROR_NOTES]);
             } finally {
                 @unlink($errFile);
             }

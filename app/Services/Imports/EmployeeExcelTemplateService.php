@@ -167,11 +167,12 @@ class EmployeeExcelTemplateService
 
                 $writer->close();
 
-                // Inject Excel dropdown Data Validation referencing Sheet 2 ('Panduan & Master Data')
+                // Inject Excel dropdown Data Validation, WNI/WNA custom input locks, & dynamic Conditional Formatting
                 ExcelDropdownInjector::inject(
                     $xlsxPath,
-                    self::dropdownValidations($lists, $masterStartRow),
-                    sheetNumber: 1
+                    self::dropdownValidations($lists, $masterStartRow, includeWniWnaLock: true),
+                    sheetNumber: 1,
+                    conditionalFormats: self::wniWnaConditionalFormats(),
                 );
 
                 $stream = fopen($xlsxPath, 'rb');
@@ -285,8 +286,8 @@ class EmployeeExcelTemplateService
         $rules = [
             ['Hapus Baris Contoh', 'Hapus baris 2 & 3 (Contoh WNI & WNA) pada sheet Upload Data (HR) sebelum mengunggah data asli.'],
             ['NO KTP & ID KARYAWAN', 'NO KTP wajib 16 digit unik; ID KARYAWAN wajib 9 digit unik. Format sel sebagai Text (@) agar angka 0 di depan tidak hilang.'],
-            ['Blok Biru (WNI: Kolom E–I)', 'WAJIB diisi jika KEWARGANEGARAAN = WNI, dan HARUS KOSONG jika WNA. TANGGAL AKHIR opsional untuk kontrak tetap (PKWTT).'],
-            ['Blok Kuning (WNA: Kolom J–Q)', 'WAJIB diisi jika KEWARGANEGARAAN = WNA, dan HARUS KOSONG jika WNI. FASILITAS: Rumah / Mobil / Rumah, Mobil / Tidak.'],
+            ['Blok Biru (WNI: Kolom E–I)', 'WAJIB diisi jika KEWARGANEGARAAN = WNI (otomatis menyala biru & blok kuning terkunci abu-abu). TANGGAL AKHIR opsional (PKWTT).'],
+            ['Blok Kuning (WNA: Kolom J–Q)', 'WAJIB diisi jika KEWARGANEGARAAN = WNA (otomatis menyala kuning & blok biru terkunci abu-abu). FASILITAS: Rumah / Mobil / Rumah, Mobil / Tidak.'],
             ['Format Tanggal', 'Gunakan format YYYY-MM-DD (mis. 2026-01-15) atau DD/MM/YYYY (mis. 15/01/2026).'],
             ['MPP Lain-Lain', 'Jika memilih Lain-Lain, tuliskan keterangan dalam tanda kurung, misal: Lain-Lain (Logistik Eksternal).'],
             ['BLACK LIST', 'Isi dengan Ya atau Tidak.'],
@@ -342,10 +343,23 @@ class EmployeeExcelTemplateService
      *     roles: array<int, string>,
      *     blacklist: array<int, string>
      * }  $lists
-     * @return array<int, array{sqref: string, formula: string, strict?: bool, promptTitle?: string, prompt?: string}>
+     * @return array<int, array{
+     *     sqref: string,
+     *     formula: string,
+     *     type?: 'list'|'custom',
+     *     strict?: bool,
+     *     promptTitle?: string,
+     *     prompt?: string,
+     *     errorTitle?: string,
+     *     error?: string
+     * }>
      */
-    public static function dropdownValidations(array $lists, int $masterStartRow, int $maxRow = 1000): array
-    {
+    public static function dropdownValidations(
+        array $lists,
+        int $masterStartRow,
+        int $maxRow = 1000,
+        bool $includeWniWnaLock = false
+    ): array {
         $refSheet = "'Panduan & Master Data'";
         $validations = [];
 
@@ -356,7 +370,26 @@ class EmployeeExcelTemplateService
                 'formula' => "{$refSheet}!\$E\${$masterStartRow}:\$E\${$endNat}",
                 'strict' => true,
                 'promptTitle' => 'Kewarganegaraan',
-                'prompt' => 'Pilih WNI (isi blok biru) atau WNA (isi blok kuning).',
+                'prompt' => 'Pilih WNI (blok biru aktif) atau WNA (blok kuning aktif).',
+            ];
+        }
+
+        if ($includeWniWnaLock) {
+            $validations[] = [
+                'sqref' => "E2:I{$maxRow}",
+                'type' => 'custom',
+                'formula' => '$D2="WNI"',
+                'strict' => true,
+                'errorTitle' => 'Khusus Karyawan WNI',
+                'error' => 'Kolom biru (E–I) hanya boleh diisi jika KEWARGANEGARAAN = WNI.',
+            ];
+            $validations[] = [
+                'sqref' => "J2:Q{$maxRow}",
+                'type' => 'custom',
+                'formula' => '$D2="WNA"',
+                'strict' => true,
+                'errorTitle' => 'Khusus Karyawan WNA',
+                'error' => 'Kolom kuning (J–Q) hanya boleh diisi jika KEWARGANEGARAAN = WNA.',
             ];
         }
 
@@ -410,6 +443,36 @@ class EmployeeExcelTemplateService
     }
 
     /**
+     * Dynamic row-level Conditional Formatting rules:
+     * - When D = "WNI": Blue columns (E-I) light up blue, Yellow columns (J-Q) turn muted gray.
+     * - When D = "WNA": Yellow columns (J-Q) light up yellow, Blue columns (E-I) turn muted gray.
+     *
+     * @return array<int, array{
+     *     sqref: string,
+     *     rules: array<int, array{formula: string, bgColor: string, fontColor?: string}>
+     * }>
+     */
+    public static function wniWnaConditionalFormats(int $maxRow = 1000): array
+    {
+        return [
+            [
+                'sqref' => "E2:I{$maxRow}",
+                'rules' => [
+                    ['formula' => '$D2="WNI"', 'bgColor' => 'DBEAFE'],
+                    ['formula' => '$D2="WNA"', 'bgColor' => 'E2E8F0', 'fontColor' => '94A3B8'],
+                ],
+            ],
+            [
+                'sqref' => "J2:Q{$maxRow}",
+                'rules' => [
+                    ['formula' => '$D2="WNA"', 'bgColor' => 'FEF3C7'],
+                    ['formula' => '$D2="WNI"', 'bgColor' => 'E2E8F0', 'fontColor' => '94A3B8'],
+                ],
+            ],
+        ];
+    }
+
+    /**
      * @param  array<int, string>  $values
      */
     private function buildDataRow(array $values, Border $border): Row
@@ -418,12 +481,7 @@ class EmployeeExcelTemplateService
         foreach ($values as $colIndex => $value) {
             $isTextNum = in_array($colIndex, EmployeeImportSchema::textNumericColumns(), true);
             $isCentered = in_array($colIndex, EmployeeImportSchema::centeredDataColumns(), true);
-            $bgColor = match (true) {
-                in_array($colIndex, EmployeeImportSchema::wniColumns(), true) => 'F0F7FF',
-                in_array($colIndex, EmployeeImportSchema::wnaColumns(), true) => 'FFFDF0',
-                $colIndex >= EmployeeImportSchema::COL_EMAIL => 'F8FAFC',
-                default => 'FFFFFF',
-            };
+            $bgColor = $colIndex >= EmployeeImportSchema::COL_EMAIL ? 'F8FAFC' : 'FFFFFF';
 
             $style = new Style(
                 fontSize: 10,

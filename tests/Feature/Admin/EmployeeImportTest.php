@@ -65,19 +65,32 @@ class EmployeeImportTest extends TestCase
             $this->assertSame(array_values(EmployeeImportSchema::headers()), $firstSheetRows[0]);
             $this->assertCount(3, $firstSheetRows); // header + 2 sample rows (WNI & WNA)
 
-            // Verify Excel dropdown Data Validation XML referencing 'Panduan & Master Data'
+            // Verify Excel dropdown Data Validation + WNI/WNA Conditional Formatting & Custom Lock XML
             $zip = new \ZipArchive;
             $this->assertTrue($zip->open($path) === true);
             $sheet1Xml = (string) $zip->getFromName('xl/worksheets/sheet1.xml');
+            $stylesXml = (string) $zip->getFromName('xl/styles.xml');
             $zip->close();
 
+            $this->assertStringContainsString('<dxfs count="3">', $stylesXml);
+            $this->assertStringContainsString('rgb="FFDBEAFE"', $stylesXml);
+            $this->assertStringContainsString('rgb="FFFEF3C7"', $stylesXml);
+            $this->assertStringContainsString('rgb="FFE2E8F0"', $stylesXml);
+
+            $this->assertStringContainsString('<conditionalFormatting sqref="E2:I1000">', $sheet1Xml);
+            $this->assertStringContainsString('<conditionalFormatting sqref="J2:Q1000">', $sheet1Xml);
+            $this->assertStringContainsString('<formula>$D2="WNI"</formula>', $sheet1Xml);
+            $this->assertStringContainsString('<formula>$D2="WNA"</formula>', $sheet1Xml);
+
             $this->assertStringContainsString('<dataValidations', $sheet1Xml);
-            foreach (['D2:D1000', 'T2:T1000', 'U2:U1000', 'V2:V1000', 'W2:W1000', 'X2:X1000', 'Y2:Y1000', 'AA2:AA1000'] as $sqref) {
+            foreach (['D2:D1000', 'E2:I1000', 'J2:Q1000', 'T2:T1000', 'U2:U1000', 'V2:V1000', 'W2:W1000', 'X2:X1000', 'Y2:Y1000', 'AA2:AA1000'] as $sqref) {
                 $this->assertStringContainsString('sqref="'.$sqref.'"', $sheet1Xml);
             }
+            $this->assertStringContainsString('type="custom"', $sheet1Xml);
             $this->assertStringContainsString("'Panduan &amp; Master Data'!\$E\$12:\$E\$13", $sheet1Xml);
             $this->assertStringContainsString("'Panduan &amp; Master Data'!\$A\$12:\$A\$15", $sheet1Xml);
             $this->assertStringContainsString("'Panduan &amp; Master Data'!\$C\$12:\$C\$14", $sheet1Xml);
+            $this->assertLessThan(strpos($sheet1Xml, '<dataValidations'), strpos($sheet1Xml, '<conditionalFormatting'));
             $this->assertLessThan(strpos($sheet1Xml, '<legacyDrawing'), strpos($sheet1Xml, '<dataValidations'));
         } finally {
             @unlink($path);

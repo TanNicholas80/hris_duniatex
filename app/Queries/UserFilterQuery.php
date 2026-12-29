@@ -6,48 +6,185 @@ namespace App\Queries;
 
 use App\Enums\UserRole;
 use App\Models\User;
+use App\Support\ColumnFilter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
 class UserFilterQuery
 {
     /**
+     * @var array<string, 'string'|'number'|'date'>
+     */
+    public const FILTERABLE_COLUMNS = [
+        'user' => 'string',
+        'ktp' => 'string',
+        'role' => 'string',
+        'completion' => 'number',
+        'status' => 'string',
+        'created_at' => 'date',
+    ];
+
+    /**
+     * @var array<int, string>
+     */
+    public const SORTABLE_COLUMNS = [
+        'user',
+        'ktp',
+        'role',
+        'completion',
+        'status',
+        'created_at',
+    ];
+
+    /**
      * @return Builder<User>
      */
     public function apply(Request $request): Builder
     {
         $search = trim($request->string('q')->toString());
-        $role = $request->string('role')->toString();
-        $status = $request->string('status')->toString();
-        $completeness = $request->string('completeness')->toString();
+        $legacyRole = $request->string('role')->toString();
+        $legacyStatus = $request->string('status')->toString();
+        $legacyCompleteness = $request->string('completeness')->toString();
+        $filters = ColumnFilter::extract($request, self::FILTERABLE_COLUMNS);
+        $sortState = ColumnFilter::extractSort($request, self::SORTABLE_COLUMNS);
 
-        return User::query()
+        $query = User::query()
+            ->leftJoin('employee_profiles', 'employee_profiles.user_id', '=', 'users.id')
+            ->select('users.*')
             ->with('profile')
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $query->where(function (Builder $sub) use ($search): void {
-                    $sub->where('name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%")
-                        ->orWhereHas('profile', function (Builder $profileQuery) use ($search): void {
-                            $profileQuery->where('ktp_number', 'like', "%{$search}%")
-                                ->orWhere('full_name', 'like', "%{$search}%");
-                        });
+                    $sub->where('users.name', 'like', "%{$search}%")
+                        ->orWhere('users.email', 'like', "%{$search}%")
+                        ->orWhere('employee_profiles.ktp_number', 'like', "%{$search}%")
+                        ->orWhere('employee_profiles.full_name', 'like', "%{$search}%");
                 });
             })
-            ->when(UserRole::tryFrom($role) !== null, function (Builder $query) use ($role): void {
-                $query->where('role', $role);
+            ->when(! isset($filters['role']) && UserRole::tryFrom($legacyRole) !== null, function (Builder $query) use ($legacyRole): void {
+                $query->where('users.role', $legacyRole);
             })
-            ->when($status === 'active', fn (Builder $query): Builder => $query->where('is_active', true))
-            ->when($status === 'inactive', fn (Builder $query): Builder => $query->where('is_active', false))
-            ->when($completeness === 'complete', function (Builder $query): void {
-                $query->whereHas('profile', fn (Builder $p): Builder => $p->where('is_profile_complete', true));
+            ->when(! isset($filters['status']) && $legacyStatus === 'active', fn (Builder $query): Builder => $query->where('users.is_active', true))
+            ->when(! isset($filters['status']) && $legacyStatus === 'inactive', fn (Builder $query): Builder => $query->where('users.is_active', false))
+            ->when(! isset($filters['completion']) && $legacyCompleteness === 'complete', function (Builder $query): void {
+                $query->where('employee_profiles.is_profile_complete', true);
             })
-            ->when($completeness === 'incomplete', function (Builder $query): void {
-                $query->where(function (Builder $sub): void {
-                    $sub->whereDoesntHave('profile')
-                        ->orWhereHas('profile', fn (Builder $p): Builder => $p->where('is_profile_complete', false));
-                });
-            })
-            ->latest('id');
+            ->when(! isset($filters['completion']) && $legacyCompleteness === 'incomplete', function (Builder $query): void {
+                $query->whereRaw('COALESCE(employee_profiles.is_profile_complete, 0) = 0');
+            });
+
+        foreach ($filters as $column => $entry) {
+            $op = $entry['op'];
+            $val = $entry['val'];
+
+            match ($column) {
+                'user' => $this->applyUserFilter($query, $op, $val),
+                'ktp' => ColumnFilter::applyString($query, 'employee_profiles.ktp_number', $op, $val, nullable: true),
+                'role' => $this->applyRoleFilter($query, $op, $val),
+                'completion' => ColumnFilter::applyNumber(
+                    $query,
+                    'COALESCE(employee_profiles.profile_completion_percentage, 0)',
+                    $op,
+                    $val
+                ),
+                'status' => $this->applyBooleanLabelFilter($query, 'users.is_active', ['Aktif' => true, 'Nonaktif' => false], $op, $val),
+                'created_at' => ColumnFilter::applyDate($query, 'users.created_at', $op, $val),
+                default => null,
+            };
+        }
+
+        return match ($sortState['sort']) {
+            'user' => $query->orderBy('users.name', $sortState['direction']),
+            'ktp' => $query->orderBy('employee_profiles.ktp_number', $sortState['direction']),
+            'role' => $query->orderBy('users.role', $sortState['direction']),
+            'completion' => $query->orderByRaw('COALESCE(employee_profiles.profile_completion_percentage, 0) '.$sortState['direction']),
+            'status' => $query->orderBy('users.is_active', $sortState['direction']),
+            'created_at' => $query->orderBy('users.created_at', $sortState['direction']),
+            default => $query->latest('users.id'),
+        };
+    }
+
+    /**
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
+     */
+    private function applyUserFilter(Builder $query, string $op, string $val): void
+    {
+        if ($op === 'not_equals') {
+            $lower = mb_strtolower($val);
+            $query->whereRaw('LOWER(users.name) != ?', [$lower])
+                ->whereRaw('LOWER(users.email) != ?', [$lower]);
+
+            return;
+        }
+
+        $query->where(function (Builder $sub) use ($op, $val): void {
+            ColumnFilter::applyString($sub, 'users.name', $op, $val);
+            $sub->orWhere(function (Builder $orSub) use ($op, $val): void {
+                ColumnFilter::applyString($orSub, 'users.email', $op, $val);
+            });
+        });
+    }
+
+    /**
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
+     */
+    private function applyRoleFilter(Builder $query, string $op, string $val): void
+    {
+        $matching = [];
+        foreach (UserRole::cases() as $case) {
+            if ($op === 'not_equals') {
+                if (ColumnFilter::matchesString($case->label(), 'equals', $val)
+                    || ColumnFilter::matchesString($case->value, 'equals', $val)) {
+                    continue;
+                }
+                $matching[] = $case->value;
+
+                continue;
+            }
+
+            if (ColumnFilter::matchesString($case->label(), $op, $val)
+                || ColumnFilter::matchesString($case->value, $op, $val)) {
+                $matching[] = $case->value;
+            }
+        }
+
+        if ($matching === []) {
+            $query->whereRaw('1 = 0');
+
+            return;
+        }
+
+        $query->whereIn('users.role', $matching);
+    }
+
+    /**
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
+     * @param  array<string, bool>  $labelMap
+     */
+    private function applyBooleanLabelFilter(Builder $query, string $columnSql, array $labelMap, string $op, string $val): void
+    {
+        $matches = [];
+        foreach ($labelMap as $label => $boolVal) {
+            if (ColumnFilter::matchesString($label, $op, $val)) {
+                $matches[] = $boolVal;
+            }
+        }
+
+        $matches = array_values(array_unique($matches));
+        if ($matches === []) {
+            $query->whereRaw('1 = 0');
+
+            return;
+        }
+
+        if (count($matches) === 1) {
+            $query->where($columnSql, $matches[0]);
+        }
     }
 
     /**

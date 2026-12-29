@@ -55,11 +55,12 @@ class UserManagementTest extends TestCase
             ->assertSee('Andi Wijaya')
             ->assertDontSee($other->name);
 
-        // Filter by completeness
+        // Filter by completeness header filter (number operator)
         $this->actingAs($admin)
-            ->get(route('admin.users.index', ['completeness' => 'complete']))
+            ->get(route('admin.users.index', ['filters' => ['completion' => ['op' => 'equals', 'val' => '100']]]))
             ->assertOk()
-            ->assertSee('Andi Wijaya');
+            ->assertSee('Andi Wijaya')
+            ->assertDontSee($other->name);
 
         // Create user
         $this->actingAs($admin)
@@ -175,5 +176,85 @@ class UserManagementTest extends TestCase
 
         $this->assertSame('Rudi Hartono Edited', $employee->fresh()->name);
         $this->assertSame('3171015555666677', $employee->profile()->firstOrFail()->ktp_number);
+    }
+
+    public function test_user_table_supports_header_sorting_and_string_number_date_column_filters_without_top_dropdowns(): void
+    {
+        $admin = User::factory()->admin()->create([
+            'name' => 'Zebra Admin',
+            'created_at' => '2026-01-15 10:00:00',
+        ]);
+        $budi = User::factory()->karyawan()->create([
+            'name' => 'Alpha Budi',
+            'email' => 'budi@hris.local',
+            'created_at' => '2026-02-10 08:00:00',
+        ]);
+        $budi->profile()->create(['profile_completion_percentage' => 70, 'is_profile_complete' => false]);
+
+        $citra = User::factory()->create([
+            'name' => 'Beta Citra',
+            'email' => 'citra@hris.local',
+            'role' => UserRole::Payroll,
+            'is_active' => false,
+            'created_at' => '2026-03-20 12:00:00',
+        ]);
+        $citra->profile()->create(['profile_completion_percentage' => 100, 'is_profile_complete' => true]);
+
+        User::factory()->karyawan()->create([
+            'name' => 'Delta Zero',
+            'email' => 'delta@hris.local',
+            'created_at' => '2026-01-15 10:00:00',
+        ]);
+
+        // Top dropdowns removed, searchbar retained, header filter operators rendered
+        $this->actingAs($admin)
+            ->get(route('admin.users.index'))
+            ->assertOk()
+            ->assertSee('Cari nama, email, No KTP...')
+            ->assertSee('FILTER: USER / KARYAWAN')
+            ->assertSee('Start With')
+            ->assertSee('Greater Than Or Equal')
+            ->assertDontSee('Semua Status Akun')
+            ->assertDontSee('Semua Kelengkapan');
+
+        // Ascending & descending sort on user name
+        $this->actingAs($admin)
+            ->get(route('admin.users.index', ['sort' => 'user', 'direction' => 'asc']))
+            ->assertOk()
+            ->assertSeeInOrder(['Alpha Budi', 'Beta Citra', 'Zebra Admin']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.users.index', ['sort' => 'user', 'direction' => 'desc']))
+            ->assertOk()
+            ->assertSeeInOrder(['Zebra Admin', 'Beta Citra', 'Alpha Budi']);
+
+        // String column filter (Start With on user & Contains on role label)
+        $this->actingAs($admin)
+            ->get(route('admin.users.index', ['filters' => ['user' => ['op' => 'starts_with', 'val' => 'Alpha']]]))
+            ->assertOk()
+            ->assertSee('Alpha Budi')
+            ->assertDontSee('Beta Citra');
+
+        $this->actingAs($admin)
+            ->get(route('admin.users.index', ['filters' => ['role' => ['op' => 'equals', 'val' => 'Payroll']]]))
+            ->assertOk()
+            ->assertSee('Beta Citra')
+            ->assertDontSee('Alpha Budi');
+
+        // Number column filter (Greater Than Or Equal on completion)
+        $this->actingAs($admin)
+            ->get(route('admin.users.index', ['filters' => ['completion' => ['op' => 'gte', 'val' => '70']]]))
+            ->assertOk()
+            ->assertSee('Alpha Budi')
+            ->assertSee('Beta Citra')
+            ->assertDontSee('Delta Zero');
+
+        // Date column filter (Greater Than on created_at)
+        $this->actingAs($admin)
+            ->get(route('admin.users.index', ['filters' => ['created_at' => ['op' => 'gt', 'val' => '2026-02-15']]]))
+            ->assertOk()
+            ->assertSee('Beta Citra')
+            ->assertDontSee('Alpha Budi')
+            ->assertDontSee('Delta Zero');
     }
 }

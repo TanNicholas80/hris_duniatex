@@ -11,6 +11,7 @@ use App\Http\Requests\Admin\StoreUserRequest;
 use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Models\User;
 use App\Queries\UserFilterQuery;
+use App\Support\ColumnFilter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -28,17 +29,16 @@ class UserController extends Controller
     {
         $users = $this->filterQuery->apply($request)->paginate(15)->withQueryString();
         $kpis = $this->filterQuery->kpis();
+        $sortState = ColumnFilter::extractSort($request, UserFilterQuery::SORTABLE_COLUMNS);
+        $activeFilters = ColumnFilter::extract($request, UserFilterQuery::FILTERABLE_COLUMNS);
 
         return view('admin.users.index', [
             'users' => $users,
             'kpis' => $kpis,
-            'filters' => [
-                'q' => $request->string('q')->toString(),
-                'role' => $request->string('role')->toString(),
-                'status' => $request->string('status')->toString(),
-                'completeness' => $request->string('completeness')->toString(),
-            ],
-            'roles' => UserRole::cases(),
+            'search' => $request->string('q')->toString(),
+            'activeFilters' => $activeFilters,
+            'currentSort' => $sortState['sort'],
+            'currentDirection' => $sortState['direction'],
         ]);
     }
 

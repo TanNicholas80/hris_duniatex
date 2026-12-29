@@ -154,17 +154,17 @@ Menyesuaikan status kewarganegaraan karyawan pada Identitas Diri (`WNI` vs `WNA`
 ## Fitur 3: User Management (Admin Only)
 
 - **Daftar User (`GET /users`):**
-  - 4 KPI Cards: Total User, Profil Lengkap, Belum Lengkap, Akun Nonaktif.
-  - Filter: Pencarian (`q` ke nama, email, No KTP), `role`, `status` (aktif/nonaktif), `completeness` (lengkap/belum).
-  - Tombol header: **+ Tambah User** dan **Ekspor Excel (Rekap)** (mengikuti parameter filter aktif).
+  - Header teks bergaris merah kiri dengan ringkasan total user, profil lengkap, belum lengkap, dan nonaktif.
+  - Pencarian & Filter Kolom: Searchbar cepat (`q` ke nama, email, No KTP) serta sorting ascending/descending + filter popover per kolom di `<th>` (`User/Karyawan`, `No KTP`, `Role`, `Status` dengan operator `string`; `Kelengkapan` dengan operator `number`; `Terdaftar` dengan operator `date`).
+  - Tombol header: **+ Tambah User** dan **Ekspor Excel (Rekap)** (mengikuti parameter pencarian, filter kolom, dan sorting aktif).
 - **CRUD Akun (`create`, `store`, `edit`, `update`, `toggle-status`, `destroy`):**
   - Proteksi: Admin dilarang menghapus, menonaktifkan, atau menurunkan role dirinya sendiri; juga dilarang menghapus/menonaktifkan satu-satunya Admin aktif tersisa.
   - Hard Delete (`destroy`) menghapus data profil + seluruh relasi + direktori file privat `storage/app/private/employees/{user_id}/`.
 - **Detail & Edit Profil Karyawan:**
-  - `GET /users/{user}/profile`: Tampilan read-only 9 section (mengikuti izin `read` role aktor) + preview Foto & modal Scan KTP/KK + tombol Edit, PDF, Excel.
-  - `GET /users/{user}/profile/edit`: Form editor 9 section bersama (mengikuti matriks izin per role & section).
+  - `GET /users/{user}/profile`: Tampilan read-only 8 section (mengikuti izin `read` role aktor) + preview Foto & modal Scan KTP/KK + tombol Edit, PDF, Excel.
+  - `GET /users/{user}/profile/edit`: Form editor 8 section bersama (mengikuti matriks izin per role & section).
 - **Ekspor Data:**
-  - `GET /users/{user}/export/pdf`: Biodata 9 section bergaya formal Merah–Putih dengan foto ter-embed base64; section yang `read = false` bagi role pengekspor otomatis disembunyikan.
+  - `GET /users/{user}/export/pdf`: Biodata 8 section bergaya formal Merah–Putih dengan foto ter-embed base64; section yang `read = false` bagi role pengekspor otomatis disembunyikan.
   - `GET /users/{user}/export/excel`: `.xlsx` 7 sheet untuk 1 karyawan (kolom/sheet di luar hak `read` aktor diganti `'-'` / dikosongkan).
   - `GET /users/export/excel`: `.xlsx` 7 sheet untuk seluruh user yang cocok dengan filter aktif (mengikuti hak `read` aktor).
 

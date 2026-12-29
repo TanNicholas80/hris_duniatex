@@ -15,9 +15,33 @@
         </p>
     </div>
 
-    {{-- Filter & Table Card --}}
+    {{-- Search & Table Card --}}
     <x-ui.card title="Daftar Karyawan & User" :subtitle="'Menampilkan '.$users->total().' user'" :padding="false">
         <x-slot:header>
+            <form method="GET" action="{{ route('admin.users.index') }}" class="flex flex-wrap items-center gap-2">
+                @if ($currentSort)
+                    <input type="hidden" name="sort" value="{{ $currentSort }}">
+                    <input type="hidden" name="direction" value="{{ $currentDirection }}">
+                @endif
+                @foreach ($activeFilters as $colKey => $filterEntry)
+                    <input type="hidden" name="filters[{{ $colKey }}][op]" value="{{ $filterEntry['op'] }}">
+                    <input type="hidden" name="filters[{{ $colKey }}][val]" value="{{ $filterEntry['val'] }}">
+                @endforeach
+
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ $search }}"
+                    placeholder="Cari nama, email, No KTP..."
+                    class="w-56 sm:w-64 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none"
+                >
+                <x-ui.button type="submit" variant="secondary" size="sm">Cari</x-ui.button>
+
+                @if ($search !== '' || $activeFilters !== [] || $currentSort !== null)
+                    <x-ui.button :href="route('admin.users.index')" variant="ghost" size="sm">Reset</x-ui.button>
+                @endif
+            </form>
+
             <x-ui.button
                 :href="route('admin.users.export.excel-bulk', request()->query())"
                 variant="outline-brand"
@@ -30,50 +54,64 @@
             </x-ui.button>
         </x-slot:header>
 
-        {{-- Filter Bar --}}
-        <form method="GET" action="{{ route('admin.users.index') }}" class="p-4 border-b border-slate-100 bg-slate-50/60 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            <input
-                type="search"
-                name="q"
-                value="{{ $filters['q'] }}"
-                placeholder="Cari nama, email, No KTP..."
-                class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-brand-600 focus:outline-none"
-            >
-
-            <select name="role" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-brand-600 focus:outline-none">
-                <option value="">Semua Role</option>
-                @foreach ($roles as $r)
-                    <option value="{{ $r->value }}" @selected($filters['role'] === $r->value)>{{ $r->label() }}</option>
-                @endforeach
-            </select>
-
-            <select name="status" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-brand-600 focus:outline-none">
-                <option value="">Semua Status Akun</option>
-                <option value="active" @selected($filters['status'] === 'active')>Aktif</option>
-                <option value="inactive" @selected($filters['status'] === 'inactive')>Nonaktif</option>
-            </select>
-
-            <select name="completeness" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-brand-600 focus:outline-none">
-                <option value="">Semua Kelengkapan</option>
-                <option value="complete" @selected($filters['completeness'] === 'complete')>Profil Lengkap (100%)</option>
-                <option value="incomplete" @selected($filters['completeness'] === 'incomplete')>Belum Lengkap</option>
-            </select>
-
-            <div class="flex items-center gap-2">
-                <x-ui.button type="submit" variant="primary" size="sm" class="flex-1">Terapkan</x-ui.button>
-                <x-ui.button :href="route('admin.users.index')" variant="secondary" size="sm">Reset</x-ui.button>
-            </div>
-        </form>
-
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
                     <tr>
-                        <th class="px-4 py-3 text-left">User / Karyawan</th>
-                        <th class="px-4 py-3 text-left">No KTP</th>
-                        <th class="px-4 py-3 text-left">Role</th>
-                        <th class="px-4 py-3 text-left">Kelengkapan</th>
-                        <th class="px-4 py-3 text-left">Status</th>
+                        <x-ui.table-header-cell
+                            column="user"
+                            label="User / Karyawan"
+                            type="string"
+                            :action="route('admin.users.index')"
+                            :current-sort="$currentSort"
+                            :current-direction="$currentDirection"
+                            :active-filters="$activeFilters"
+                        />
+                        <x-ui.table-header-cell
+                            column="ktp"
+                            label="No KTP"
+                            type="string"
+                            :action="route('admin.users.index')"
+                            :current-sort="$currentSort"
+                            :current-direction="$currentDirection"
+                            :active-filters="$activeFilters"
+                        />
+                        <x-ui.table-header-cell
+                            column="role"
+                            label="Role"
+                            type="string"
+                            :action="route('admin.users.index')"
+                            :current-sort="$currentSort"
+                            :current-direction="$currentDirection"
+                            :active-filters="$activeFilters"
+                        />
+                        <x-ui.table-header-cell
+                            column="completion"
+                            label="Kelengkapan"
+                            type="number"
+                            :action="route('admin.users.index')"
+                            :current-sort="$currentSort"
+                            :current-direction="$currentDirection"
+                            :active-filters="$activeFilters"
+                        />
+                        <x-ui.table-header-cell
+                            column="status"
+                            label="Status"
+                            type="string"
+                            :action="route('admin.users.index')"
+                            :current-sort="$currentSort"
+                            :current-direction="$currentDirection"
+                            :active-filters="$activeFilters"
+                        />
+                        <x-ui.table-header-cell
+                            column="created_at"
+                            label="Terdaftar"
+                            type="date"
+                            :action="route('admin.users.index')"
+                            :current-sort="$currentSort"
+                            :current-direction="$currentDirection"
+                            :active-filters="$activeFilters"
+                        />
                         <th class="px-4 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -111,6 +149,9 @@
                                     <x-ui.badge variant="danger">Nonaktif</x-ui.badge>
                                 @endif
                             </td>
+                            <td class="px-4 py-3 text-xs text-slate-600 tabular-nums whitespace-nowrap">
+                                {{ $user->created_at?->format('d/m/Y') ?? '—' }}
+                            </td>
                             <td class="px-4 py-3 text-right">
                                 <div class="inline-flex flex-wrap justify-end items-center gap-1.5">
                                     <x-ui.button :href="route('admin.users.profile.show', $user)" variant="secondary" size="sm">Detail</x-ui.button>
@@ -143,7 +184,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-5 py-10 text-center text-slate-500">
+                            <td colspan="7" class="px-5 py-10 text-center text-slate-500">
                                 Tidak ada data user yang sesuai filter.
                             </td>
                         </tr>

@@ -4,27 +4,109 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Support\ColumnFilter;
 use App\Support\MasterDataRegistry;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 
 class MasterDataService
 {
-    public function paginate(string $type, ?string $search = null, int $perPage = 15): LengthAwarePaginator
-    {
+    /**
+     * @var array<string, 'string'|'number'|'date'>
+     */
+    public const FILTERABLE_COLUMNS = [
+        'sort_order' => 'number',
+        'name' => 'string',
+        'flag' => 'string',
+        'status' => 'string',
+    ];
+
+    /**
+     * @var array<int, string>
+     */
+    public const SORTABLE_COLUMNS = [
+        'sort_order',
+        'name',
+        'flag',
+        'status',
+    ];
+
+    /**
+     * @param  array<string, array{op: string, val: string}>  $filters
+     */
+    public function paginate(
+        string $type,
+        ?string $search = null,
+        array $filters = [],
+        ?string $sort = null,
+        string $direction = 'asc',
+        int $perPage = 15
+    ): LengthAwarePaginator {
         $config = MasterDataRegistry::resolve($type);
         /** @var class-string<Model> $modelClass */
         $modelClass = $config['model'];
+        $flagColumn = $config['flag_column'];
 
-        return $modelClass::query()
-            ->when(filled($search), function ($query) use ($search): void {
+        $query = $modelClass::query()
+            ->when(filled($search), function (Builder $query) use ($search): void {
                 $query->where('name', 'like', '%'.trim((string) $search).'%');
-            })
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->paginate($perPage)
-            ->withQueryString();
+            });
+
+        foreach ($filters as $column => $entry) {
+            $op = $entry['op'];
+            $val = $entry['val'];
+
+            match ($column) {
+                'sort_order' => ColumnFilter::applyNumber($query, 'sort_order', $op, $val),
+                'name' => ColumnFilter::applyString($query, 'name', $op, $val),
+                'flag' => $flagColumn !== null
+                    ? $this->applyBooleanLabel($query, $flagColumn, ['Aktif' => true, 'Tidak' => false], $op, $val)
+                    : null,
+                'status' => $this->applyBooleanLabel($query, 'is_active', ['Aktif' => true, 'Nonaktif' => false], $op, $val),
+                default => null,
+            };
+        }
+
+        match ($sort) {
+            'sort_order' => $query->orderBy('sort_order', $direction)->orderBy('name', 'asc'),
+            'name' => $query->orderBy('name', $direction),
+            'flag' => $flagColumn !== null
+                ? $query->orderBy($flagColumn, $direction)->orderBy('name', 'asc')
+                : $query->orderBy('sort_order')->orderBy('name'),
+            'status' => $query->orderBy('is_active', $direction)->orderBy('name', 'asc'),
+            default => $query->orderBy('sort_order')->orderBy('name'),
+        };
+
+        return $query->paginate($perPage)->withQueryString();
+    }
+
+    /**
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @param  array<string, bool>  $labelMap
+     */
+    private function applyBooleanLabel(Builder $query, string $column, array $labelMap, string $op, string $val): void
+    {
+        $matches = [];
+        foreach ($labelMap as $label => $boolVal) {
+            if (ColumnFilter::matchesString($label, $op, $val)) {
+                $matches[] = $boolVal;
+            }
+        }
+
+        $matches = array_values(array_unique($matches));
+        if ($matches === []) {
+            $query->whereRaw('1 = 0');
+
+            return;
+        }
+
+        if (count($matches) === 1) {
+            $query->where($column, $matches[0]);
+        }
     }
 
     /**

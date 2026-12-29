@@ -151,4 +151,31 @@ class MasterDataManagementTest extends TestCase
             ->assertSessionHas('error');
         $this->assertDatabaseHas('master_education_levels', ['id' => $education->id]);
     }
+
+    public function test_master_data_table_supports_header_sorting_and_column_filtering(): void
+    {
+        $this->seed(MasterDataSeeder::class);
+        $admin = User::factory()->admin()->create();
+
+        // Sort descending by name on MPPs
+        $this->actingAs($admin)
+            ->get('/master-data/mpps?sort=name&direction=desc')
+            ->assertOk()
+            ->assertSeeInOrder(['Produksi', 'Lain-Lain', 'Inspector QC', 'Engineering']);
+
+        // Number filter on sort_order (Less Than Or Equal 2)
+        $this->actingAs($admin)
+            ->get('/master-data/mpps?'.http_build_query(['filters' => ['sort_order' => ['op' => 'lte', 'val' => '2']]]))
+            ->assertOk()
+            ->assertSee('Produksi')
+            ->assertSee('Engineering')
+            ->assertDontSee('Inspector QC');
+
+        // String filter on name (Contains "QC")
+        $this->actingAs($admin)
+            ->get('/master-data/mpps?'.http_build_query(['filters' => ['name' => ['op' => 'contains', 'val' => 'QC']]]))
+            ->assertOk()
+            ->assertSee('Inspector QC')
+            ->assertDontSee('Produksi');
+    }
 }

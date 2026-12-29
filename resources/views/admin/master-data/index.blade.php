@@ -32,6 +32,15 @@
         <x-ui.card :title="'Daftar '.$currentConfig['label']" :subtitle="'Total '.$items->total().' data terdaftar'" :padding="false">
             <x-slot:header>
                 <form method="GET" action="{{ route('admin.master-data.index', ['type' => $currentType]) }}" class="flex items-center gap-2">
+                    @if ($currentSort)
+                        <input type="hidden" name="sort" value="{{ $currentSort }}">
+                        <input type="hidden" name="direction" value="{{ $currentDirection }}">
+                    @endif
+                    @foreach ($activeFilters as $colKey => $filterEntry)
+                        <input type="hidden" name="filters[{{ $colKey }}][op]" value="{{ $filterEntry['op'] }}">
+                        <input type="hidden" name="filters[{{ $colKey }}][val]" value="{{ $filterEntry['val'] }}">
+                    @endforeach
+
                     <input
                         type="search"
                         name="q"
@@ -40,6 +49,9 @@
                         class="w-48 sm:w-64 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none"
                     >
                     <x-ui.button type="submit" variant="secondary" size="sm">Cari</x-ui.button>
+                    @if ($search !== '' || $activeFilters !== [] || $currentSort !== null)
+                        <x-ui.button :href="route('admin.master-data.index', ['type' => $currentType])" variant="ghost" size="sm">Reset</x-ui.button>
+                    @endif
                 </form>
 
                 <x-ui.button type="button" variant="primary" size="sm" @click="createOpen = true">
@@ -51,12 +63,48 @@
                 <table class="min-w-full divide-y divide-slate-200 text-sm">
                     <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
                         <tr>
-                            <th class="px-5 py-3 text-left w-16">Urutan</th>
-                            <th class="px-5 py-3 text-left">Nama {{ $currentConfig['label'] }}</th>
+                            <x-ui.table-header-cell
+                                column="sort_order"
+                                label="Urutan"
+                                type="number"
+                                :action="route('admin.master-data.index', ['type' => $currentType])"
+                                :current-sort="$currentSort"
+                                :current-direction="$currentDirection"
+                                :active-filters="$activeFilters"
+                                class="px-5 w-24"
+                            />
+                            <x-ui.table-header-cell
+                                column="name"
+                                :label="'Nama '.$currentConfig['label']"
+                                type="string"
+                                :action="route('admin.master-data.index', ['type' => $currentType])"
+                                :current-sort="$currentSort"
+                                :current-direction="$currentDirection"
+                                :active-filters="$activeFilters"
+                                class="px-5"
+                            />
                             @if ($currentConfig['flag_column'])
-                                <th class="px-5 py-3 text-left">Perilaku Kondisional</th>
+                                <x-ui.table-header-cell
+                                    column="flag"
+                                    label="Perilaku Kondisional"
+                                    type="string"
+                                    :action="route('admin.master-data.index', ['type' => $currentType])"
+                                    :current-sort="$currentSort"
+                                    :current-direction="$currentDirection"
+                                    :active-filters="$activeFilters"
+                                    class="px-5"
+                                />
                             @endif
-                            <th class="px-5 py-3 text-left w-28">Status</th>
+                            <x-ui.table-header-cell
+                                column="status"
+                                label="Status"
+                                type="string"
+                                :action="route('admin.master-data.index', ['type' => $currentType])"
+                                :current-sort="$currentSort"
+                                :current-direction="$currentDirection"
+                                :active-filters="$activeFilters"
+                                class="px-5 w-32"
+                            />
                             <th class="px-5 py-3 text-right w-56">Aksi</th>
                         </tr>
                     </thead>

@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreMasterDataRequest;
 use App\Http\Requests\Admin\UpdateMasterDataRequest;
 use App\Services\MasterDataService;
+use App\Support\ColumnFilter;
 use App\Support\MasterDataRegistry;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,7 +25,16 @@ class MasterDataController extends Controller
         $currentConfig = MasterDataRegistry::resolve($type);
         $tabs = MasterDataRegistry::all();
         $search = $request->string('q')->toString();
-        $items = $this->masterDataService->paginate($type, $search);
+        $activeFilters = ColumnFilter::extract($request, MasterDataService::FILTERABLE_COLUMNS);
+        $sortState = ColumnFilter::extractSort($request, MasterDataService::SORTABLE_COLUMNS);
+
+        $items = $this->masterDataService->paginate(
+            $type,
+            $search,
+            $activeFilters,
+            $sortState['sort'],
+            $sortState['direction'],
+        );
 
         return view('admin.master-data.index', [
             'tabs' => $tabs,
@@ -32,6 +42,9 @@ class MasterDataController extends Controller
             'currentConfig' => $currentConfig,
             'items' => $items,
             'search' => $search,
+            'activeFilters' => $activeFilters,
+            'currentSort' => $sortState['sort'],
+            'currentDirection' => $sortState['direction'],
         ]);
     }
 

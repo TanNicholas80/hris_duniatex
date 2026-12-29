@@ -13,7 +13,7 @@ class AdminUserSeeder extends Seeder
 {
     public function run(): void
     {
-        User::updateOrCreate(
+        $admin = User::updateOrCreate(
             ['email' => 'admin@hris.local'],
             [
                 'name' => 'Super Admin HRIS',
@@ -22,14 +22,30 @@ class AdminUserSeeder extends Seeder
                 'is_active' => true,
             ]
         );
+        $admin->profile()->updateOrCreate(
+            ['user_id' => $admin->id],
+            [
+                'full_name' => 'Super Admin HRIS',
+                'employee_code' => '000000001',
+                'ktp_number' => '3171010000000001',
+            ]
+        );
 
-        User::updateOrCreate(
+        $karyawan = User::updateOrCreate(
             ['email' => 'karyawan@hris.local'],
             [
                 'name' => 'Karyawan Demo',
                 'password' => Hash::make('password123'),
                 'role' => UserRole::Karyawan,
                 'is_active' => true,
+            ]
+        );
+        $karyawan->profile()->updateOrCreate(
+            ['user_id' => $karyawan->id],
+            [
+                'full_name' => 'Karyawan Demo',
+                'employee_code' => '000000002',
+                'ktp_number' => '3171010000000002',
             ]
         );
     }

@@ -9,11 +9,11 @@ Dokumen ini merinci setiap modul, rute, field input, aturan validasi, dan perila
 ### 1.1 Halaman Login (`GET /login`, `POST /login`)
 - **Tampilan:** Layout split-screen Merah–Putih (desktop) / card terpusat (mobile). Tidak ada tautan Daftar/Register.
 - **Field:**
-  - `email` (required, email)
+  - `nik` (required, string, 9 digit ID Karyawan `employee_code` atau 16 digit No KTP `ktp_number`)
   - `password` (required, string; dilengkapi toggle tampilkan/sembunyikan)
   - `remember` (optional, boolean)
 - **Aturan Bisnis:**
-  - Rate limit: maksimal 5 kali gagal login per menit per kombinasi `email + IP`.
+  - Rate limit: maksimal 5 kali gagal login per menit per kombinasi `nik + IP`.
   - Cek `is_active`: jika `false`, login ditolak dengan pesan *"Akun Anda telah dinonaktifkan. Hubungi Admin HR."*
   - Redirect sukses: role berhak akses Admin (`super_admin`, `it_division`, `hr_manager`, `personalia`, `admin_personalia`) → `/users`, role lainnya → `/profile`.
 - **Middleware `active`:** Setiap request terautentikasi memverifikasi `auth()->user()->is_active`. Jika dinonaktifkan saat sesi masih hidup, sesi langsung di-invalidate dan diarahkan ke `/login`.

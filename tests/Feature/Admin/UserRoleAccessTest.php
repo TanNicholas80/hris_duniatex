@@ -59,14 +59,18 @@ class UserRoleAccessTest extends TestCase
             UserRole::Karyawan,
         ];
 
-        foreach ($nonAdminRoles as $role) {
+        foreach ($nonAdminRoles as $index => $role) {
+            $employeeCode = str_pad((string) ($index + 100), 9, '0', STR_PAD_LEFT);
             $user = User::factory()->create([
                 'role' => $role,
                 'password' => Hash::make('secret123'),
             ]);
+            $user->profile()->create([
+                'employee_code' => $employeeCode,
+            ]);
 
             $this->post('/login', [
-                'email' => $user->email,
+                'nik' => $employeeCode,
                 'password' => 'secret123',
             ])->assertRedirect(route('profile.edit'));
 

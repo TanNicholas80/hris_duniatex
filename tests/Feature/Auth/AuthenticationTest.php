@@ -28,14 +28,18 @@ class AuthenticationTest extends TestCase
         $this->get('/')->assertRedirect('/login');
     }
 
-    public function test_admin_can_login_and_redirects_to_user_management(): void
+    public function test_admin_can_login_with_employee_code_and_redirects_to_user_management(): void
     {
         $admin = User::factory()->admin()->create([
             'password' => Hash::make('secret123'),
         ]);
+        $admin->profile()->create([
+            'employee_code' => '000000001',
+            'ktp_number' => '3171010000000001',
+        ]);
 
         $response = $this->post('/login', [
-            'email' => $admin->email,
+            'nik' => '000000001',
             'password' => 'secret123',
         ]);
 
@@ -43,14 +47,18 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect(route('admin.users.index'));
     }
 
-    public function test_karyawan_can_login_and_redirects_to_my_profile(): void
+    public function test_karyawan_can_login_with_ktp_number_and_redirects_to_my_profile(): void
     {
         $karyawan = User::factory()->karyawan()->create([
             'password' => Hash::make('secret123'),
         ]);
+        $karyawan->profile()->create([
+            'employee_code' => '000000002',
+            'ktp_number' => '3171010000000002',
+        ]);
 
         $response = $this->post('/login', [
-            'email' => $karyawan->email,
+            'nik' => '3171010000000002',
             'password' => 'secret123',
         ]);
 
@@ -58,20 +66,34 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect(route('profile.edit'));
     }
 
+    public function test_invalid_nik_format_is_rejected(): void
+    {
+        $this->from('/login')
+            ->post('/login', [
+                'nik' => '12345',
+                'password' => 'secret123',
+            ])
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors('nik');
+    }
+
     public function test_inactive_user_cannot_login(): void
     {
         $inactive = User::factory()->karyawan()->inactive()->create([
             'password' => Hash::make('secret123'),
         ]);
+        $inactive->profile()->create([
+            'employee_code' => '000000009',
+        ]);
 
         $response = $this->from('/login')->post('/login', [
-            'email' => $inactive->email,
+            'nik' => '000000009',
             'password' => 'secret123',
         ]);
 
         $this->assertGuest();
         $response->assertRedirect('/login');
-        $response->assertSessionHasErrors('email');
+        $response->assertSessionHasErrors('nik');
     }
 
     public function test_user_deactivated_mid_session_is_logged_out_by_active_middleware(): void
@@ -92,21 +114,24 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->karyawan()->create([
             'password' => Hash::make('secret123'),
         ]);
+        $user->profile()->create([
+            'employee_code' => '000000010',
+        ]);
 
         for ($i = 0; $i < 5; $i++) {
             $this->post('/login', [
-                'email' => $user->email,
+                'nik' => '000000010',
                 'password' => 'wrong-password',
-            ])->assertSessionHasErrors('email');
+            ])->assertSessionHasErrors('nik');
         }
 
         $response = $this->post('/login', [
-            'email' => $user->email,
+            'nik' => '000000010',
             'password' => 'secret123',
         ]);
 
         $this->assertGuest();
-        $response->assertSessionHasErrors('email');
+        $response->assertSessionHasErrors('nik');
     }
 
     public function test_authenticated_user_can_logout(): void

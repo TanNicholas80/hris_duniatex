@@ -38,7 +38,7 @@
                 <div>
                     <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">Masuk ke HRIS</h2>
                     <p class="mt-1.5 text-sm text-slate-500">
-                        Gunakan email dan password yang diberikan oleh Admin HR.
+                        Gunakan NIK (ID Karyawan 9 digit atau No KTP 16 digit) dan password Anda.
                     </p>
                 </div>
 
@@ -52,19 +52,20 @@
                     @csrf
 
                     <div>
-                        <label for="email" class="block text-sm font-medium text-slate-700 mb-1.5">
-                            Email <span class="text-brand-600">*</span>
+                        <label for="nik" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            NIK (ID Karyawan / No KTP) <span class="text-brand-600">*</span>
                         </label>
                         <input
-                            id="email"
-                            name="email"
-                            type="email"
-                            value="{{ old('email') }}"
+                            id="nik"
+                            name="nik"
+                            type="text"
+                            inputmode="numeric"
+                            value="{{ old('nik') }}"
                             required
                             autofocus
                             autocomplete="username"
-                            placeholder="nama@perusahaan.com"
-                            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none"
+                            placeholder="Contoh: 001234567 atau 3171011234560001"
+                            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 tabular-nums placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none"
                         >
                     </div>
 

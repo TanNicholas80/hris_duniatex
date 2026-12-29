@@ -117,26 +117,32 @@ class CodeReviewFixesTest extends TestCase
             'email' => 'deactivated@hris.local',
             'password' => Hash::make('correct-password'),
         ]);
+        $inactive->profile()->create([
+            'employee_code' => '000000099',
+        ]);
 
         $response = $this->from('/login')->post('/login', [
-            'email' => 'DEACTIVATED@HRIS.LOCAL',
+            'nik' => '000000099',
             'password' => 'wrong-password',
         ]);
 
         $response->assertRedirect('/login');
-        $response->assertSessionHasErrors(['email' => 'Email atau password tidak sesuai.']);
+        $response->assertSessionHasErrors(['nik' => 'NIK atau password tidak sesuai.']);
     }
 
-    public function test_uppercase_email_can_login_and_duplicate_case_email_is_rejected_on_user_create(): void
+    public function test_nik_can_login_and_duplicate_case_email_is_rejected_on_user_create(): void
     {
         $admin = User::factory()->admin()->create([
             'email' => 'admin@hris.local',
             'password' => Hash::make('secret123'),
         ]);
+        $admin->profile()->create([
+            'employee_code' => '000000001',
+        ]);
 
-        // Uppercase email login works
+        // NIK login works
         $this->post('/login', [
-            'email' => 'ADMIN@HRIS.LOCAL',
+            'nik' => '000000001',
             'password' => 'secret123',
         ])->assertRedirect(route('admin.users.index'));
 

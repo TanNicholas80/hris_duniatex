@@ -22,9 +22,9 @@ class LoginRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        if ($this->has('email')) {
+        if ($this->has('nik')) {
             $this->merge([
-                'email' => Str::lower(trim((string) $this->input('email'))),
+                'nik' => trim((string) $this->input('nik')),
             ]);
         }
     }
@@ -35,7 +35,7 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'string', 'email'],
+            'nik' => ['required', 'string', 'regex:/^([0-9]{9}|[0-9]{16})$/'],
             'password' => ['required', 'string'],
         ];
     }
@@ -46,8 +46,8 @@ class LoginRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
+            'nik.required' => 'NIK wajib diisi.',
+            'nik.regex' => 'NIK harus berupa 9 digit ID Karyawan atau 16 digit No KTP.',
             'password.required' => 'Password wajib diisi.',
         ];
     }
@@ -59,17 +59,25 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        $email = $this->string('email')->lower()->trim()->toString();
+        $nik = $this->string('nik')->trim()->toString();
         $password = $this->string('password')->toString();
 
-        $user = User::where('email', $email)->first();
+        $user = User::query()
+            ->whereHas('profile', function ($query) use ($nik): void {
+                if (strlen($nik) === 9) {
+                    $query->where('employee_code', $nik);
+                } else {
+                    $query->where('ktp_number', $nik);
+                }
+            })
+            ->first();
 
         // Always verify password BEFORE revealing deactivated status to prevent account enumeration
         if ($user === null || ! Hash::check($password, $user->password)) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'email' => 'Email atau password tidak sesuai.',
+                'nik' => 'NIK atau password tidak sesuai.',
             ]);
         }
 
@@ -77,17 +85,11 @@ class LoginRequest extends FormRequest
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'email' => 'Akun Anda telah dinonaktifkan. Hubungi Admin HR.',
+                'nik' => 'Akun Anda telah dinonaktifkan. Hubungi Admin HR.',
             ]);
         }
 
-        if (! Auth::attempt(['email' => $email, 'password' => $password], $this->boolean('remember'))) {
-            RateLimiter::hit($this->throttleKey());
-
-            throw ValidationException::withMessages([
-                'email' => 'Email atau password tidak sesuai.',
-            ]);
-        }
+        Auth::login($user, $this->boolean('remember'));
 
         RateLimiter::clear($this->throttleKey());
     }
@@ -106,12 +108,12 @@ class LoginRequest extends FormRequest
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'email' => "Terlalu banyak percobaan login. Silakan coba lagi dalam {$seconds} detik.",
+            'nik' => "Terlalu banyak percobaan login. Silakan coba lagi dalam {$seconds} detik.",
         ]);
     }
 
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')->toString()).'|'.$this->ip());
+        return Str::transliterate(Str::lower($this->string('nik')->trim()->toString()).'|'.$this->ip());
     }
 }

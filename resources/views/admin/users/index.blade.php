@@ -41,6 +41,9 @@
                 @endif
             </form>
 
+            <x-ui.button :href="route('admin.users.import.create')" variant="secondary" size="sm">
+                Upload Excel
+            </x-ui.button>
             <x-ui.button
                 :href="route('admin.users.export.excel-bulk', request()->query())"
                 variant="outline-brand"

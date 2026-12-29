@@ -7,8 +7,11 @@ namespace Tests\Feature\Admin;
 use App\Enums\UserRole;
 use App\Models\MasterEthnicity;
 use App\Models\MasterGender;
+use App\Models\MasterJobTitle;
 use App\Models\MasterMaritalStatus;
+use App\Models\MasterMpp;
 use App\Models\MasterNationality;
+use App\Models\MasterPlant;
 use App\Models\MasterReligion;
 use App\Models\User;
 use Database\Seeders\MasterDataSeeder;
@@ -35,6 +38,7 @@ class UserManagementTest extends TestCase
     public function test_admin_can_list_filter_create_update_toggle_and_delete_users_with_private_file_cleanup(): void
     {
         Storage::fake('local');
+        $this->seed(MasterDataSeeder::class);
 
         $admin = User::factory()->admin()->create(['name' => 'Admin Utama']);
         $other = User::factory()->karyawan()->create(['name' => 'Bambang NonMatch', 'email' => 'bambang@hris.local']);
@@ -62,7 +66,12 @@ class UserManagementTest extends TestCase
             ->assertSee('Andi Wijaya')
             ->assertDontSee($other->name);
 
-        // Create user
+        // Create user with Upload Data (HR) fields
+        $wni = MasterNationality::where('name', 'WNI')->firstOrFail();
+        $mpp = MasterMpp::where('name', 'Produksi')->firstOrFail();
+        $job = MasterJobTitle::where('name', 'Operator')->firstOrFail();
+        $plant = MasterPlant::where('name', 'DMST 1')->firstOrFail();
+
         $this->actingAs($admin)
             ->post(route('admin.users.store'), [
                 'name' => 'Dewi Lestari',
@@ -71,12 +80,31 @@ class UserManagementTest extends TestCase
                 'password_confirmation' => 'password123',
                 'role' => UserRole::Karyawan->value,
                 'is_active' => '1',
+                'ktp_number' => '3171014455667788',
+                'employee_code' => '001234567',
+                'nationality_id' => $wni->id,
+                'contract_start_date' => '2026-01-01',
+                'contract_end_date' => '2027-01-01',
+                'salary' => 5500000,
+                'bank_name' => 'BCA',
+                'bank_account_number' => '0012345678',
+                'join_date' => '2026-01-01',
+                'mpp_id' => $mpp->id,
+                'job_title_id' => $job->id,
+                'payroll_plant_id' => $plant->id,
+                'work_plant_id' => $plant->id,
+                'unit_plant_id' => $plant->id,
+                'is_blacklisted' => '0',
             ])
             ->assertRedirect(route('admin.users.index'))
             ->assertSessionHas('success');
 
         $dewi = User::where('email', 'dewi@hris.local')->firstOrFail();
         $this->assertSame(UserRole::Karyawan, $dewi->role);
+        $this->assertSame('3171014455667788', $dewi->profile->ktp_number);
+        $this->assertSame('001234567', $dewi->profile->employee_code);
+        $this->assertSame('0012345678', $dewi->profile->bank_account_number);
+        $this->assertSame($plant->id, $dewi->profile->unit_plant_id);
 
         // Update user
         $this->actingAs($admin)

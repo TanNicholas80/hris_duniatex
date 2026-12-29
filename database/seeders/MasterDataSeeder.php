@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Models\EmployeeProfile;
 use App\Models\MasterCountry;
 use App\Models\MasterEducationLevel;
 use App\Models\MasterEthnicity;
@@ -323,8 +324,24 @@ class MasterDataSeeder extends Seeder
             ['is_active', 'sort_order', 'updated_at']
         );
 
+        $plants = ['DMST 1', 'DMST 2', 'DMST 3'];
+        $usedPlantIds = EmployeeProfile::query()
+            ->select(['payroll_plant_id', 'work_plant_id', 'unit_plant_id'])
+            ->get()
+            ->flatMap(static fn (EmployeeProfile $p): array => [
+                $p->payroll_plant_id,
+                $p->work_plant_id,
+                $p->unit_plant_id,
+            ])
+            ->filter()
+            ->unique()
+            ->all();
+
+        MasterPlant::whereNotIn('name', $plants)
+            ->when($usedPlantIds !== [], fn ($q) => $q->whereNotIn('id', $usedPlantIds))
+            ->delete();
         MasterPlant::upsert(
-            $buildSimpleRows(['Kantor Pusat', 'Plant 1', 'Plant 2', 'Plant 3']),
+            $buildSimpleRows($plants),
             ['name'],
             ['is_active', 'sort_order', 'updated_at']
         );

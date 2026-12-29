@@ -59,6 +59,7 @@ class UpdateEmploymentStatusRequest extends FormRequest
             'job_title_id' => ['required', 'integer', $activeOrHistorical('master_job_titles', $profile?->job_title_id)],
             'payroll_plant_id' => ['required', 'integer', $activeOrHistorical('master_plants', $profile?->payroll_plant_id)],
             'work_plant_id' => ['required', 'integer', $activeOrHistorical('master_plants', $profile?->work_plant_id)],
+            'unit_plant_id' => ['nullable', 'integer', $activeOrHistorical('master_plants', $profile?->unit_plant_id)],
             'is_blacklisted' => ['nullable', 'boolean'],
         ];
     }
@@ -79,6 +80,7 @@ class UpdateEmploymentStatusRequest extends FormRequest
             'job_title_id.required' => 'Jabatan wajib dipilih.',
             'payroll_plant_id.required' => 'Cabang penggajian (Plant) wajib dipilih.',
             'work_plant_id.required' => 'Lokasi kerja (Plant) wajib dipilih.',
+            'unit_plant_id.exists' => 'Unit (Plant) tidak valid.',
         ];
     }
 }

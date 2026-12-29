@@ -148,6 +148,7 @@ Menyesuaikan status kewarganegaraan karyawan pada Identitas Diri (`WNI` vs `WNA`
 - `job_title_id`: Select dari Master Jabatan (`master_job_titles` — 17 jabatan dari `Operator` s.d. `Admin`).
 - `payroll_plant_id`: Cabang Penggajian — Select dari Master Plant (`master_plants`).
 - `work_plant_id`: Lokasi Kerja — Select dari Master Plant (`master_plants`).
+- `unit_plant_id`: Unit — Select dari Master Plant (`master_plants`: `DMST 1`, `DMST 2`, `DMST 3`).
 - `is_blacklisted`: Black List — checklist (`boolean`, default `false`).
 
 ---
@@ -157,8 +158,10 @@ Menyesuaikan status kewarganegaraan karyawan pada Identitas Diri (`WNI` vs `WNA`
 - **Daftar User (`GET /users`):**
   - Header teks bergaris merah kiri dengan ringkasan total user, profil lengkap, belum lengkap, dan nonaktif.
   - Pencarian & Filter Kolom: Searchbar cepat (`q` ke nama, email, No KTP) serta multi-column sorting dengan siklus 3 kondisi (`Ascending` → `Descending` → Hapus urutan) + filter popover per kolom di `<th>` (`User/Karyawan`, `No KTP`, `Role`, `Status` dengan operator `string`; `Kelengkapan` dengan operator `number`; `Terdaftar` dengan operator `date`).
-  - Tombol header: **+ Tambah User** dan **Ekspor Excel (Rekap)** (mengikuti parameter pencarian, filter kolom, dan sorting aktif).
-- **CRUD Akun (`create`, `store`, `edit`, `update`, `toggle-status`, `destroy`):**
+  - Tombol header: **Upload Excel**, **Ekspor Excel (Rekap)** (mengikuti parameter pencarian, filter kolom, dan sorting aktif), dan **+ Tambah User**.
+- **CRUD Akun & Upload Excel HR (`create`, `store`, `import`, `edit`, `update`, `toggle-status`, `destroy`):**
+  - Form **Tambah User (`GET /users/create`)** menggabungkan Informasi Akun Login + seluruh field sheet `Upload Data (HR)` (Identitas Dasar, Kontrak Kerja dinamis WNI/WNA, dan Status Karyawan termasuk `Unit`).
+  - **Upload User via Excel (`GET /users/import`, `GET /users/import/template`, `POST /users/import`, `GET /users/import/errors/{token}`):** Mendukung *Partial Import* (baris valid langsung disimpan dengan auto-generate email `{ID KARYAWAN}@hris.local`, password default = `ID KARYAWAN`, role default `Karyawan`, dan kolom opsional `EMAIL` & `ROLE`), serta menghasilkan file **Excel Error** (sel bermasalah ditandai warna merah + kolom `KETERANGAN ERROR`, terlindungi per akun pengekspor/anti-IDOR) yang bisa langsung diperbaiki dan di-upload ulang.
   - Proteksi: Admin dilarang menghapus, menonaktifkan, atau menurunkan role dirinya sendiri; juga dilarang menghapus/menonaktifkan satu-satunya Admin aktif tersisa.
   - Hard Delete (`destroy`) menghapus data profil + seluruh relasi + direktori file privat `storage/app/private/employees/{user_id}/`.
 - **Detail & Edit Profil Karyawan:**

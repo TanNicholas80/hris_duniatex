@@ -37,6 +37,7 @@ class EmployeeExcelExportService
             'profile.jobTitle',
             'profile.payrollPlant',
             'profile.workPlant',
+            'profile.unitPlant',
             'familyMembers.gender',
             'familyMembers.educationLevel',
             'familyMembers.occupationMaster',
@@ -76,7 +77,7 @@ class EmployeeExcelExportService
                     'Kontrak - Akomodasi Tiket (WNA)', 'Kontrak - Fasilitas Rumah', 'Kontrak - Fasilitas Mobil',
                     'Kontrak - Nama Bank', 'Kontrak - No Rekening',
                     'ID Karyawan (9 Digit)', 'Tgl Masuk Bekerja', 'Tgl Berhenti Bekerja',
-                    'MPP', 'Jabatan', 'Cabang Penggajian', 'Lokasi Kerja', 'Black List',
+                    'MPP', 'Jabatan', 'Cabang Penggajian', 'Lokasi Kerja', 'Unit', 'Black List',
                 ]));
 
                 foreach ($users as $user) {
@@ -149,6 +150,7 @@ class EmployeeExcelExportService
                         ($permissions['employment']['read'] ?? false) ? ($p?->jobTitle?->name ?? '-') : '-',
                         ($permissions['employment']['read'] ?? false) ? ($p?->payrollPlant?->name ?? $p?->payroll_branch ?? '-') : '-',
                         ($permissions['employment']['read'] ?? false) ? ($p?->workPlant?->name ?? $p?->work_location ?? '-') : '-',
+                        ($permissions['employment']['read'] ?? false) ? ($p?->unitPlant?->name ?? $p?->unit_name ?? '-') : '-',
                         ($permissions['employment']['read'] ?? false) ? ($p?->is_blacklisted ? 'Ya' : 'Tidak') : '-',
                     ]));
                 }

@@ -93,8 +93,10 @@ class EmployeeProfile extends Model
         'job_title_id',
         'payroll_plant_id',
         'work_plant_id',
+        'unit_plant_id',
         'payroll_branch',
         'work_location',
+        'unit_name',
         'is_blacklisted',
         'profile_completion_percentage',
         'is_profile_complete',
@@ -201,6 +203,12 @@ class EmployeeProfile extends Model
     public function workPlant(): BelongsTo
     {
         return $this->belongsTo(MasterPlant::class, 'work_plant_id');
+    }
+
+    /** @return BelongsTo<MasterPlant, $this> */
+    public function unitPlant(): BelongsTo
+    {
+        return $this->belongsTo(MasterPlant::class, 'unit_plant_id');
     }
 
     public function mppDisplay(): ?string

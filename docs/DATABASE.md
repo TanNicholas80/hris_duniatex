@@ -67,7 +67,7 @@ Semua tabel master memiliki struktur dasar seragam:
 | `master_occupations` | `requires_custom_text` (`boolean`, default `false`) | 108 (`Belum/Tidak Bekerja` s.d. `Jiaosheng` + `Lainnya` dengan flag `true`) |
 | `master_mpps` | `requires_custom_text` (`boolean`, default `false`) | 4 (`Produksi`, `Engineering`, `Inspector QC`, `Lain-Lain` dengan flag `true`) |
 | `master_job_titles` | — | 17 (`Operator` s.d. `Admin`) |
-| `master_plants` | — | 4 (`Kantor Pusat`, `Plant 1`, `Plant 2`, `Plant 3`) |
+| `master_plants` | — | 3 (`DMST 1`, `DMST 2`, `DMST 3`) |
 
 ---
 
@@ -148,8 +148,10 @@ Relasi `1:1` terhadap `users` (`user_id` UNIQUE, `cascadeOnDelete()`). Semua FK 
 | `job_title_id` | `bigint unsigned` | FK → `master_job_titles.id`, NULL, RESTRICT | Section 8: Jabatan |
 | `payroll_plant_id` | `bigint unsigned` | FK → `master_plants.id`, NULL, RESTRICT | Section 8: Cabang penggajian (Master Plant) |
 | `work_plant_id` | `bigint unsigned` | FK → `master_plants.id`, NULL, RESTRICT | Section 8: Lokasi kerja (Master Plant) |
+| `unit_plant_id` | `bigint unsigned` | FK → `master_plants.id`, NULL, RESTRICT | Section 8: Unit (Master Plant) |
 | `payroll_branch` | `varchar(150)` | NULL | Cache nama plant cabang penggajian |
 | `work_location` | `varchar(150)` | NULL | Cache nama plant lokasi kerja |
+| `unit_name` | `varchar(150)` | NULL | Cache nama plant unit |
 | `is_blacklisted` | `boolean` | default `false` | Section 8: Checklist Black List |
 | `profile_completion_percentage` | `tinyint unsigned` | NOT NULL, default `0`, INDEX | Skor 0–100% |
 | `is_profile_complete` | `boolean` | NOT NULL, default `false`, INDEX | `true` jika skor = 100% |

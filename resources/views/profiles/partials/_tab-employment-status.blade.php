@@ -98,6 +98,15 @@
                 @endforeach
             </x-ui.select>
 
+            <x-ui.select label="Unit (Master Plant)" name="unit_plant_id">
+                <option value="">-- Pilih Plant --</option>
+                @foreach ($masters['plants'] as $item)
+                    <option value="{{ $item->id }}" @selected((string) old('unit_plant_id', $profile?->unit_plant_id) === (string) $item->id)>
+                        {{ $item->name }}
+                    </option>
+                @endforeach
+            </x-ui.select>
+
             <div class="md:col-span-2 flex items-end pb-2">
                 <input type="hidden" name="is_blacklisted" value="0">
                 <label class="inline-flex items-center gap-2.5 rounded-lg border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-800 cursor-pointer">

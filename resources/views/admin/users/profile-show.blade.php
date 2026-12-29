@@ -357,6 +357,10 @@
                         <dd class="font-semibold text-slate-900">{{ $profile?->workPlant?->name ?? $profile?->work_location ?? '—' }}</dd>
                     </div>
                     <div>
+                        <dt class="text-xs text-slate-500">Unit</dt>
+                        <dd class="font-semibold text-slate-900">{{ $profile?->unitPlant?->name ?? $profile?->unit_name ?? '—' }}</dd>
+                    </div>
+                    <div>
                         <dt class="text-xs text-slate-500">Black List</dt>
                         <dd class="mt-0.5">
                             @if ($profile?->is_blacklisted)

@@ -28,6 +28,7 @@ class EmployeePdfExportService
             'profile.jobTitle',
             'profile.payrollPlant',
             'profile.workPlant',
+            'profile.unitPlant',
             'familyMembers.gender',
             'familyMembers.educationLevel',
             'familyMembers.occupationMaster',

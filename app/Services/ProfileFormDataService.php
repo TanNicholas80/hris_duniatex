@@ -41,6 +41,7 @@ class ProfileFormDataService
             'profile.jobTitle',
             'profile.payrollPlant',
             'profile.workPlant',
+            'profile.unitPlant',
             'familyMembers.gender',
             'familyMembers.educationLevel',
             'familyMembers.occupationMaster',
@@ -87,7 +88,7 @@ class ProfileFormDataService
             ->ordered()
             ->get();
 
-        $plantIds = array_values(array_filter([$profile?->payroll_plant_id, $profile?->work_plant_id]));
+        $plantIds = array_values(array_filter([$profile?->payroll_plant_id, $profile?->work_plant_id, $profile?->unit_plant_id]));
         $plants = MasterPlant::query()
             ->where(function ($q) use ($plantIds): void {
                 $q->where('is_active', true);

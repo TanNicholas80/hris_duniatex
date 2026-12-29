@@ -47,6 +47,7 @@ class AdminEmployeeProfileController extends Controller
             'profile.jobTitle',
             'profile.payrollPlant',
             'profile.workPlant',
+            'profile.unitPlant',
             'familyMembers.gender',
             'familyMembers.educationLevel',
             'familyMembers.occupationMaster',

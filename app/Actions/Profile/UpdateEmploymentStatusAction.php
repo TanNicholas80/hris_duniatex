@@ -24,7 +24,8 @@ class UpdateEmploymentStatusAction
             $mpp = MasterMpp::find($mppId);
             $payrollPlantId = (int) $data['payroll_plant_id'];
             $workPlantId = (int) $data['work_plant_id'];
-            $plants = MasterPlant::whereIn('id', array_unique([$payrollPlantId, $workPlantId]))
+            $unitPlantId = filled($data['unit_plant_id'] ?? null) ? (int) $data['unit_plant_id'] : null;
+            $plants = MasterPlant::whereIn('id', array_values(array_unique(array_filter([$payrollPlantId, $workPlantId, $unitPlantId]))))
                 ->get()
                 ->keyBy('id');
 
@@ -39,8 +40,10 @@ class UpdateEmploymentStatusAction
                 'job_title_id' => (int) $data['job_title_id'],
                 'payroll_plant_id' => $payrollPlantId,
                 'work_plant_id' => $workPlantId,
+                'unit_plant_id' => $unitPlantId,
                 'payroll_branch' => $plants->get($payrollPlantId)?->name,
                 'work_location' => $plants->get($workPlantId)?->name,
+                'unit_name' => $unitPlantId !== null ? $plants->get($unitPlantId)?->name : null,
                 'is_blacklisted' => (bool) ($data['is_blacklisted'] ?? false),
             ]);
 

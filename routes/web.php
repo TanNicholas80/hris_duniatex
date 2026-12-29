@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Admin\AdminEmployeeProfileController;
 use App\Http\Controllers\Admin\EmployeeExportController;
+use App\Http\Controllers\Admin\EmployeeImportController;
 use App\Http\Controllers\Admin\MasterDataController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
@@ -56,6 +57,12 @@ Route::middleware(['auth', 'active'])->group(function (): void {
             Route::get('/', [UserController::class, 'index'])->name('index');
             Route::get('/create', [UserController::class, 'create'])->name('create');
             Route::post('/', [UserController::class, 'store'])->name('store');
+            Route::get('/import', [EmployeeImportController::class, 'create'])->name('import.create');
+            Route::get('/import/template', [EmployeeImportController::class, 'template'])->name('import.template');
+            Route::post('/import', [EmployeeImportController::class, 'store'])->name('import.store');
+            Route::get('/import/errors/{token}', [EmployeeImportController::class, 'downloadErrors'])
+                ->whereUuid('token')
+                ->name('import.errors');
             Route::get('/export/excel', [EmployeeExportController::class, 'excelBulk'])->name('export.excel-bulk');
 
             Route::get('/{user}/edit', [UserController::class, 'edit'])->name('edit');

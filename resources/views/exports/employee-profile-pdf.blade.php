@@ -219,6 +219,7 @@
             <tr><td class="label">MPP / Jabatan</td><td>{{ $profile?->mppDisplay() ?? '-' }} / {{ $profile?->jobTitle?->name ?? '-' }}</td></tr>
             <tr><td class="label">Cabang Penggajian</td><td>{{ $profile?->payrollPlant?->name ?? $profile?->payroll_branch ?? '-' }}</td></tr>
             <tr><td class="label">Lokasi Kerja</td><td>{{ $profile?->workPlant?->name ?? $profile?->work_location ?? '-' }}</td></tr>
+            <tr><td class="label">Unit</td><td>{{ $profile?->unitPlant?->name ?? $profile?->unit_name ?? '-' }}</td></tr>
             <tr><td class="label">Black List</td><td>{{ $profile?->is_blacklisted ? 'Ya' : 'Tidak' }}</td></tr>
         </table>
     @endif

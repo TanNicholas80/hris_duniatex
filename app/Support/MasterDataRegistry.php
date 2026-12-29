@@ -156,6 +156,7 @@ final class MasterDataRegistry
                 'references' => [
                     ['model' => EmployeeProfile::class, 'column' => 'payroll_plant_id'],
                     ['model' => EmployeeProfile::class, 'column' => 'work_plant_id'],
+                    ['model' => EmployeeProfile::class, 'column' => 'unit_plant_id'],
                 ],
             ],
         ];

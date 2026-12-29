@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Users\CreateEmployeeUserAction;
 use App\Actions\Users\DeleteUserAction;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreUserRequest;
 use App\Http\Requests\Admin\UpdateUserRequest;
+use App\Models\MasterJobTitle;
+use App\Models\MasterMpp;
+use App\Models\MasterNationality;
+use App\Models\MasterPlant;
 use App\Models\User;
 use App\Queries\UserFilterQuery;
 use App\Support\ColumnFilter;
@@ -45,24 +50,26 @@ class UserController extends Controller
     {
         return view('admin.users.create', [
             'roles' => UserRole::cases(),
+            'nationalities' => MasterNationality::active()->ordered()->get(),
+            'mpps' => MasterMpp::active()->ordered()->get(),
+            'jobTitles' => MasterJobTitle::active()->ordered()->get(),
+            'plants' => MasterPlant::active()->ordered()->get(),
         ]);
     }
 
-    public function store(StoreUserRequest $request): RedirectResponse
+    public function store(StoreUserRequest $request, CreateEmployeeUserAction $action): RedirectResponse
     {
-        $validated = $request->validated();
-
-        User::create([
-            'name' => trim((string) $validated['name']),
-            'email' => strtolower(trim((string) $validated['email'])),
-            'password' => Hash::make((string) $validated['password']),
-            'role' => $validated['role'],
+        $action->execute([
+            ...$request->validated(),
             'is_active' => $request->boolean('is_active', true),
+            'facility_house' => $request->boolean('facility_house'),
+            'facility_car' => $request->boolean('facility_car'),
+            'is_blacklisted' => $request->boolean('is_blacklisted'),
         ]);
 
         return redirect()
             ->route('admin.users.index')
-            ->with('success', 'Akun user baru berhasil dibuat.');
+            ->with('success', 'Akun user dan data karyawan baru berhasil dibuat.');
     }
 
     public function edit(User $user): View

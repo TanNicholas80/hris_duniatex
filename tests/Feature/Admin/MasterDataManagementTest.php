@@ -177,5 +177,11 @@ class MasterDataManagementTest extends TestCase
             ->assertOk()
             ->assertSee('Inspector QC')
             ->assertDontSee('Produksi');
+
+        // Multi-column sorting on MPPs (flag desc -> Lain-Lain first, then name asc)
+        $this->actingAs($admin)
+            ->get('/master-data/mpps?'.http_build_query(['sorts' => ['flag' => 'desc', 'name' => 'asc']]))
+            ->assertOk()
+            ->assertSeeInOrder(['Lain-Lain', 'Engineering', 'Inspector QC', 'Produksi']);
     }
 }

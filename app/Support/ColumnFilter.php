@@ -74,18 +74,40 @@ final class ColumnFilter
 
     /**
      * @param  array<int, string>  $allowedSorts
-     * @return array{sort: ?string, direction: 'asc'|'desc'}
+     * @return array<string, 'asc'|'desc'>
      */
-    public static function extractSort(Request $request, array $allowedSorts): array
+    public static function extractSorts(Request $request, array $allowedSorts): array
     {
-        $sort = trim($request->string('sort')->toString());
-        if ($sort === '' || ! in_array($sort, $allowedSorts, true)) {
-            return ['sort' => null, 'direction' => 'asc'];
+        $rawSorts = $request->input('sorts', []);
+        $result = [];
+
+        if (is_array($rawSorts)) {
+            foreach ($rawSorts as $column => $direction) {
+                $colKey = trim((string) $column);
+                if ($colKey === '' || ! in_array($colKey, $allowedSorts, true)) {
+                    continue;
+                }
+
+                $dir = strtolower(trim((string) $direction));
+                if (! in_array($dir, ['asc', 'desc'], true)) {
+                    continue;
+                }
+
+                $result[$colKey] = $dir;
+            }
         }
 
-        $direction = strtolower(trim($request->string('direction')->toString())) === 'desc' ? 'desc' : 'asc';
+        if ($result !== []) {
+            return $result;
+        }
 
-        return ['sort' => $sort, 'direction' => $direction];
+        $legacySort = trim($request->string('sort')->toString());
+        if ($legacySort !== '' && in_array($legacySort, $allowedSorts, true)) {
+            $dir = strtolower(trim($request->string('direction')->toString())) === 'desc' ? 'desc' : 'asc';
+            $result[$legacySort] = $dir;
+        }
+
+        return $result;
     }
 
     /**

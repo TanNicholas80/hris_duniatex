@@ -156,7 +156,7 @@ Menyesuaikan status kewarganegaraan karyawan pada Identitas Diri (`WNI` vs `WNA`
 
 - **Daftar User (`GET /users`):**
   - Header teks bergaris merah kiri dengan ringkasan total user, profil lengkap, belum lengkap, dan nonaktif.
-  - Pencarian & Filter Kolom: Searchbar cepat (`q` ke nama, email, No KTP) serta sorting ascending/descending + filter popover per kolom di `<th>` (`User/Karyawan`, `No KTP`, `Role`, `Status` dengan operator `string`; `Kelengkapan` dengan operator `number`; `Terdaftar` dengan operator `date`).
+  - Pencarian & Filter Kolom: Searchbar cepat (`q` ke nama, email, No KTP) serta multi-column sorting dengan siklus 3 kondisi (`Ascending` → `Descending` → Hapus urutan) + filter popover per kolom di `<th>` (`User/Karyawan`, `No KTP`, `Role`, `Status` dengan operator `string`; `Kelengkapan` dengan operator `number`; `Terdaftar` dengan operator `date`).
   - Tombol header: **+ Tambah User** dan **Ekspor Excel (Rekap)** (mengikuti parameter pencarian, filter kolom, dan sorting aktif).
 - **CRUD Akun (`create`, `store`, `edit`, `update`, `toggle-status`, `destroy`):**
   - Proteksi: Admin dilarang menghapus, menonaktifkan, atau menurunkan role dirinya sendiri; juga dilarang menghapus/menonaktifkan satu-satunya Admin aktif tersisa.

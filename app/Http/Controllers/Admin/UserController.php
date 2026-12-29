@@ -29,7 +29,7 @@ class UserController extends Controller
     {
         $users = $this->filterQuery->apply($request)->paginate(15)->withQueryString();
         $kpis = $this->filterQuery->kpis();
-        $sortState = ColumnFilter::extractSort($request, UserFilterQuery::SORTABLE_COLUMNS);
+        $activeSorts = ColumnFilter::extractSorts($request, UserFilterQuery::SORTABLE_COLUMNS);
         $activeFilters = ColumnFilter::extract($request, UserFilterQuery::FILTERABLE_COLUMNS);
 
         return view('admin.users.index', [
@@ -37,8 +37,7 @@ class UserController extends Controller
             'kpis' => $kpis,
             'search' => $request->string('q')->toString(),
             'activeFilters' => $activeFilters,
-            'currentSort' => $sortState['sort'],
-            'currentDirection' => $sortState['direction'],
+            'activeSorts' => $activeSorts,
         ]);
     }
 

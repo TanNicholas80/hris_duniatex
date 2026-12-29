@@ -35,13 +35,13 @@ class MasterDataService
 
     /**
      * @param  array<string, array{op: string, val: string}>  $filters
+     * @param  array<string, 'asc'|'desc'>  $sorts
      */
     public function paginate(
         string $type,
         ?string $search = null,
         array $filters = [],
-        ?string $sort = null,
-        string $direction = 'asc',
+        array $sorts = [],
         int $perPage = 15
     ): LengthAwarePaginator {
         $config = MasterDataRegistry::resolve($type);
@@ -69,15 +69,19 @@ class MasterDataService
             };
         }
 
-        match ($sort) {
-            'sort_order' => $query->orderBy('sort_order', $direction)->orderBy('name', 'asc'),
-            'name' => $query->orderBy('name', $direction),
-            'flag' => $flagColumn !== null
-                ? $query->orderBy($flagColumn, $direction)->orderBy('name', 'asc')
-                : $query->orderBy('sort_order')->orderBy('name'),
-            'status' => $query->orderBy('is_active', $direction)->orderBy('name', 'asc'),
-            default => $query->orderBy('sort_order')->orderBy('name'),
-        };
+        if ($sorts === []) {
+            $query->orderBy('sort_order')->orderBy('name');
+        } else {
+            foreach ($sorts as $sortCol => $direction) {
+                match ($sortCol) {
+                    'sort_order' => $query->orderBy('sort_order', $direction),
+                    'name' => $query->orderBy('name', $direction),
+                    'flag' => $flagColumn !== null ? $query->orderBy($flagColumn, $direction) : null,
+                    'status' => $query->orderBy('is_active', $direction),
+                    default => null,
+                };
+            }
+        }
 
         return $query->paginate($perPage)->withQueryString();
     }

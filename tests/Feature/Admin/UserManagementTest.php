@@ -256,5 +256,19 @@ class UserManagementTest extends TestCase
             ->assertSee('Beta Citra')
             ->assertDontSee('Alpha Budi')
             ->assertDontSee('Delta Zero');
+
+        // Multi-column sorting (1st by status desc -> Aktif first, 2nd by user asc -> Alpha Budi before Delta Zero)
+        $this->actingAs($admin)
+            ->get(route('admin.users.index', ['sorts' => ['status' => 'desc', 'user' => 'asc']]))
+            ->assertOk()
+            ->assertSeeInOrder(['Alpha Budi', 'Delta Zero', 'Beta Citra'])
+            ->assertSee('sorts%5Bstatus%5D=desc&amp;sorts%5Buser%5D=desc', false); // 2nd click on user toggles asc -> desc
+
+        // 3-state sort cycle on user: none -> asc -> desc -> removed (preserving other sorted column)
+        $this->actingAs($admin)
+            ->get(route('admin.users.index', ['sorts' => ['status' => 'desc', 'user' => 'desc']]))
+            ->assertOk()
+            ->assertSee('href="http://localhost:8000/users?sorts%5Bstatus%5D=desc"', false)
+            ->assertSee('Hapus urutan User / Karyawan');
     }
 }

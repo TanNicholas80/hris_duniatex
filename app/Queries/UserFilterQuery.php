@@ -46,7 +46,7 @@ class UserFilterQuery
         $legacyStatus = $request->string('status')->toString();
         $legacyCompleteness = $request->string('completeness')->toString();
         $filters = ColumnFilter::extract($request, self::FILTERABLE_COLUMNS);
-        $sortState = ColumnFilter::extractSort($request, self::SORTABLE_COLUMNS);
+        $sorts = ColumnFilter::extractSorts($request, self::SORTABLE_COLUMNS);
 
         $query = User::query()
             ->leftJoin('employee_profiles', 'employee_profiles.user_id', '=', 'users.id')
@@ -92,15 +92,23 @@ class UserFilterQuery
             };
         }
 
-        return match ($sortState['sort']) {
-            'user' => $query->orderBy('users.name', $sortState['direction']),
-            'ktp' => $query->orderBy('employee_profiles.ktp_number', $sortState['direction']),
-            'role' => $query->orderBy('users.role', $sortState['direction']),
-            'completion' => $query->orderByRaw('COALESCE(employee_profiles.profile_completion_percentage, 0) '.$sortState['direction']),
-            'status' => $query->orderBy('users.is_active', $sortState['direction']),
-            'created_at' => $query->orderBy('users.created_at', $sortState['direction']),
-            default => $query->latest('users.id'),
-        };
+        if ($sorts === []) {
+            return $query->latest('users.id');
+        }
+
+        foreach ($sorts as $sortCol => $direction) {
+            match ($sortCol) {
+                'user' => $query->orderBy('users.name', $direction),
+                'ktp' => $query->orderBy('employee_profiles.ktp_number', $direction),
+                'role' => $query->orderBy('users.role', $direction),
+                'completion' => $query->orderByRaw('COALESCE(employee_profiles.profile_completion_percentage, 0) '.$direction),
+                'status' => $query->orderBy('users.is_active', $direction),
+                'created_at' => $query->orderBy('users.created_at', $direction),
+                default => null,
+            };
+        }
+
+        return $query;
     }
 
     /**

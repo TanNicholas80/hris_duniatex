@@ -32,10 +32,9 @@
         <x-ui.card :title="'Daftar '.$currentConfig['label']" :subtitle="'Total '.$items->total().' data terdaftar'" :padding="false">
             <x-slot:header>
                 <form method="GET" action="{{ route('admin.master-data.index', ['type' => $currentType]) }}" class="flex items-center gap-2">
-                    @if ($currentSort)
-                        <input type="hidden" name="sort" value="{{ $currentSort }}">
-                        <input type="hidden" name="direction" value="{{ $currentDirection }}">
-                    @endif
+                    @foreach ($activeSorts as $sortCol => $sortDir)
+                        <input type="hidden" name="sorts[{{ $sortCol }}]" value="{{ $sortDir }}">
+                    @endforeach
                     @foreach ($activeFilters as $colKey => $filterEntry)
                         <input type="hidden" name="filters[{{ $colKey }}][op]" value="{{ $filterEntry['op'] }}">
                         <input type="hidden" name="filters[{{ $colKey }}][val]" value="{{ $filterEntry['val'] }}">
@@ -49,7 +48,7 @@
                         class="w-48 sm:w-64 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none"
                     >
                     <x-ui.button type="submit" variant="secondary" size="sm">Cari</x-ui.button>
-                    @if ($search !== '' || $activeFilters !== [] || $currentSort !== null)
+                    @if ($search !== '' || $activeFilters !== [] || $activeSorts !== [])
                         <x-ui.button :href="route('admin.master-data.index', ['type' => $currentType])" variant="ghost" size="sm">Reset</x-ui.button>
                     @endif
                 </form>
@@ -68,8 +67,7 @@
                                 label="Urutan"
                                 type="number"
                                 :action="route('admin.master-data.index', ['type' => $currentType])"
-                                :current-sort="$currentSort"
-                                :current-direction="$currentDirection"
+                                :active-sorts="$activeSorts"
                                 :active-filters="$activeFilters"
                                 class="px-5 w-24"
                             />
@@ -78,8 +76,7 @@
                                 :label="'Nama '.$currentConfig['label']"
                                 type="string"
                                 :action="route('admin.master-data.index', ['type' => $currentType])"
-                                :current-sort="$currentSort"
-                                :current-direction="$currentDirection"
+                                :active-sorts="$activeSorts"
                                 :active-filters="$activeFilters"
                                 class="px-5"
                             />
@@ -89,8 +86,7 @@
                                     label="Perilaku Kondisional"
                                     type="string"
                                     :action="route('admin.master-data.index', ['type' => $currentType])"
-                                    :current-sort="$currentSort"
-                                    :current-direction="$currentDirection"
+                                    :active-sorts="$activeSorts"
                                     :active-filters="$activeFilters"
                                     class="px-5"
                                 />
@@ -100,8 +96,7 @@
                                 label="Status"
                                 type="string"
                                 :action="route('admin.master-data.index', ['type' => $currentType])"
-                                :current-sort="$currentSort"
-                                :current-direction="$currentDirection"
+                                :active-sorts="$activeSorts"
                                 :active-filters="$activeFilters"
                                 class="px-5 w-32"
                             />

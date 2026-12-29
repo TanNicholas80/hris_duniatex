@@ -19,10 +19,9 @@
     <x-ui.card title="Daftar Karyawan & User" :subtitle="'Menampilkan '.$users->total().' user'" :padding="false">
         <x-slot:header>
             <form method="GET" action="{{ route('admin.users.index') }}" class="flex flex-wrap items-center gap-2">
-                @if ($currentSort)
-                    <input type="hidden" name="sort" value="{{ $currentSort }}">
-                    <input type="hidden" name="direction" value="{{ $currentDirection }}">
-                @endif
+                @foreach ($activeSorts as $sortCol => $sortDir)
+                    <input type="hidden" name="sorts[{{ $sortCol }}]" value="{{ $sortDir }}">
+                @endforeach
                 @foreach ($activeFilters as $colKey => $filterEntry)
                     <input type="hidden" name="filters[{{ $colKey }}][op]" value="{{ $filterEntry['op'] }}">
                     <input type="hidden" name="filters[{{ $colKey }}][val]" value="{{ $filterEntry['val'] }}">
@@ -37,7 +36,7 @@
                 >
                 <x-ui.button type="submit" variant="secondary" size="sm">Cari</x-ui.button>
 
-                @if ($search !== '' || $activeFilters !== [] || $currentSort !== null)
+                @if ($search !== '' || $activeFilters !== [] || $activeSorts !== [])
                     <x-ui.button :href="route('admin.users.index')" variant="ghost" size="sm">Reset</x-ui.button>
                 @endif
             </form>
@@ -63,8 +62,7 @@
                             label="User / Karyawan"
                             type="string"
                             :action="route('admin.users.index')"
-                            :current-sort="$currentSort"
-                            :current-direction="$currentDirection"
+                            :active-sorts="$activeSorts"
                             :active-filters="$activeFilters"
                         />
                         <x-ui.table-header-cell
@@ -72,8 +70,7 @@
                             label="No KTP"
                             type="string"
                             :action="route('admin.users.index')"
-                            :current-sort="$currentSort"
-                            :current-direction="$currentDirection"
+                            :active-sorts="$activeSorts"
                             :active-filters="$activeFilters"
                         />
                         <x-ui.table-header-cell
@@ -81,8 +78,7 @@
                             label="Role"
                             type="string"
                             :action="route('admin.users.index')"
-                            :current-sort="$currentSort"
-                            :current-direction="$currentDirection"
+                            :active-sorts="$activeSorts"
                             :active-filters="$activeFilters"
                         />
                         <x-ui.table-header-cell
@@ -90,8 +86,7 @@
                             label="Kelengkapan"
                             type="number"
                             :action="route('admin.users.index')"
-                            :current-sort="$currentSort"
-                            :current-direction="$currentDirection"
+                            :active-sorts="$activeSorts"
                             :active-filters="$activeFilters"
                         />
                         <x-ui.table-header-cell
@@ -99,8 +94,7 @@
                             label="Status"
                             type="string"
                             :action="route('admin.users.index')"
-                            :current-sort="$currentSort"
-                            :current-direction="$currentDirection"
+                            :active-sorts="$activeSorts"
                             :active-filters="$activeFilters"
                         />
                         <x-ui.table-header-cell
@@ -108,8 +102,7 @@
                             label="Terdaftar"
                             type="date"
                             :action="route('admin.users.index')"
-                            :current-sort="$currentSort"
-                            :current-direction="$currentDirection"
+                            :active-sorts="$activeSorts"
                             :active-filters="$activeFilters"
                         />
                         <th class="px-4 py-3 text-right">Aksi</th>

@@ -5,8 +5,7 @@
     'action',
     'sortable' => true,
     'filterable' => true,
-    'currentSort' => null,
-    'currentDirection' => 'asc',
+    'activeSorts' => [],
     'activeFilters' => [],
     'align' => 'left',
 ])
@@ -18,23 +17,43 @@
     $selectedOp = $currentFilter['op'] ?? array_key_first($operators);
     $selectedVal = $currentFilter['val'] ?? '';
 
-    $isSorted = $sortable && $currentSort === $column;
-    $nextDirection = ($isSorted && $currentDirection === 'asc') ? 'desc' : 'asc';
+    $sortsMap = is_array($activeSorts) ? $activeSorts : [];
+    $sortKeys = array_keys($sortsMap);
+    $sortDir = $sortsMap[$column] ?? null;
+    $isSorted = $sortable && $sortDir !== null;
+    $sortIndex = $isSorted ? array_search($column, $sortKeys, true) : false;
+    $sortPriority = $sortIndex !== false ? ((int) $sortIndex + 1) : null;
+
+    // 3-state cycle: none -> asc -> desc -> remove
+    $nextSorts = $sortsMap;
+    if ($sortDir === null) {
+        $nextSorts[$column] = 'asc';
+        $sortTitle = "Urutkan {$label} (Ascending)";
+    } elseif ($sortDir === 'asc') {
+        $nextSorts[$column] = 'desc';
+        $sortTitle = "Urutkan {$label} (Descending)";
+    } else {
+        unset($nextSorts[$column]);
+        $sortTitle = "Hapus urutan {$label}";
+    }
 
     $baseQuery = collect(request()->query())
-        ->except(['page'])
+        ->except(['page', 'sort', 'direction', 'sorts'])
         ->all();
 
-    $sortUrl = $action.'?'.http_build_query([
-        ...$baseQuery,
-        'sort' => $column,
-        'direction' => $nextDirection,
-    ]);
+    $sortQuery = $baseQuery;
+    if ($nextSorts !== []) {
+        $sortQuery['sorts'] = $nextSorts;
+    }
+    $sortUrl = $sortQuery === [] ? $action : $action.'?'.http_build_query($sortQuery);
 
     $otherFilters = $activeFilters;
     unset($otherFilters[$column]);
 
     $clearQuery = collect($baseQuery)->except(['filters'])->all();
+    if ($sortsMap !== []) {
+        $clearQuery['sorts'] = $sortsMap;
+    }
     if ($otherFilters !== []) {
         $clearQuery['filters'] = $otherFilters;
     }
@@ -80,15 +99,15 @@
         @if ($sortable)
             <a
                 href="{{ $sortUrl }}"
-                class="group inline-flex items-center gap-1.5 hover:text-slate-900 transition-colors {{ $isSorted ? 'text-brand-700 font-bold' : '' }}"
-                title="Urutkan {{ $label }} ({{ $isSorted && $currentDirection === 'asc' ? 'Descending' : 'Ascending' }})"
+                class="group inline-flex items-center gap-1 hover:text-slate-900 transition-colors {{ $isSorted ? 'text-brand-700 font-bold' : '' }}"
+                title="{{ $sortTitle }}"
             >
                 <span>{{ $label }}</span>
-                @if ($isSorted && $currentDirection === 'asc')
+                @if ($isSorted && $sortDir === 'asc')
                     <svg class="w-3.5 h-3.5 text-brand-600 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                         <path fill-rule="evenodd" d="M10 17a.75.75 0 01-.75-.75V5.612L5.29 9.77a.75.75 0 01-1.08-1.04l5.25-5.5a.75.75 0 011.08 0l5.25 5.5a.75.75 0 11-1.08 1.04l-3.96-4.158V16.25A.75.75 0 0110 17z" clip-rule="evenodd" />
                     </svg>
-                @elseif ($isSorted && $currentDirection === 'desc')
+                @elseif ($isSorted && $sortDir === 'desc')
                     <svg class="w-3.5 h-3.5 text-brand-600 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                         <path fill-rule="evenodd" d="M10 3a.75.75 0 01.75.75v10.638l3.96-4.158a.75.75 0 111.08 1.04l-5.25 5.5a.75.75 0 01-1.08 0l-5.25-5.5a.75.75 0 111.08-1.04l3.96 4.158V3.75A.75.75 0 0110 3z" clip-rule="evenodd" />
                     </svg>
@@ -96,6 +115,11 @@
                     <svg class="w-3.5 h-3.5 text-slate-300 group-hover:text-slate-500 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                         <path fill-rule="evenodd" d="M10 3a.75.75 0 01.55.24l3.25 3.5a.75.75 0 11-1.1 1.02L10 4.852 7.3 7.76a.75.75 0 01-1.1-1.02l3.25-3.5A.75.75 0 0110 3zm-3.76 9.2a.75.75 0 011.06.04l2.7 2.908 2.7-2.908a.75.75 0 111.1 1.02l-3.25 3.5a.75.75 0 01-1.1 0l-3.25-3.5a.75.75 0 01.04-1.06z" clip-rule="evenodd" />
                     </svg>
+                @endif
+                @if ($sortPriority !== null && count($sortsMap) > 1)
+                    <span class="inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-brand-100 text-brand-700 text-[10px] font-bold tabular-nums">
+                        {{ $sortPriority }}
+                    </span>
                 @endif
             </a>
         @else
@@ -147,10 +171,9 @@
                 @if (filled(request()->query('q')))
                     <input type="hidden" name="q" value="{{ request()->query('q') }}">
                 @endif
-                @if ($currentSort)
-                    <input type="hidden" name="sort" value="{{ $currentSort }}">
-                    <input type="hidden" name="direction" value="{{ $currentDirection }}">
-                @endif
+                @foreach ($sortsMap as $sortCol => $sortDirection)
+                    <input type="hidden" name="sorts[{{ $sortCol }}]" value="{{ $sortDirection }}">
+                @endforeach
                 @foreach ($otherFilters as $otherCol => $otherEntry)
                     <input type="hidden" name="filters[{{ $otherCol }}][op]" value="{{ $otherEntry['op'] }}">
                     <input type="hidden" name="filters[{{ $otherCol }}][val]" value="{{ $otherEntry['val'] }}">

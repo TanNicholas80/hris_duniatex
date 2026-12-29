@@ -24,9 +24,8 @@ Selalu gunakan Action dan Blade partial bersama (`profiles.partials._editor`) un
 4. **Riwayat Pekerjaan (`employee_work_histories`)**: Blok dinamis (Tahun Dari/Sampai, Perusahaan & Alamat, Jabatan, Gaji & Tunjangan, Alasan Berhenti).
 5. **Kegiatan Lain (`employee_organizations`)**: Organisasi Politik/Sosial/Olah Raga/Kesenian/Kerohanian (Nama, Jenis, Tahun, Jabatan, Masih Aktif/Tidak).
 6. **Keterangan Lain (`employee_profiles`)**: `weight_kg`, `is_smoker`, `has_vision_impairment` (+ `vision_impairment_detail`), `has_severe_illness` (+ `severe_illness_year`, `severe_illness_duration`, `severe_illness_type`), `has_traffic_accident` (+ tahun/jenis/akibat), `has_psychotest` (+ tahun/dimana/keperluan), `has_psychological_treatment`, `has_military_training`, `has_manipulated_data`, `has_misused_funds`, `has_police_record` (+ detail), `has_drug_involvement` (+ detail), `likes_reading` (+ `favorite_reading`), `work_principles_order` (urutan 8 prinsip bekerja).
-7. **Kontrak Kerja (`employee_profiles`)**: `contract_start_date`, `contract_end_date`, serta field khusus `WNA` (`leave_entitlement`, `accommodation_allowance`, `facility_house`, `facility_car` — dibersihkan jadi `null`/`false` bila `WNI`).
-8. **Penggajian (`employee_profiles`)**: `salary`, `bank_name`, `bank_account_number` (hanya `Super Admin` & `Payroll`).
-9. **Status Karyawan (`employee_profiles`)**: `employee_code` (9 digit), `join_date`, `resign_date`, `mpp_id`, `job_title_id`, `payroll_plant_id`, `work_plant_id`, `is_blacklisted`.
+7. **Kontrak Kerja (`employee_profiles`)**: `contract_start_date`, `contract_end_date`, field khusus `WNA` (`leave_entitlement`, `accommodation_allowance`, `facility_house`, `facility_car` — dibersihkan jadi `null`/`false` bila `WNI`), serta `salary`, `bank_name`, `bank_account_number` (hak akses level-field `payroll`: hanya `Super Admin` & `Payroll`).
+8. **Status Karyawan (`employee_profiles`)**: `employee_code` (9 digit), `join_date`, `resign_date`, `mpp_id`, `job_title_id`, `payroll_plant_id`, `work_plant_id`, `is_blacklisted`.
 
 ## 2. Aturan Pembersihan Field Kondisional
 

@@ -193,28 +193,26 @@
         </table>
     @endif
 
-    @if ($permissions['contract']['read'] ?? false)
+    @if (($permissions['contract']['read'] ?? false) || ($permissions['payroll']['read'] ?? false))
         <div class="section-title">7. KONTRAK KERJA ({{ $profile?->nationality?->requires_country ? 'WNA' : 'WNI' }})</div>
         <table class="kv">
-            <tr><td class="label">Tanggal Masuk / Akhir</td><td>{{ $profile?->contract_start_date?->format('d/m/Y') ?? '-' }} s.d. {{ $profile?->contract_end_date?->format('d/m/Y') ?? 'Tetap' }}</td></tr>
-            @if ($profile?->nationality?->requires_country)
-                <tr><td class="label">Cuti</td><td>{{ $profile?->leave_entitlement ?? '-' }}</td></tr>
-                <tr><td class="label">Akomodasi Tiket Pesawat</td><td>{{ $profile?->accommodation_allowance !== null ? 'Rp '.number_format($profile->accommodation_allowance, 0, ',', '.') : '-' }}</td></tr>
-                <tr><td class="label">Fasilitas</td><td>Rumah: {{ $profile?->facility_house ? 'Ya' : 'Tidak' }} | Mobil: {{ $profile?->facility_car ? 'Ya' : 'Tidak' }}</td></tr>
+            @if ($permissions['contract']['read'] ?? false)
+                <tr><td class="label">Tanggal Masuk / Akhir</td><td>{{ $profile?->contract_start_date?->format('d/m/Y') ?? '-' }} s.d. {{ $profile?->contract_end_date?->format('d/m/Y') ?? 'Tetap' }}</td></tr>
+                @if ($profile?->nationality?->requires_country)
+                    <tr><td class="label">Cuti</td><td>{{ $profile?->leave_entitlement ?? '-' }}</td></tr>
+                    <tr><td class="label">Akomodasi Tiket Pesawat</td><td>{{ $profile?->accommodation_allowance !== null ? 'Rp '.number_format($profile->accommodation_allowance, 0, ',', '.') : '-' }}</td></tr>
+                    <tr><td class="label">Fasilitas</td><td>Rumah: {{ $profile?->facility_house ? 'Ya' : 'Tidak' }} | Mobil: {{ $profile?->facility_car ? 'Ya' : 'Tidak' }}</td></tr>
+                @endif
+            @endif
+            @if ($permissions['payroll']['read'] ?? false)
+                <tr><td class="label">Gaji</td><td>{{ $profile?->salary !== null ? 'Rp '.number_format($profile->salary, 0, ',', '.') : '-' }}</td></tr>
+                <tr><td class="label">Nama Bank &amp; No Rekening</td><td>{{ $profile?->bank_name ?? '-' }} / {{ $profile?->bank_account_number ?? '-' }}</td></tr>
             @endif
         </table>
     @endif
 
-    @if ($permissions['payroll']['read'] ?? false)
-        <div class="section-title">8. PENGGAJIAN</div>
-        <table class="kv">
-            <tr><td class="label">Gaji</td><td>{{ $profile?->salary !== null ? 'Rp '.number_format($profile->salary, 0, ',', '.') : '-' }}</td></tr>
-            <tr><td class="label">Nama Bank &amp; No Rekening</td><td>{{ $profile?->bank_name ?? '-' }} / {{ $profile?->bank_account_number ?? '-' }}</td></tr>
-        </table>
-    @endif
-
     @if ($permissions['employment']['read'] ?? false)
-        <div class="section-title">9. STATUS KARYAWAN</div>
+        <div class="section-title">8. STATUS KARYAWAN</div>
         <table class="kv">
             <tr><td class="label">ID Karyawan (9 Digit)</td><td>{{ $profile?->employee_code ?? '-' }}</td></tr>
             <tr><td class="label">Tanggal Masuk / Berhenti Bekerja</td><td>{{ $profile?->join_date?->format('d/m/Y') ?? '-' }} / {{ $profile?->resign_date?->format('d/m/Y') ?? '-' }}</td></tr>

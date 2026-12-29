@@ -126,6 +126,18 @@ final class RolePermissionMatrix
     {
         $keys = [];
         foreach (ProfileSection::cases() as $section) {
+            if ($section === ProfileSection::Payroll) {
+                continue;
+            }
+
+            if ($section === ProfileSection::Contract) {
+                if (self::can($role, ProfileSection::Contract, 'read') || self::can($role, ProfileSection::Payroll, 'read')) {
+                    $keys[] = $section->value;
+                }
+
+                continue;
+            }
+
             if (self::can($role, $section, 'read')) {
                 $keys[] = $section->value;
             }

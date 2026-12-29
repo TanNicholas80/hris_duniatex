@@ -148,7 +148,6 @@ class RolePermissionMatrixTest extends TestCase
 
         // Forbidden from restricted sections
         $this->actingAs($karyawan)->put(route('profile.education-skills.update'), [])->assertForbidden();
-        $this->actingAs($karyawan)->put(route('profile.payroll.update'), [])->assertForbidden();
         $this->actingAs($karyawan)->put(route('profile.contract.update'), [])->assertForbidden();
         $this->actingAs($karyawan)->put(route('profile.employment-status.update'), [])->assertForbidden();
     }
@@ -163,23 +162,25 @@ class RolePermissionMatrixTest extends TestCase
         $this->actingAs($owner)->put(route('profile.identity.update'), [])->assertForbidden();
         $this->actingAs($owner)->put(route('profile.family.update'), [])->assertForbidden();
 
-        // Payroll sees Penggajian tab and can update Penggajian, but cannot update Identitas or Kontrak
+        // Payroll sees 7. Kontrak Kerja (with Gaji/Bank/Rekening fields only) and can update via contract route
         $this->actingAs($payroll)
             ->get(route('profile.edit'))
             ->assertOk()
-            ->assertSee('8. Penggajian')
-            ->assertDontSee('7. Kontrak Kerja');
+            ->assertSee('7. Kontrak Kerja')
+            ->assertSee('Gaji (Rp)')
+            ->assertSee('Nama Bank')
+            ->assertSee('Nomor Rekening')
+            ->assertDontSee('8. Penggajian');
 
         $this->actingAs($payroll)->put(route('profile.identity.update'), [])->assertForbidden();
-        $this->actingAs($payroll)->put(route('profile.contract.update'), [])->assertForbidden();
 
         $this->actingAs($payroll)
-            ->put(route('profile.payroll.update'), [
+            ->put(route('profile.contract.update'), [
                 'salary' => 15000000,
                 'bank_name' => 'BCA',
                 'bank_account_number' => '1234567890',
             ])
-            ->assertRedirect(route('profile.edit', ['tab' => 'payroll']))
+            ->assertRedirect(route('profile.edit', ['tab' => 'contract']))
             ->assertSessionHas('success');
 
         $profile = $payroll->profile()->firstOrFail();

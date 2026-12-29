@@ -12,8 +12,7 @@
         'organizations' => '5. Kegiatan Lain',
         'additional' => '6. Keterangan Lain',
         'contract' => '7. Kontrak Kerja',
-        'payroll' => '8. Penggajian',
-        'employment' => '9. Status Karyawan',
+        'employment' => '8. Status Karyawan',
     ];
     $tabs = array_filter($allTabs, static fn (string $key): bool => in_array($key, $allowedTabs, true), ARRAY_FILTER_USE_KEY);
 @endphp
@@ -128,15 +127,9 @@
         </div>
     @endif
 
-    @if ($permissions['contract']['read'] ?? false)
+    @if (($permissions['contract']['read'] ?? false) || ($permissions['payroll']['read'] ?? false))
         <div x-show="tab === 'contract'" x-cloak>
             @include('profiles.partials._tab-contract')
-        </div>
-    @endif
-
-    @if ($permissions['payroll']['read'] ?? false)
-        <div x-show="tab === 'payroll'" x-cloak>
-            @include('profiles.partials._tab-payroll')
         </div>
     @endif
 

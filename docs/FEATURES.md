@@ -27,10 +27,10 @@ Dokumen ini merinci setiap modul, rute, field input, aturan validasi, dan perila
 
 ---
 
-## Fitur 2: My Profile (9 Section & Matriks Hak Akses Role)
+## Fitur 2: My Profile (8 Section & Matriks Hak Akses Role)
 
-Rute Karyawan/Diri Sendiri: `/profile` (GET + 9 endpoint PUT per section).  
-Rute Admin Edit Karyawan: `/users/{user}/profile/edit` (GET + 9 endpoint PUT per section).  
+Rute Karyawan/Diri Sendiri: `/profile` (GET + 8 endpoint PUT per section).  
+Rute Admin Edit Karyawan: `/users/{user}/profile/edit` (GET + 8 endpoint PUT per section).  
 Keduanya memakai Blade partial, FormRequest, dan Action yang sama, serta mematuhi matriks izin per role & section (`App\Support\RolePermissionMatrix`, mengacu pada Sheet Excel `User ID` — mengabaikan izin `Delete`, menegakkan `Upload`, `Create`, `Read`, dan `Update`):
 
 - **Tab terlihat sesuai izin `Read`**, mode *Hanya Baca* (`<fieldset disabled>`) tampil bila `Create`/`Update` = `false`, upload Foto/Scan KTP/Scan KK tersembunyi & ditolak `403` bila `upload` = `false`, dan penambahan baris keluarga baru ditolak `403` bila `family.create` = `false`.
@@ -134,17 +134,12 @@ Baris dinamis:
 - `work_principles_order`: Urutkan prinsip dasar Anda dalam bekerja (array 8 item berurutan 1–8: `Keahlian`, `Kedisiplinan`, `Kejujuran`, `Tanggung Jawab`, `Religiusitas`, `Sopan Santun`, `Komunikasi`, `Kerja Sama`).
 
 ### Section 7: Kontrak Kerja (`PUT .../contract`)
-Menyesuaikan status kewarganegaraan karyawan pada Identitas Diri (`WNI` vs `WNA`):
-- **Field Umum (WNI & WNA):** `contract_start_date` (Tanggal Masuk), `contract_end_date` (Tanggal Akhir, opsional untuk PKWTT).
-- **Field Tambahan Khusus WNA:** `leave_entitlement` (Cuti), `accommodation_allowance` (Nominal untuk bayar tiket pesawat), `facility_house` (Fasilitas Rumah), `facility_car` (Fasilitas Mobil) — otomatis dibersihkan ke `null`/`false` jika karyawan berstatus `WNI`.
+Menyesuaikan status kewarganegaraan karyawan pada Identitas Diri (`WNI` vs `WNA`), dengan kontrol akses level-field antara tanggal/fasilitas kontrak (`contract`) dan data penggajian (`payroll`):
+- **Field Kontrak Umum (WNI & WNA — hak akses `contract`):** `contract_start_date` (Tanggal Masuk), `contract_end_date` (Tanggal Akhir, opsional untuk PKWTT).
+- **Field Kontrak Khusus WNA (hak akses `contract`):** `leave_entitlement` (Cuti), `accommodation_allowance` (Nominal untuk bayar tiket pesawat), `facility_house` (Fasilitas Rumah), `facility_car` (Fasilitas Mobil) — otomatis dibersihkan ke `null`/`false` jika karyawan berstatus `WNI`.
+- **Field Penggajian dalam Kontrak Kerja (hak akses `payroll` — `Super Admin` & `Payroll`):** `salary` (Gaji), `bank_name` (Nama Bank), `bank_account_number` (Nomor Rekening).
 
-### Section 8: Penggajian (`PUT .../payroll`)
-Terpisah dari Kontrak Kerja sesuai matriks akses Sheet `User ID` (hanya dapat diakses oleh `Super Admin` dan `Payroll`):
-- `salary` (Gaji — numeric ≥ 0)
-- `bank_name` (Nama Bank)
-- `bank_account_number` (Nomor Rekening)
-
-### Section 9: Status Karyawan (`PUT .../employment-status`)
+### Section 8: Status Karyawan (`PUT .../employment-status`)
 - `employee_code`: ID Karyawan — **wajib tepat 9 digit angka** (`digits:9`, unique).
 - `join_date`: Tanggal Masuk Bekerja (`date`).
 - `resign_date`: Tanggal Berhenti Bekerja (`date`, nullable).

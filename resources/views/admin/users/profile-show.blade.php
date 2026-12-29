@@ -276,60 +276,57 @@
         </x-ui.card>
         @endif
 
-        {{-- Section 7, 8 & 9: Kontrak Kerja, Penggajian & Status Karyawan --}}
+        {{-- Section 7 & 8: Kontrak Kerja & Status Karyawan --}}
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            @if ($permissions['contract']['read'] ?? false)
+            @if (($permissions['contract']['read'] ?? false) || ($permissions['payroll']['read'] ?? false))
             <x-ui.card title="7. Kontrak Kerja ({{ $profile?->nationality?->requires_country ? 'WNA' : 'WNI' }})">
                 <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                    <div>
-                        <dt class="text-xs text-slate-500">Tanggal Masuk Kontrak</dt>
-                        <dd class="font-semibold text-slate-900">{{ $profile?->contract_start_date?->format('d/m/Y') ?? '—' }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-xs text-slate-500">Tanggal Akhir Kontrak</dt>
-                        <dd class="font-semibold text-slate-900">{{ $profile?->contract_end_date?->format('d/m/Y') ?? 'Tetap / —' }}</dd>
-                    </div>
-                    @if ($profile?->nationality?->requires_country)
+                    @if ($permissions['contract']['read'] ?? false)
                         <div>
-                            <dt class="text-xs text-slate-500">Cuti</dt>
-                            <dd class="font-semibold text-slate-900">{{ $profile?->leave_entitlement ?? '—' }}</dd>
+                            <dt class="text-xs text-slate-500">Tanggal Masuk Kontrak</dt>
+                            <dd class="font-semibold text-slate-900">{{ $profile?->contract_start_date?->format('d/m/Y') ?? '—' }}</dd>
                         </div>
                         <div>
-                            <dt class="text-xs text-slate-500">Akomodasi Tiket Pesawat</dt>
-                            <dd class="font-semibold text-slate-900 tabular-nums">{{ $profile?->accommodation_allowance !== null ? 'Rp '.number_format($profile->accommodation_allowance, 0, ',', '.') : '—' }}</dd>
+                            <dt class="text-xs text-slate-500">Tanggal Akhir Kontrak</dt>
+                            <dd class="font-semibold text-slate-900">{{ $profile?->contract_end_date?->format('d/m/Y') ?? 'Tetap / —' }}</dd>
                         </div>
+                        @if ($profile?->nationality?->requires_country)
+                            <div>
+                                <dt class="text-xs text-slate-500">Cuti</dt>
+                                <dd class="font-semibold text-slate-900">{{ $profile?->leave_entitlement ?? '—' }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-xs text-slate-500">Akomodasi Tiket Pesawat</dt>
+                                <dd class="font-semibold text-slate-900 tabular-nums">{{ $profile?->accommodation_allowance !== null ? 'Rp '.number_format($profile->accommodation_allowance, 0, ',', '.') : '—' }}</dd>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <dt class="text-xs text-slate-500">Fasilitas</dt>
+                                <dd class="font-semibold text-slate-900">
+                                    Rumah: {{ $profile?->facility_house ? 'Ya' : 'Tidak' }} · Mobil: {{ $profile?->facility_car ? 'Ya' : 'Tidak' }}
+                                </dd>
+                            </div>
+                        @endif
+                    @endif
+                    @if ($permissions['payroll']['read'] ?? false)
                         <div class="sm:col-span-2">
-                            <dt class="text-xs text-slate-500">Fasilitas</dt>
-                            <dd class="font-semibold text-slate-900">
-                                Rumah: {{ $profile?->facility_house ? 'Ya' : 'Tidak' }} · Mobil: {{ $profile?->facility_car ? 'Ya' : 'Tidak' }}
-                            </dd>
+                            <dt class="text-xs text-slate-500">Gaji</dt>
+                            <dd class="font-semibold text-slate-900 tabular-nums">{{ $profile?->salary !== null ? 'Rp '.number_format($profile->salary, 0, ',', '.') : '—' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-500">Nama Bank</dt>
+                            <dd class="font-semibold text-slate-900">{{ $profile?->bank_name ?? '—' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-500">Nomor Rekening</dt>
+                            <dd class="font-semibold text-slate-900 tabular-nums">{{ $profile?->bank_account_number ?? '—' }}</dd>
                         </div>
                     @endif
                 </dl>
             </x-ui.card>
             @endif
 
-            @if ($permissions['payroll']['read'] ?? false)
-            <x-ui.card title="8. Penggajian">
-                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                    <div class="sm:col-span-2">
-                        <dt class="text-xs text-slate-500">Gaji</dt>
-                        <dd class="font-semibold text-slate-900 tabular-nums">{{ $profile?->salary !== null ? 'Rp '.number_format($profile->salary, 0, ',', '.') : '—' }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-xs text-slate-500">Nama Bank</dt>
-                        <dd class="font-semibold text-slate-900">{{ $profile?->bank_name ?? '—' }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-xs text-slate-500">Nomor Rekening</dt>
-                        <dd class="font-semibold text-slate-900 tabular-nums">{{ $profile?->bank_account_number ?? '—' }}</dd>
-                    </div>
-                </dl>
-            </x-ui.card>
-            @endif
-
             @if ($permissions['employment']['read'] ?? false)
-            <x-ui.card title="9. Status Karyawan">
+            <x-ui.card title="8. Status Karyawan">
                 <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                     <div>
                         <dt class="text-xs text-slate-500">ID Karyawan (9 Digit)</dt>

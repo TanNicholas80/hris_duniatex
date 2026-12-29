@@ -26,8 +26,8 @@ enum ProfileSection: string
             self::Organizations => '5. Kegiatan Lain',
             self::Additional => '6. Keterangan Lain',
             self::Contract => '7. Kontrak Kerja',
-            self::Payroll => '8. Penggajian',
-            self::Employment => '9. Status Karyawan',
+            self::Payroll => 'Penggajian (Kontrak Kerja)',
+            self::Employment => '8. Status Karyawan',
         };
     }
 }

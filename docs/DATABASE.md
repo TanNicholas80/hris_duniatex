@@ -133,23 +133,23 @@ Relasi `1:1` terhadap `users` (`user_id` UNIQUE, `cascadeOnDelete()`). Semua FK 
 | `work_principles_order` | `json` | NULL | Urutan 8 prinsip dasar bekerja |
 | `contract_start_date` | `date` | NULL | Section 7: Tanggal masuk kontrak |
 | `contract_end_date` | `date` | NULL | Section 7: Tanggal akhir kontrak |
-| `salary` | `decimal(15,2)` | NULL | Section 8 (Penggajian): Gaji |
+| `salary` | `decimal(15,2)` | NULL | Section 7 (Kontrak Kerja / hak akses `payroll`): Gaji |
 | `leave_entitlement` | `varchar(100)` | NULL | Section 7: Cuti (khusus WNA) |
 | `accommodation_allowance` | `decimal(15,2)` | NULL | Section 7: Nominal akomodasi tiket pesawat (khusus WNA) |
 | `facility_house` | `boolean` | default `false` | Section 7: Fasilitas rumah (khusus WNA) |
 | `facility_car` | `boolean` | default `false` | Section 7: Fasilitas mobil (khusus WNA) |
-| `bank_name` | `varchar(100)` | NULL | Section 8 (Penggajian): Nama bank |
-| `bank_account_number` | `varchar(50)` | NULL | Section 8 (Penggajian): Nomor rekening |
-| `employee_code` | `varchar(9)` | UNIQUE, NULL | Section 9 (Status Karyawan): ID Karyawan (9 digit) |
-| `join_date` | `date` | NULL | Section 9: Tanggal masuk bekerja |
-| `resign_date` | `date` | NULL | Section 9: Tanggal berhenti bekerja |
-| `mpp_id` | `bigint unsigned` | FK → `master_mpps.id`, NULL, RESTRICT | Section 9: MPP |
-| `job_title_id` | `bigint unsigned` | FK → `master_job_titles.id`, NULL, RESTRICT | Section 9: Jabatan |
-| `payroll_plant_id` | `bigint unsigned` | FK → `master_plants.id`, NULL, RESTRICT | Section 9: Cabang penggajian (Master Plant) |
-| `work_plant_id` | `bigint unsigned` | FK → `master_plants.id`, NULL, RESTRICT | Section 9: Lokasi kerja (Master Plant) |
+| `bank_name` | `varchar(100)` | NULL | Section 7 (Kontrak Kerja / hak akses `payroll`): Nama bank |
+| `bank_account_number` | `varchar(50)` | NULL | Section 7 (Kontrak Kerja / hak akses `payroll`): Nomor rekening |
+| `employee_code` | `varchar(9)` | UNIQUE, NULL | Section 8 (Status Karyawan): ID Karyawan (9 digit) |
+| `join_date` | `date` | NULL | Section 8: Tanggal masuk bekerja |
+| `resign_date` | `date` | NULL | Section 8: Tanggal berhenti bekerja |
+| `mpp_id` | `bigint unsigned` | FK → `master_mpps.id`, NULL, RESTRICT | Section 8: MPP |
+| `job_title_id` | `bigint unsigned` | FK → `master_job_titles.id`, NULL, RESTRICT | Section 8: Jabatan |
+| `payroll_plant_id` | `bigint unsigned` | FK → `master_plants.id`, NULL, RESTRICT | Section 8: Cabang penggajian (Master Plant) |
+| `work_plant_id` | `bigint unsigned` | FK → `master_plants.id`, NULL, RESTRICT | Section 8: Lokasi kerja (Master Plant) |
 | `payroll_branch` | `varchar(150)` | NULL | Cache nama plant cabang penggajian |
 | `work_location` | `varchar(150)` | NULL | Cache nama plant lokasi kerja |
-| `is_blacklisted` | `boolean` | default `false` | Section 9: Checklist Black List |
+| `is_blacklisted` | `boolean` | default `false` | Section 8: Checklist Black List |
 | `profile_completion_percentage` | `tinyint unsigned` | NOT NULL, default `0`, INDEX | Skor 0–100% |
 | `is_profile_complete` | `boolean` | NOT NULL, default `false`, INDEX | `true` jika skor = 100% |
 | `timestamps` | `timestamp` | NULL | |

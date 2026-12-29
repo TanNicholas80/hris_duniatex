@@ -61,10 +61,13 @@ class ContractAndEmploymentStatusTest extends TestCase
             ->put(route('profile.contract.update'), [
                 'contract_start_date' => '2026-01-01',
                 'contract_end_date' => '2027-01-01',
+                'salary' => 25000000,
                 'leave_entitlement' => '14 Hari / Tahun',
                 'accommodation_allowance' => 15000000,
                 'facility_house' => true,
                 'facility_car' => true,
+                'bank_name' => 'BCA',
+                'bank_account_number' => '0123456789',
             ])
             ->assertRedirect(route('profile.edit', ['tab' => 'contract']))
             ->assertSessionHas('success');
@@ -74,6 +77,7 @@ class ContractAndEmploymentStatusTest extends TestCase
         $this->assertSame(15000000.0, $profile->accommodation_allowance);
         $this->assertTrue($profile->facility_house);
         $this->assertTrue($profile->facility_car);
+        $this->assertSame('0123456789', $profile->bank_account_number);
 
         // Switch nationality to WNI and save contract -> WNA-only fields must be cleared
         $profile->update(['nationality_id' => $wni->id]);
@@ -82,10 +86,13 @@ class ContractAndEmploymentStatusTest extends TestCase
             ->put(route('profile.contract.update'), [
                 'contract_start_date' => '2026-02-01',
                 'contract_end_date' => '2027-02-01',
+                'salary' => 10000000,
                 'leave_entitlement' => 'Should be cleared',
                 'accommodation_allowance' => 5000000,
                 'facility_house' => true,
                 'facility_car' => true,
+                'bank_name' => 'Mandiri',
+                'bank_account_number' => '0099887766',
             ])
             ->assertRedirect(route('profile.edit', ['tab' => 'contract']))
             ->assertSessionHas('success');
@@ -95,18 +102,6 @@ class ContractAndEmploymentStatusTest extends TestCase
         $this->assertNull($profile->accommodation_allowance);
         $this->assertFalse($profile->facility_house);
         $this->assertFalse($profile->facility_car);
-
-        // Section 8: Penggajian saves salary, bank_name, bank_account_number separately
-        $this->actingAs($user)
-            ->put(route('profile.payroll.update'), [
-                'salary' => 10000000,
-                'bank_name' => 'Mandiri',
-                'bank_account_number' => '0099887766',
-            ])
-            ->assertRedirect(route('profile.edit', ['tab' => 'payroll']))
-            ->assertSessionHas('success');
-
-        $profile->refresh();
         $this->assertSame(10000000.0, $profile->salary);
         $this->assertSame('Mandiri', $profile->bank_name);
         $this->assertSame('0099887766', $profile->bank_account_number);

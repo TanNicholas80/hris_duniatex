@@ -3,28 +3,20 @@
     heading="User Management"
     subheading="Kelola akun user, pantau kelengkapan biodata karyawan, lihat/edit profil, serta ekspor PDF dan Excel."
 >
-    {{-- 4 KPI Cards --}}
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total User</p>
-            <p class="mt-2 text-2xl font-extrabold text-slate-900 tabular-nums">{{ $kpis['total'] }}</p>
-        </div>
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
-            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Profil Lengkap</p>
-            <p class="mt-2 text-2xl font-extrabold text-emerald-700 tabular-nums">{{ $kpis['complete'] }}</p>
-        </div>
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
-            <p class="text-xs font-semibold uppercase tracking-wider text-amber-700">Belum Lengkap</p>
-            <p class="mt-2 text-2xl font-extrabold text-amber-700 tabular-nums">{{ $kpis['incomplete'] }}</p>
-        </div>
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
-            <p class="text-xs font-semibold uppercase tracking-wider text-brand-700">Akun Nonaktif</p>
-            <p class="mt-2 text-2xl font-extrabold text-brand-700 tabular-nums">{{ $kpis['inactive'] }}</p>
-        </div>
+    {{-- Header Text Menu --}}
+    <div class="border-l-4 border-brand-600 pl-4 py-1">
+        <p class="text-xs font-semibold uppercase tracking-wider text-brand-600">Administrasi HR</p>
+        <h2 class="text-xl font-bold text-slate-900">Daftar Karyawan &amp; User</h2>
+        <p class="text-xs text-slate-500 mt-0.5">
+            Total {{ $kpis['total'] }} user ·
+            <span class="text-emerald-700 font-medium">{{ $kpis['complete'] }} profil lengkap</span> ·
+            <span class="text-amber-700 font-medium">{{ $kpis['incomplete'] }} belum lengkap</span> ·
+            <span class="text-brand-700 font-medium">{{ $kpis['inactive'] }} nonaktif</span>
+        </p>
     </div>
 
     {{-- Filter & Table Card --}}
-    <x-ui.card title="Daftar Karyawan &amp; User" :subtitle="'Menampilkan '.$users->total().' user'" :padding="false">
+    <x-ui.card title="Daftar Karyawan & User" :subtitle="'Menampilkan '.$users->total().' user'" :padding="false">
         <x-slot:header>
             <x-ui.button
                 :href="route('admin.users.export.excel-bulk', request()->query())"

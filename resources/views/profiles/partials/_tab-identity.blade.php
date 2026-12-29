@@ -7,7 +7,7 @@
     $canUpload = $permissions['identity']['upload'] ?? false;
 @endphp
 
-<x-ui.card title="1. Identitas Diri" subtitle="Isi data identitas sesuai KTP dan domisili saat ini. Upload Foto, Scan KTP &amp; Scan KK otomatis dikompresi maksimal 2MB.">
+<x-ui.card title="1. Identitas Diri" subtitle="Isi data identitas sesuai KTP dan domisili saat ini. Upload Foto, Scan KTP & Scan KK otomatis dikompresi maksimal 2MB.">
     @if (! $canEdit)
         <div class="mb-4 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs font-medium text-amber-800">
             Mode Hanya Baca — Role Anda hanya dapat melihat informasi pada bagian ini.

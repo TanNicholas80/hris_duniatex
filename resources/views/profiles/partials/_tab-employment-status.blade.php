@@ -2,7 +2,7 @@
     $canEdit = $permissions['employment']['editable'] ?? false;
 @endphp
 
-<x-ui.card title="8. Status Karyawan" subtitle="Data kepegawaian internal: ID Karyawan 9 digit, tanggal kerja, MPP, jabatan, cabang penggajian &amp; lokasi kerja (Master Plant), serta status Black List.">
+<x-ui.card title="8. Status Karyawan" subtitle="Data kepegawaian internal: ID Karyawan 9 digit, tanggal kerja, MPP, jabatan, cabang penggajian & lokasi kerja (Master Plant), serta status Black List.">
     @if (! $canEdit)
         <div class="mb-4 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs font-medium text-amber-800">
             Mode Hanya Baca — Role Anda hanya dapat melihat informasi pada bagian ini.

@@ -32,7 +32,7 @@
     ])->values()->all();
 @endphp
 
-<x-ui.card title="3. Pendidikan &amp; Ketrampilan" subtitle="Riwayat pendidikan formal, kursus/penataran, serta bahasa daerah dan bahasa asing yang dikuasai.">
+<x-ui.card title="3. Pendidikan & Ketrampilan" subtitle="Riwayat pendidikan formal, kursus/penataran, serta bahasa daerah dan bahasa asing yang dikuasai.">
     @if (! $canEdit)
         <div class="mb-4 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs font-medium text-amber-800">
             Mode Hanya Baca — Role Anda hanya dapat melihat informasi pada bagian ini.

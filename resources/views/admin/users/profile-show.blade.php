@@ -112,7 +112,7 @@
 
         {{-- Section 3: Pendidikan, Kursus, Bahasa --}}
         @if ($permissions['education']['read'] ?? false)
-        <x-ui.card title="3. Pendidikan &amp; Ketrampilan" class="space-y-4">
+        <x-ui.card title="3. Pendidikan & Ketrampilan" class="space-y-4">
             <div>
                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Pendidikan Formal</h3>
                 <div class="overflow-x-auto border border-slate-200 rounded-lg">

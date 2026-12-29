@@ -66,6 +66,25 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect(route('profile.edit'));
     }
 
+    public function test_wna_can_login_with_foreign_national_id(): void
+    {
+        $wna = User::factory()->karyawan()->create([
+            'password' => Hash::make('secret123'),
+        ]);
+        $wna->profile()->create([
+            'employee_code' => '000000003',
+            'ktp_number' => 'JP-8899001122',
+        ]);
+
+        $response = $this->post('/login', [
+            'nik' => 'JP-8899001122',
+            'password' => 'secret123',
+        ]);
+
+        $this->assertAuthenticatedAs($wna);
+        $response->assertRedirect(route('profile.edit'));
+    }
+
     public function test_invalid_nik_format_is_rejected(): void
     {
         $this->from('/login')

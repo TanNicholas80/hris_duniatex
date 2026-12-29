@@ -297,12 +297,29 @@ class EmployeeExcelImportService
             $messages[] = $msg;
         };
 
-        // 1. NO KTP (16 digit, unique)
+        // 0. Resolve KEWARGANEGARAAN lebih dulu agar validasi NO KTP menyesuaikan WNI vs WNA
+        $natText = $cells[EmployeeImportSchema::COL_NATIONALITY];
+        $nationality = $nationalities[mb_strtolower($natText)] ?? null;
+        if ($natText === '') {
+            $addError(EmployeeImportSchema::COL_NATIONALITY, 'KEWARGANEGARAAN wajib diisi (WNI/WNA)');
+        } elseif ($nationality === null) {
+            $addError(EmployeeImportSchema::COL_NATIONALITY, "KEWARGANEGARAAN '{$natText}' tidak sesuai Master Data");
+        }
+
+        $isWna = (bool) $nationality?->requires_country;
+
+        // 1. NO KTP (WNI wajib 16 digit angka; WNA bebas format negara asal maks 50 karakter; selalu unik)
         $ktp = $cells[EmployeeImportSchema::COL_KTP];
         if ($ktp === '') {
             $addError(EmployeeImportSchema::COL_KTP, 'NO KTP wajib diisi');
+        } elseif ($isWna) {
+            if (mb_strlen($ktp) > 50) {
+                $addError(EmployeeImportSchema::COL_KTP, 'NO KTP / Identitas WNA maksimal 50 karakter');
+            } elseif (isset($existingKtps[$ktp])) {
+                $addError(EmployeeImportSchema::COL_KTP, "NO KTP {$ktp} sudah terdaftar / duplikat");
+            }
         } elseif (preg_match('/^[0-9]{16}$/', $ktp) !== 1) {
-            $addError(EmployeeImportSchema::COL_KTP, 'NO KTP wajib tepat 16 digit angka');
+            $addError(EmployeeImportSchema::COL_KTP, 'NO KTP wajib tepat 16 digit angka untuk WNI');
         } elseif (isset($existingKtps[$ktp])) {
             $addError(EmployeeImportSchema::COL_KTP, "NO KTP {$ktp} sudah terdaftar / duplikat");
         }
@@ -323,15 +340,6 @@ class EmployeeExcelImportService
             $addError(EmployeeImportSchema::COL_NAME, 'NAMA KARYAWAN wajib diisi');
         } elseif (mb_strlen($name) > 255) {
             $addError(EmployeeImportSchema::COL_NAME, 'NAMA KARYAWAN maksimal 255 karakter');
-        }
-
-        // 4. KEWARGANEGARAAN (WNI / WNA)
-        $natText = $cells[EmployeeImportSchema::COL_NATIONALITY];
-        $nationality = $nationalities[mb_strtolower($natText)] ?? null;
-        if ($natText === '') {
-            $addError(EmployeeImportSchema::COL_NATIONALITY, 'KEWARGANEGARAAN wajib diisi (WNI/WNA)');
-        } elseif ($nationality === null) {
-            $addError(EmployeeImportSchema::COL_NATIONALITY, "KEWARGANEGARAAN '{$natText}' tidak sesuai Master Data");
         }
 
         // 5. Kontrak Kerja: Blok Biru (WNI: E-I) vs Blok Kuning (WNA: J-Q) — eksklusif salah satu

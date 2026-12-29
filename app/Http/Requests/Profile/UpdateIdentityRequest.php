@@ -46,6 +46,7 @@ class UpdateIdentityRequest extends FormRequest
 
         $religion = $this->filled('religion_id') ? MasterReligion::find($this->integer('religion_id')) : null;
         $nationality = $this->filled('nationality_id') ? MasterNationality::find($this->integer('nationality_id')) : null;
+        $isWna = (bool) $nationality?->requires_country;
 
         $activeOrHistorical = static fn (string $table, ?int $historicalId) => Rule::exists($table, 'id')
             ->where(static function (Builder $query) use ($historicalId): void {
@@ -77,11 +78,9 @@ class UpdateIdentityRequest extends FormRequest
         return [
             'photo' => ['nullable', 'file', 'image', 'mimetypes:image/jpeg,image/png,image/webp', 'mimes:jpg,jpeg,png,webp', 'max:10240', $validBinaryImage],
             'full_name' => ['required', 'string', 'max:255', 'regex:/^[^\r\n]+$/'],
-            'ktp_number' => [
-                'required',
-                'digits:16',
-                Rule::unique('employee_profiles', 'ktp_number')->ignore($profileId),
-            ],
+            'ktp_number' => $isWna
+                ? ['required', 'string', 'max:50', Rule::unique('employee_profiles', 'ktp_number')->ignore($profileId)]
+                : ['required', 'digits:16', Rule::unique('employee_profiles', 'ktp_number')->ignore($profileId)],
             'ktp_file' => ['nullable', 'file', 'image', 'mimetypes:image/jpeg,image/png,image/webp', 'mimes:jpg,jpeg,png,webp', 'max:10240', $validBinaryImage],
             'kk_number' => ['nullable', 'digits:16'],
             'kk_file' => ['nullable', 'file', 'image', 'mimetypes:image/jpeg,image/png,image/webp', 'mimes:jpg,jpeg,png,webp', 'max:10240', $validBinaryImage],
@@ -129,9 +128,10 @@ class UpdateIdentityRequest extends FormRequest
             'ktp_file.image' => 'Scan KTP harus berupa file gambar (JPG, PNG, atau WEBP).',
             'ktp_file.mimes' => 'Format scan KTP harus JPG, JPEG, PNG, atau WEBP.',
             'ktp_file.max' => 'Ukuran file scan KTP maksimal 10MB sebelum dikompresi.',
-            'ktp_number.required' => 'Nomor KTP wajib diisi.',
-            'ktp_number.digits' => 'Nomor KTP harus tepat 16 digit angka.',
-            'ktp_number.unique' => 'Nomor KTP tersebut sudah terdaftar pada karyawan lain.',
+            'ktp_number.required' => 'Nomor KTP / Identitas wajib diisi.',
+            'ktp_number.digits' => 'Nomor KTP harus tepat 16 digit angka untuk WNI.',
+            'ktp_number.max' => 'Nomor Identitas WNA maksimal 50 karakter.',
+            'ktp_number.unique' => 'Nomor KTP / Identitas tersebut sudah terdaftar pada karyawan lain.',
             'kk_file.image' => 'Scan KK harus berupa file gambar (JPG, PNG, atau WEBP).',
             'kk_file.mimes' => 'Format scan KK harus JPG, JPEG, PNG, atau WEBP.',
             'kk_file.max' => 'Ukuran file scan KK maksimal 10MB sebelum dikompresi.',

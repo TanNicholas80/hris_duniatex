@@ -64,6 +64,7 @@ class EmployeeImportTest extends TestCase
             $this->assertSame(['Upload Data (HR)', 'Panduan & Master Data'], $sheetNames);
             $this->assertSame(array_values(EmployeeImportSchema::headers()), $firstSheetRows[0]);
             $this->assertCount(3, $firstSheetRows); // header + 2 sample rows (WNI & WNA)
+            $this->assertSame('JP-8899001122', $firstSheetRows[2][EmployeeImportSchema::COL_KTP]);
 
             // Verify Excel dropdown Data Validation + WNI/WNA Conditional Formatting & Custom Lock XML
             $zip = new \ZipArchive;
@@ -83,9 +84,10 @@ class EmployeeImportTest extends TestCase
             $this->assertStringContainsString('<formula>$D2="WNA"</formula>', $sheet1Xml);
 
             $this->assertStringContainsString('<dataValidations', $sheet1Xml);
-            foreach (['D2:D1000', 'E2:I1000', 'J2:Q1000', 'T2:T1000', 'U2:U1000', 'V2:V1000', 'W2:W1000', 'X2:X1000', 'Y2:Y1000', 'AA2:AA1000'] as $sqref) {
+            foreach (['A2:A1000', 'D2:D1000', 'E2:I1000', 'J2:Q1000', 'T2:T1000', 'U2:U1000', 'V2:V1000', 'W2:W1000', 'X2:X1000', 'Y2:Y1000', 'AA2:AA1000'] as $sqref) {
                 $this->assertStringContainsString('sqref="'.$sqref.'"', $sheet1Xml);
             }
+            $this->assertStringContainsString('IF($D2="WNI",AND(LEN(A2)=16,ISNUMBER(VALUE(A2))),LEN(TRIM(A2))&gt;=1)', $sheet1Xml);
             $this->assertStringContainsString('type="custom"', $sheet1Xml);
             $this->assertStringContainsString("'Panduan &amp; Master Data'!\$E\$12:\$E\$13", $sheet1Xml);
             $this->assertStringContainsString("'Panduan &amp; Master Data'!\$A\$12:\$A\$15", $sheet1Xml);
@@ -137,7 +139,7 @@ class EmployeeImportTest extends TestCase
                 'accommodation_allowance',
             ]);
 
-        // Valid WNA creation succeeds
+        // Valid WNA creation succeeds even with non-16-digit foreign national ID
         $this->actingAs($admin)
             ->post(route('admin.users.store'), [
                 'email' => 'wna@hris.local',
@@ -145,7 +147,7 @@ class EmployeeImportTest extends TestCase
                 'password_confirmation' => 'password123',
                 'role' => UserRole::Karyawan->value,
                 'name' => 'Kenji Tanaka',
-                'ktp_number' => '3171019999000011',
+                'ktp_number' => 'JP-8899001122',
                 'employee_code' => '009988771',
                 'nationality_id' => $wna->id,
                 'contract_start_date' => '2026-03-01',
@@ -169,6 +171,7 @@ class EmployeeImportTest extends TestCase
             ->assertSessionHas('success');
 
         $created = User::where('email', 'wna@hris.local')->firstOrFail();
+        $this->assertSame('JP-8899001122', $created->profile->ktp_number);
         $this->assertTrue($created->profile->facility_house);
         $this->assertTrue($created->profile->facility_car);
         $this->assertSame('0088776655', $created->profile->bank_account_number);
@@ -182,7 +185,7 @@ class EmployeeImportTest extends TestCase
                 'password_confirmation' => 'password123',
                 'role' => UserRole::Karyawan->value,
                 'name' => 'Duplicate Person',
-                'ktp_number' => '3171019999000011',
+                'ktp_number' => 'JP-8899001122',
                 'employee_code' => '009988771',
                 'nationality_id' => $wna->id,
                 'contract_start_date' => '2026-03-01',
@@ -219,9 +222,9 @@ class EmployeeImportTest extends TestCase
                 '2026-01-10', '', 'Produksi', 'Operator', 'DMST 1', 'DMST 2', 'DMST 3', 'Tidak',
                 '', '',
             ],
-            // Row 3: Valid WNA (custom email, Payroll role, MPP Lain-Lain with detail)
+            // Row 3: Valid WNA (foreign non-16-digit ID, custom email, Payroll role, MPP Lain-Lain with detail)
             [
-                '3171010000222222', '001122335', 'Kenji Sato', 'WNA',
+                'JP-8899001122', '001122335', 'Kenji Sato', 'WNA',
                 '', '', '', '', '',
                 '2026-02-01', '2027-02-01', '28000000', '14 Hari / Tahun', '15000000', 'Rumah, Mobil', 'Mandiri', '0077665544',
                 '2026-02-01', '', 'Lain-Lain (Ekspatriat)', 'Manager Produksi', 'DMST 1', 'DMST 1', 'DMST 2', 'Tidak',
@@ -277,8 +280,9 @@ class EmployeeImportTest extends TestCase
             $this->assertSame('0099887766', $siti->profile->bank_account_number);
             $this->assertSame('DMST 3', $siti->profile->unit_name);
 
-            // Verify valid WNA row persisted with custom email, role, facilities, and MPP Lain-Lain detail
+            // Verify valid WNA row persisted with foreign ID, custom email, role, facilities, and MPP Lain-Lain detail
             $kenji = User::where('email', 'kenji.sato@hris.local')->firstOrFail();
+            $this->assertSame('JP-8899001122', $kenji->profile->ktp_number);
             $this->assertSame(UserRole::Payroll, $kenji->role);
             $this->assertTrue($kenji->profile->facility_house);
             $this->assertTrue($kenji->profile->facility_car);

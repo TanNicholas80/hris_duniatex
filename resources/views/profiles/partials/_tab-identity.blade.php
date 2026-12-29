@@ -136,7 +136,26 @@
         {{-- Data Pribadi --}}
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <x-ui.input label="Nama Lengkap" name="full_name" :value="$profile?->full_name ?? $targetUser->name" required />
-            <x-ui.input label="No KTP (16 Digit)" name="ktp_number" :value="$profile?->ktp_number" maxlength="16" inputmode="numeric" class="tabular-nums" required />
+            <div>
+                <label for="ktp_number" class="block text-sm font-medium text-slate-700 mb-1">
+                    <span x-text="showCountry ? 'No Identitas / KTP (WNA)' : 'No KTP (16 Digit)'">No KTP (16 Digit)</span>
+                    <span class="text-brand-600">*</span>
+                </label>
+                <input
+                    id="ktp_number"
+                    name="ktp_number"
+                    type="text"
+                    value="{{ old('ktp_number', $profile?->ktp_number) }}"
+                    :maxlength="showCountry ? 50 : 16"
+                    :inputmode="showCountry ? 'text' : 'numeric'"
+                    :placeholder="showCountry ? 'Nomor identitas negara asal' : '16 digit angka'"
+                    required
+                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 tabular-nums focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none disabled:bg-slate-100 disabled:text-slate-500"
+                >
+                @error('ktp_number')
+                    <p class="mt-1 text-xs text-brand-700">{{ $message }}</p>
+                @enderror
+            </div>
             <x-ui.input label="No KK (16 Digit)" name="kk_number" :value="$profile?->kk_number" maxlength="16" inputmode="numeric" class="tabular-nums" />
             <x-ui.input label="No BPJS Kesehatan" name="bpjs_kesehatan_number" :value="$profile?->bpjs_kesehatan_number" maxlength="20" inputmode="numeric" class="tabular-nums" />
             <x-ui.input label="No BPJS Tenaga Kerja" name="bpjs_ketenagakerjaan_number" :value="$profile?->bpjs_ketenagakerjaan_number" maxlength="20" inputmode="numeric" class="tabular-nums" />

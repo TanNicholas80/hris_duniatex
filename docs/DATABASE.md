@@ -80,7 +80,7 @@ Relasi `1:1` terhadap `users` (`user_id` UNIQUE, `cascadeOnDelete()`). Semua FK 
 | `user_id` | `bigint unsigned` | FK → `users.id`, UNIQUE, CASCADE | Pemilik profil |
 | `photo_path` | `varchar(255)` | NULL | Path disk `local` (`private`) |
 | `full_name` | `varchar(255)` | NULL | Nama lengkap |
-| `ktp_number` | `varchar(16)` | UNIQUE, NULL | 16 digit numerik (VARCHAR agar 0 terjaga) |
+| `ktp_number` | `varchar(50)` | UNIQUE, NULL | WNI: 16 digit numerik; WNA: bebas format negara asal (maks. 50 karakter) |
 | `ktp_path` | `varchar(255)` | NULL | Path scan KTP di disk `local` (`private`) |
 | `kk_number` | `varchar(16)` | NULL | 16 digit Nomor Kartu Keluarga |
 | `kk_path` | `varchar(255)` | NULL | Path scan KK di disk `local` (`private`) |

@@ -38,7 +38,7 @@
                 <div>
                     <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">Masuk ke HRIS</h2>
                     <p class="mt-1.5 text-sm text-slate-500">
-                        Gunakan NIK (ID Karyawan 9 digit atau No KTP 16 digit) dan password Anda.
+                        Gunakan NIK (ID Karyawan 9 digit atau No KTP / Identitas) dan password Anda.
                     </p>
                 </div>
 
@@ -59,7 +59,6 @@
                             id="nik"
                             name="nik"
                             type="text"
-                            inputmode="numeric"
                             value="{{ old('nik') }}"
                             required
                             autofocus

@@ -35,7 +35,7 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nik' => ['required', 'string', 'regex:/^([0-9]{9}|[0-9]{16})$/'],
+            'nik' => ['required', 'string', 'min:6', 'max:50'],
             'password' => ['required', 'string'],
         ];
     }
@@ -47,7 +47,8 @@ class LoginRequest extends FormRequest
     {
         return [
             'nik.required' => 'NIK wajib diisi.',
-            'nik.regex' => 'NIK harus berupa 9 digit ID Karyawan atau 16 digit No KTP.',
+            'nik.min' => 'NIK minimal 6 karakter (ID Karyawan 9 digit atau No KTP / Identitas).',
+            'nik.max' => 'NIK maksimal 50 karakter.',
             'password.required' => 'Password wajib diisi.',
         ];
     }
@@ -64,11 +65,8 @@ class LoginRequest extends FormRequest
 
         $user = User::query()
             ->whereHas('profile', function ($query) use ($nik): void {
-                if (strlen($nik) === 9) {
-                    $query->where('employee_code', $nik);
-                } else {
-                    $query->where('ktp_number', $nik);
-                }
+                $query->where('employee_code', $nik)
+                    ->orWhere('ktp_number', $nik);
             })
             ->first();
 

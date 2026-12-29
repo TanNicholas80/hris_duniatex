@@ -134,9 +134,9 @@ class EmployeeExcelTemplateService
                 ];
                 $writer->addRow($this->buildDataRow($wniExample, $cellBorder));
 
-                // Baris contoh WNA (blok biru E-I kosong, blok kuning J-Q diisi)
+                // Baris contoh WNA (blok biru E-I kosong, blok kuning J-Q diisi; NO KTP bebas format negara asal)
                 $wnaExample = [
-                    '3171011234560002',
+                    'JP-8899001122',
                     '001234568',
                     'Kenji Sato (Contoh WNA)',
                     'WNA',
@@ -285,7 +285,7 @@ class EmployeeExcelTemplateService
 
         $rules = [
             ['Hapus Baris Contoh', 'Hapus baris 2 & 3 (Contoh WNI & WNA) pada sheet Upload Data (HR) sebelum mengunggah data asli.'],
-            ['NO KTP & ID KARYAWAN', 'NO KTP wajib 16 digit unik; ID KARYAWAN wajib 9 digit unik. Format sel sebagai Text (@) agar angka 0 di depan tidak hilang.'],
+            ['NO KTP & ID KARYAWAN', 'NO KTP: untuk WNI wajib tepat 16 digit angka unik; untuk WNA bebas mengikuti format nomor induk kependudukan negara asal (maks. 50 karakter, unik). ID KARYAWAN wajib 9 digit angka unik. Format sel sebagai Text (@) agar angka 0 di depan tidak hilang.'],
             ['Blok Biru (WNI: Kolom E–I)', 'WAJIB diisi jika KEWARGANEGARAAN = WNI (otomatis menyala biru & blok kuning terkunci abu-abu). TANGGAL AKHIR opsional (PKWTT).'],
             ['Blok Kuning (WNA: Kolom J–Q)', 'WAJIB diisi jika KEWARGANEGARAAN = WNA (otomatis menyala kuning & blok biru terkunci abu-abu). FASILITAS: Rumah / Mobil / Rumah, Mobil / Tidak.'],
             ['Format Tanggal', 'Gunakan format YYYY-MM-DD (mis. 2026-01-15) atau DD/MM/YYYY (mis. 15/01/2026).'],
@@ -375,6 +375,16 @@ class EmployeeExcelTemplateService
         }
 
         if ($includeWniWnaLock) {
+            $validations[] = [
+                'sqref' => "A2:A{$maxRow}",
+                'type' => 'custom',
+                'formula' => 'IF($D2="WNI",AND(LEN(A2)=16,ISNUMBER(VALUE(A2))),LEN(TRIM(A2))>=1)',
+                'strict' => true,
+                'promptTitle' => 'No KTP / Identitas',
+                'prompt' => 'WNI wajib tepat 16 digit angka. WNA bebas mengikuti format nomor kependudukan negara asal.',
+                'errorTitle' => 'Format No KTP Tidak Valid',
+                'error' => 'Untuk karyawan WNI, NO KTP wajib tepat 16 digit angka. Untuk WNA, tidak ada batasan 16 digit.',
+            ];
             $validations[] = [
                 'sqref' => "E2:I{$maxRow}",
                 'type' => 'custom',

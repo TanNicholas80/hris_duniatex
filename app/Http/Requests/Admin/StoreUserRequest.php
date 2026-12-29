@@ -54,7 +54,9 @@ class StoreUserRequest extends FormRequest
             'is_active' => ['nullable', 'boolean'],
 
             // Identitas Dasar (Sheet Upload Data HR)
-            'ktp_number' => ['required', 'digits:16', Rule::unique('employee_profiles', 'ktp_number')],
+            'ktp_number' => $isWna
+                ? ['required', 'string', 'max:50', Rule::unique('employee_profiles', 'ktp_number')]
+                : ['required', 'digits:16', Rule::unique('employee_profiles', 'ktp_number')],
             'employee_code' => ['required', 'digits:9', Rule::unique('employee_profiles', 'employee_code')],
             'name' => ['required', 'string', 'max:255', 'regex:/^[^\r\n]+$/'],
             'nationality_id' => ['required', 'integer', $activeIn('master_nationalities')],
@@ -101,9 +103,10 @@ class StoreUserRequest extends FormRequest
             'password.min' => 'Password minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
             'role.required' => 'Role wajib dipilih.',
-            'ktp_number.required' => 'No KTP wajib diisi.',
-            'ktp_number.digits' => 'No KTP wajib tepat 16 digit angka.',
-            'ktp_number.unique' => 'No KTP tersebut sudah terdaftar (tidak boleh kembar).',
+            'ktp_number.required' => 'No KTP / Identitas wajib diisi.',
+            'ktp_number.digits' => 'No KTP wajib tepat 16 digit angka untuk WNI.',
+            'ktp_number.max' => 'No KTP / Identitas WNA maksimal 50 karakter.',
+            'ktp_number.unique' => 'No KTP / Identitas tersebut sudah terdaftar (tidak boleh kembar).',
             'employee_code.required' => 'ID Karyawan wajib diisi.',
             'employee_code.digits' => 'ID Karyawan wajib tepat 9 digit angka.',
             'employee_code.unique' => 'ID Karyawan tersebut sudah terdaftar (tidak boleh kembar).',

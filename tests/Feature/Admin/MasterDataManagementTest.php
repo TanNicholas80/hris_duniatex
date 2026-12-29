@@ -93,6 +93,7 @@ class MasterDataManagementTest extends TestCase
         $created->refresh();
         $this->assertSame('Kepercayaan Lokal', $created->name);
         $this->assertFalse($created->requires_custom_text);
+        $this->assertSame(99, $created->sort_order);
 
         // Toggle active
         $this->actingAs($admin)
@@ -186,6 +187,7 @@ class MasterDataManagementTest extends TestCase
             ->assertSeeInOrder(['Lain-Lain', 'Engineering', 'Inspector QC', 'Produksi'])
             ->assertSee('openEditFromDataset($el.dataset)', false)
             ->assertSee('openDeleteFromDataset($el.dataset)', false)
+            ->assertDontSee('Urutan Tampil')
             ->assertDontSee('confirm(');
 
         // Creating without sort_order auto-assigns next sequential sort_order (max + 1)

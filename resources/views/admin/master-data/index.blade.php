@@ -9,7 +9,6 @@
             editOpen: {{ $errors->any() && old('_form_mode') === 'edit' ? 'true' : 'false' }},
             editAction: @js((string) old('_edit_action', '')),
             editName: @js(old('name', '')),
-            editSortOrder: @js(old('sort_order', 0)),
             editFlag: {{ old($currentConfig['flag_column'] ?? '_none') ? 'true' : 'false' }},
             deleteOpen: false,
             deleteAction: '',
@@ -17,7 +16,6 @@
             openEditFromDataset(dataset) {
                 this.editAction = dataset.url || '';
                 this.editName = dataset.name || '';
-                this.editSortOrder = Number(dataset.sortOrder ?? 0);
                 this.editFlag = dataset.flag === '1';
                 this.editOpen = true;
             },
@@ -141,7 +139,6 @@
                                             size="sm"
                                             data-url="{{ route('admin.master-data.update', ['type' => $currentType, 'id' => $item->id]) }}"
                                             data-name="{{ $item->name }}"
-                                            data-sort-order="{{ (int) $item->sort_order }}"
                                             data-flag="{{ $currentConfig['flag_column'] && (bool) $item->getAttribute($currentConfig['flag_column']) ? '1' : '0' }}"
                                             @click="openEditFromDataset($el.dataset)"
                                         >
@@ -236,17 +233,6 @@
                     @error('name')
                         <p class="mt-1 text-xs text-brand-700">{{ $message }}</p>
                     @enderror
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-1">Urutan Tampil</label>
-                    <input
-                        type="number"
-                        name="sort_order"
-                        x-model="editSortOrder"
-                        min="0"
-                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none"
-                    >
                 </div>
 
                 @if ($currentConfig['flag_column'])

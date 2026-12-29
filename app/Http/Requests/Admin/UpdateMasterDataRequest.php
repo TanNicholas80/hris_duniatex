@@ -25,7 +25,6 @@ class UpdateMasterDataRequest extends FormRequest
 
         $rules = [
             'name' => ['required', 'string', 'max:150', Rule::unique($config['table'], 'name')->ignore($id)],
-            'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
         ];
 
         if ($config['flag_column'] !== null) {

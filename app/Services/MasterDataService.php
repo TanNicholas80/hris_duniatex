@@ -152,7 +152,6 @@ class MasterDataService
 
         $payload = [
             'name' => trim((string) $data['name']),
-            'sort_order' => (int) ($data['sort_order'] ?? $record->getAttribute('sort_order') ?? 0),
         ];
 
         if ($config['flag_column'] !== null) {

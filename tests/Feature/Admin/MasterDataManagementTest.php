@@ -37,11 +37,17 @@ class MasterDataManagementTest extends TestCase
         $this->seed(MasterDataSeeder::class);
         $admin = User::factory()->admin()->create();
 
-        foreach (['genders', 'religions', 'nationalities', 'countries', 'ethnicities', 'marital-statuses', 'education-levels'] as $type) {
+        foreach (['genders', 'religions', 'nationalities', 'countries', 'ethnicities', 'marital-statuses', 'education-levels', 'occupations', 'mpps', 'job-titles', 'plants'] as $type) {
             $this->actingAs($admin)
                 ->get("/master-data/{$type}")
                 ->assertOk();
         }
+
+        $this->actingAs($admin)
+            ->get('/master-data/mpps')
+            ->assertOk()
+            ->assertSee('Master Data MPP')
+            ->assertSee('Kelola data referensi mpp karyawan.');
 
         $this->actingAs($admin)
             ->get('/master-data/countries?q=Indonesia')

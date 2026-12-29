@@ -1,7 +1,7 @@
 <x-layouts.app
-    title="Master Data Management"
-    heading="Master Data Management"
-    subheading="Kelola data referensi dropdown karyawan (Jenis Kelamin, Agama, Kewarganegaraan, Negara WNA, Suku Bangsa, Status, Pendidikan, Pekerjaan)."
+    :title="'Master Data '.$currentConfig['label']"
+    :heading="'Master Data '.$currentConfig['label']"
+    :subheading="'Master Data Management / '.$currentConfig['label']"
 >
     <div
         x-data="{
@@ -21,16 +21,11 @@
         }"
         class="space-y-5"
     >
-        {{-- Tabs Navigation --}}
-        <div class="bg-white rounded-xl border border-slate-200 p-1.5 flex flex-wrap gap-1 shadow-2xs">
-            @foreach ($tabs as $slug => $tab)
-                <a
-                    href="{{ route('admin.master-data.index', ['type' => $slug]) }}"
-                    class="px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors {{ $currentType === $slug ? 'bg-brand-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}"
-                >
-                    {{ $tab['label'] }}
-                </a>
-            @endforeach
+        {{-- Header Text Menu --}}
+        <div class="border-l-4 border-brand-600 pl-4 py-1">
+            <p class="text-xs font-semibold uppercase tracking-wider text-brand-600">Master Data Management</p>
+            <h2 class="text-xl font-bold text-slate-900">{{ $currentConfig['label'] }}</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Kelola data referensi {{ strtolower($currentConfig['label']) }} karyawan.</p>
         </div>
 
         {{-- Table Card --}}

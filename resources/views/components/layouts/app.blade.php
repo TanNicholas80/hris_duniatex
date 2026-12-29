@@ -95,15 +95,48 @@
                         <span>User Management</span>
                     </a>
 
-                    <a
-                        href="{{ route('admin.master-data.index', ['type' => 'genders']) }}"
-                        class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors {{ $isMasterActive ? 'bg-brand-50 text-brand-700 font-semibold border-l-4 border-brand-600 pl-2' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium' }}"
-                    >
-                        <svg class="w-5 h-5 shrink-0 {{ $isMasterActive ? 'text-brand-600' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75"/>
-                        </svg>
-                        <span>Master Data Management</span>
-                    </a>
+                    @php
+                        $masterMenus = \App\Support\MasterDataRegistry::all();
+                        $activeMasterType = (string) (request()->route('type') ?? 'genders');
+                    @endphp
+                    <div x-data="{ masterOpen: {{ $isMasterActive ? 'true' : 'false' }} }" class="space-y-1">
+                        <button
+                            type="button"
+                            @click="masterOpen = !masterOpen"
+                            class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm transition-colors cursor-pointer {{ $isMasterActive ? 'bg-brand-50 text-brand-700 font-semibold border-l-4 border-brand-600 pl-2' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium' }}"
+                        >
+                            <span class="flex items-center gap-3 min-w-0">
+                                <svg class="w-5 h-5 shrink-0 {{ $isMasterActive ? 'text-brand-600' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75"/>
+                                </svg>
+                                <span class="truncate">Master Data Management</span>
+                            </span>
+                            <svg
+                                class="w-4 h-4 shrink-0 transition-transform duration-150 {{ $isMasterActive ? 'text-brand-600' : 'text-slate-400' }}"
+                                :class="masterOpen ? 'rotate-180' : ''"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </button>
+
+                        <div x-show="masterOpen" x-cloak class="pl-4 space-y-0.5">
+                            @foreach ($masterMenus as $slug => $menu)
+                                @php
+                                    $isChildActive = $isMasterActive && $activeMasterType === $slug;
+                                @endphp
+                                <a
+                                    href="{{ route('admin.master-data.index', ['type' => $slug]) }}"
+                                    class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-colors {{ $isChildActive ? 'bg-brand-50 text-brand-700 font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium' }}"
+                                >
+                                    <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $isChildActive ? 'bg-brand-600' : 'bg-slate-300' }}"></span>
+                                    <span class="truncate">{{ $menu['label'] }}</span>
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
                 @endif
             </nav>
 

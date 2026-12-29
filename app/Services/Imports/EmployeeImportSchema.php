@@ -146,4 +146,65 @@ final class EmployeeImportSchema
             self::COL_WNA_BANK_ACCOUNT,
         ];
     }
+
+    /**
+     * @return array<int, int>
+     */
+    public static function centeredDataColumns(): array
+    {
+        return [
+            self::COL_NATIONALITY,
+            self::COL_WNI_START_DATE,
+            self::COL_WNI_END_DATE,
+            self::COL_WNA_START_DATE,
+            self::COL_WNA_END_DATE,
+            self::COL_JOIN_DATE,
+            self::COL_RESIGN_DATE,
+            self::COL_BLACKLIST,
+        ];
+    }
+
+    /**
+     * Column widths keyed by 1-based Excel column index (for Sheet::setColumnWidth).
+     *
+     * @return array<positive-int, float>
+     */
+    public static function columnWidths(bool $includeErrorColumn = false): array
+    {
+        $widths = [
+            1 => 22.0,  // A: NO KTP
+            2 => 16.0,  // B: ID KARYAWAN
+            3 => 28.0,  // C: NAMA KARYAWAN
+            4 => 20.0,  // D: KEWARGANEGARAAN
+            5 => 17.0,  // E: TANGGAL MULAI (WNI)
+            6 => 17.0,  // F: TANGGAL AKHIR (WNI)
+            7 => 16.0,  // G: GAJI (UMR)
+            8 => 16.0,  // H: NAMA BANK (WNI)
+            9 => 20.0,  // I: NOMER REKENING (WNI)
+            10 => 17.0, // J: TANGGAL MULAI (WNA)
+            11 => 17.0, // K: TANGGAL AKHIR (WNA)
+            12 => 16.0, // L: GAJI (WNA)
+            13 => 18.0, // M: CUTI
+            14 => 16.0, // N: AKOMODASI
+            15 => 18.0, // O: FASILITAS
+            16 => 16.0, // P: NAMA BANK (WNA)
+            17 => 20.0, // Q: NOMER REKENING (WNA)
+            18 => 22.0, // R: TANGGAL MASUK BEKERJA
+            19 => 24.0, // S: TANGGAL BERHENTI BEKERJA
+            20 => 24.0, // T: MPP
+            21 => 22.0, // U: JABATAN
+            22 => 20.0, // V: CABANG PENGGAJIAN
+            23 => 18.0, // W: LOKASI KERJA
+            24 => 14.0, // X: UNIT
+            25 => 14.0, // Y: BLACK LIST
+            26 => 28.0, // Z: EMAIL (OPSIONAL)
+            27 => 22.0, // AA: ROLE (OPSIONAL)
+        ];
+
+        if ($includeErrorColumn) {
+            $widths[28] = 54.0; // AB: KETERANGAN ERROR
+        }
+
+        return $widths;
+    }
 }

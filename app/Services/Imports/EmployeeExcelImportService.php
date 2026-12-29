@@ -19,8 +19,16 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use OpenSpout\Common\Entity\Cell\StringCell;
 use OpenSpout\Common\Entity\Row;
+use OpenSpout\Common\Entity\Style\Border;
+use OpenSpout\Common\Entity\Style\BorderName;
+use OpenSpout\Common\Entity\Style\BorderPart;
+use OpenSpout\Common\Entity\Style\BorderStyle;
+use OpenSpout\Common\Entity\Style\BorderWidth;
+use OpenSpout\Common\Entity\Style\CellAlignment;
+use OpenSpout\Common\Entity\Style\CellVerticalAlignment;
 use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Reader\XLSX\Reader;
+use OpenSpout\Writer\XLSX\Entity\SheetView;
 use OpenSpout\Writer\XLSX\Writer;
 
 class EmployeeExcelImportService
@@ -669,19 +677,44 @@ class EmployeeExcelImportService
         try {
             $writer = new Writer;
             $writer->openToFile($xlsxPath);
-            $writer->getCurrentSheet()->setName('Upload Data (HR)');
 
-            $headerDefault = new Style(fontBold: true, fontColor: 'FFFFFF', backgroundColor: 'C81E1E', shouldWrapText: true);
-            $headerWni = new Style(fontBold: true, fontColor: '1E3A8A', backgroundColor: 'C9DAF8', shouldWrapText: true);
-            $headerWna = new Style(fontBold: true, fontColor: '78350F', backgroundColor: 'FFF2CC', shouldWrapText: true);
-            $headerOptional = new Style(fontBold: true, fontColor: '334155', backgroundColor: 'E2E8F0', shouldWrapText: true);
-            $headerError = new Style(fontBold: true, fontColor: 'FFFFFF', backgroundColor: '991B1B', shouldWrapText: true);
+            $sheet = $writer->getCurrentSheet();
+            $sheet->setName('Upload Data (HR)');
+            $sheet->setSheetView(new SheetView(freezeRow: 2, freezeColumn: 'D'));
+            foreach (EmployeeImportSchema::columnWidths(includeErrorColumn: true) as $colNum => $width) {
+                $sheet->setColumnWidth($width, $colNum);
+            }
 
-            $rowTintStyle = new Style(backgroundColor: 'FEF2F2');
-            $rowTintTextStyle = new Style(backgroundColor: 'FEF2F2', format: '@');
-            $errorCellStyle = new Style(fontBold: true, fontColor: '991B1B', backgroundColor: 'FCA5A5');
-            $errorCellTextStyle = new Style(fontBold: true, fontColor: '991B1B', backgroundColor: 'FCA5A5', format: '@');
-            $errorNotesStyle = new Style(fontColor: '991B1B', backgroundColor: 'FEE2E2', shouldWrapText: true);
+            $headerBorder = new Border(
+                new BorderPart(BorderName::TOP, '94A3B8', BorderWidth::THIN, BorderStyle::SOLID),
+                new BorderPart(BorderName::RIGHT, '94A3B8', BorderWidth::THIN, BorderStyle::SOLID),
+                new BorderPart(BorderName::BOTTOM, '94A3B8', BorderWidth::THIN, BorderStyle::SOLID),
+                new BorderPart(BorderName::LEFT, '94A3B8', BorderWidth::THIN, BorderStyle::SOLID),
+            );
+            $cellBorder = new Border(
+                new BorderPart(BorderName::TOP, 'CBD5E1', BorderWidth::THIN, BorderStyle::SOLID),
+                new BorderPart(BorderName::RIGHT, 'CBD5E1', BorderWidth::THIN, BorderStyle::SOLID),
+                new BorderPart(BorderName::BOTTOM, 'CBD5E1', BorderWidth::THIN, BorderStyle::SOLID),
+                new BorderPart(BorderName::LEFT, 'CBD5E1', BorderWidth::THIN, BorderStyle::SOLID),
+            );
+            $errorBorder = new Border(
+                new BorderPart(BorderName::TOP, 'EF4444', BorderWidth::THIN, BorderStyle::SOLID),
+                new BorderPart(BorderName::RIGHT, 'EF4444', BorderWidth::THIN, BorderStyle::SOLID),
+                new BorderPart(BorderName::BOTTOM, 'EF4444', BorderWidth::THIN, BorderStyle::SOLID),
+                new BorderPart(BorderName::LEFT, 'EF4444', BorderWidth::THIN, BorderStyle::SOLID),
+            );
+
+            $headerDefault = new Style(fontBold: true, fontSize: 10, fontColor: 'FFFFFF', fontName: 'Calibri', cellAlignment: CellAlignment::CENTER, cellVerticalAlignment: CellVerticalAlignment::CENTER, shouldWrapText: true, border: $headerBorder, backgroundColor: 'C81E1E');
+            $headerWni = new Style(fontBold: true, fontSize: 10, fontColor: '1E3A8A', fontName: 'Calibri', cellAlignment: CellAlignment::CENTER, cellVerticalAlignment: CellVerticalAlignment::CENTER, shouldWrapText: true, border: $headerBorder, backgroundColor: 'C9DAF8');
+            $headerWna = new Style(fontBold: true, fontSize: 10, fontColor: '78350F', fontName: 'Calibri', cellAlignment: CellAlignment::CENTER, cellVerticalAlignment: CellVerticalAlignment::CENTER, shouldWrapText: true, border: $headerBorder, backgroundColor: 'FFF2CC');
+            $headerOptional = new Style(fontBold: true, fontSize: 10, fontColor: '334155', fontName: 'Calibri', cellAlignment: CellAlignment::CENTER, cellVerticalAlignment: CellVerticalAlignment::CENTER, shouldWrapText: true, border: $headerBorder, backgroundColor: 'E2E8F0');
+            $headerError = new Style(fontBold: true, fontSize: 10, fontColor: 'FFFFFF', fontName: 'Calibri', cellAlignment: CellAlignment::CENTER, cellVerticalAlignment: CellVerticalAlignment::CENTER, shouldWrapText: true, border: $headerBorder, backgroundColor: '991B1B');
+
+            $rowTintStyle = new Style(fontSize: 10, fontName: 'Calibri', cellVerticalAlignment: CellVerticalAlignment::CENTER, border: $cellBorder, backgroundColor: 'FEF2F2');
+            $rowTintTextStyle = new Style(fontSize: 10, fontName: 'Calibri', cellVerticalAlignment: CellVerticalAlignment::CENTER, border: $cellBorder, backgroundColor: 'FEF2F2', format: '@');
+            $errorCellStyle = new Style(fontBold: true, fontSize: 10, fontColor: '991B1B', fontName: 'Calibri', cellVerticalAlignment: CellVerticalAlignment::CENTER, border: $errorBorder, backgroundColor: 'FCA5A5');
+            $errorCellTextStyle = new Style(fontBold: true, fontSize: 10, fontColor: '991B1B', fontName: 'Calibri', cellVerticalAlignment: CellVerticalAlignment::CENTER, border: $errorBorder, backgroundColor: 'FCA5A5', format: '@');
+            $errorNotesStyle = new Style(fontSize: 10, fontColor: '991B1B', fontName: 'Calibri', cellVerticalAlignment: CellVerticalAlignment::CENTER, shouldWrapText: true, border: $errorBorder, backgroundColor: 'FEE2E2');
 
             $headerCells = [];
             foreach (EmployeeImportSchema::headers() as $colIndex => $label) {
@@ -694,7 +727,7 @@ class EmployeeExcelImportService
                 $headerCells[] = new StringCell($label, $style);
             }
             $headerCells[] = new StringCell('KETERANGAN ERROR', $headerError);
-            $writer->addRow(new Row($headerCells));
+            $writer->addRow(new Row($headerCells, height: 34.0));
 
             foreach ($failedRows as $failed) {
                 $rowCells = [];
@@ -713,7 +746,7 @@ class EmployeeExcelImportService
                 }
 
                 $rowCells[] = new StringCell($this->neutralizeFormula($failed['error_message']), $errorNotesStyle);
-                $writer->addRow(new Row($rowCells));
+                $writer->addRow(new Row($rowCells, height: 28.0));
             }
 
             $writer->close();

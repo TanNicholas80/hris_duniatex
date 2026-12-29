@@ -105,7 +105,7 @@ class EmployeeImportTest extends TestCase
             $this->assertStringContainsString('<formula>$D2="WNA"</formula>', $sheet1Xml);
 
             $this->assertStringContainsString('<dataValidations', $sheet1Xml);
-            foreach (['A2:A1000', 'D2:D1000', 'E2:I1000', 'J2:Q1000', 'T2:T1000', 'U2:U1000', 'V2:V1000', 'W2:W1000', 'X2:X1000', 'Y2:Y1000', 'AA2:AA1000'] as $sqref) {
+            foreach (['A2:A1000', 'D2:D1000', 'E2:I1000', 'J2:Q1000', 'T2:T1000', 'U2:U1000', 'V2:V1000', 'W2:W1000', 'X2:X1000', 'Y2:Y1000', 'Z2:Z1000'] as $sqref) {
                 $this->assertStringContainsString('sqref="'.$sqref.'"', $sheet1Xml);
             }
             $this->assertStringContainsString('allowBlank="0"', $sheet1Xml);
@@ -237,21 +237,21 @@ class EmployeeImportTest extends TestCase
 
         $rows = [
             array_values(EmployeeImportSchema::headers()),
-            // Row 2: Valid WNI (auto-email, default password = ID Karyawan, required role = Karyawan, leading zeros preserved)
+            // Row 2: Valid WNI (required role = Karyawan, auto-email, default password = ID Karyawan, leading zeros preserved)
             [
                 '3171010000111111', '001122334', 'Siti Rahayu', 'WNI',
                 '2026-01-10', '', '5500000', 'BCA', '0099887766',
                 '', '', '', '', '', '', '', '',
                 '2026-01-10', '', 'Produksi', 'Operator', 'DMST 1', 'DMST 2', 'DMST 3', 'Tidak',
-                '', 'Karyawan',
+                'Karyawan', '',
             ],
-            // Row 3: Valid WNA (foreign non-16-digit ID, custom email, Payroll role, MPP Lain-Lain with detail)
+            // Row 3: Valid WNA (foreign non-16-digit ID, Payroll role, custom email, MPP Lain-Lain with detail)
             [
                 'JP-8899001122', '001122335', 'Kenji Sato', 'WNA',
                 '', '', '', '', '',
                 '2026-02-01', '2027-02-01', '28000000', '14 Hari / Tahun', '15000000', 'Rumah, Mobil', 'Mandiri', '0077665544',
                 '2026-02-01', '', 'Lain-Lain (Ekspatriat)', 'Manager Produksi', 'DMST 1', 'DMST 1', 'DMST 2', 'Tidak',
-                'kenji.sato@hris.local', 'Payroll',
+                'Payroll', 'kenji.sato@hris.local',
             ],
             // Row 4: Error (duplicate KTP from row 2, WNI filled WNA column CUTI, end date < start date, invalid plant)
             [
@@ -259,7 +259,7 @@ class EmployeeImportTest extends TestCase
                 '2026-05-01', '2026-04-01', '5000000', 'BRI', '00123456',
                 '', '', '', '12 Hari', '', '', '', '',
                 '2026-05-01', '', 'Produksi', 'Operator', 'Plant Tidak Ada', 'DMST 1', 'DMST 1', 'Tidak',
-                '', 'Karyawan',
+                'Karyawan', '',
             ],
             // Row 5: Error (WNA filled WNI salary, non-numeric bank account, invalid blacklist, empty required ROLE)
             [

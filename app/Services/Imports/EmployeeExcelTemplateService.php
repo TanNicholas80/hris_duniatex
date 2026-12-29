@@ -129,8 +129,8 @@ class EmployeeExcelTemplateService
                     $samplePlant,
                     $samplePlant,
                     'Tidak',
-                    '',
                     'Karyawan',
+                    '',
                 ];
                 $writer->addRow($this->buildDataRow($wniExample, $cellBorder));
 
@@ -157,8 +157,8 @@ class EmployeeExcelTemplateService
                     $samplePlant,
                     $samplePlant,
                     'Tidak',
-                    'kenji.sato@perusahaan.com',
                     'Karyawan',
+                    'kenji.sato@perusahaan.com',
                 ];
                 $writer->addRow($this->buildDataRow($wnaExample, $cellBorder));
 
@@ -291,7 +291,7 @@ class EmployeeExcelTemplateService
             ['Format Tanggal', 'Gunakan format YYYY-MM-DD (mis. 2026-01-15) atau DD/MM/YYYY (mis. 15/01/2026).'],
             ['MPP Lain-Lain', 'Jika memilih Lain-Lain, tuliskan keterangan dalam tanda kurung, misal: Lain-Lain (Logistik Eksternal).'],
             ['BLACK LIST', 'Isi dengan Ya atau Tidak.'],
-            ['EMAIL (Opsional) & ROLE (Wajib)', 'Jika EMAIL kosong → otomatis {ID KARYAWAN}@hris.local. Password awal otomatis = ID KARYAWAN (9 digit). Kolom ROLE WAJIB diisi sesuai Master Role Pengguna pada tabel referensi di bawah.'],
+            ['ROLE (Wajib) & EMAIL (Opsional)', 'Kolom ROLE WAJIB diisi sesuai Master Role Pengguna pada tabel referensi di bawah. Jika EMAIL kosong → otomatis {ID KARYAWAN}@hris.local. Password awal otomatis = ID KARYAWAN (9 digit).'],
         ];
         foreach ($rules as [$ruleTitle, $ruleDesc]) {
             $writer->addRow(new Row([
@@ -444,7 +444,7 @@ class EmployeeExcelTemplateService
         if ($lists['roles'] !== []) {
             $endRole = $masterStartRow + count($lists['roles']) - 1;
             $validations[] = [
-                'sqref' => "AA2:AA{$maxRow}",
+                'sqref' => "Z2:Z{$maxRow}",
                 'formula' => "{$refSheet}!\$D\${$masterStartRow}:\$D\${$endRole}",
                 'allowBlank' => false,
                 'strict' => true,

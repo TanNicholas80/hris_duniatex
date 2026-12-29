@@ -53,11 +53,12 @@ class UserFilterQuery
             ->select('users.*')
             ->with('profile')
             ->when($search !== '', function (Builder $query) use ($search): void {
-                $query->where(function (Builder $sub) use ($search): void {
-                    $sub->where('users.name', 'like', "%{$search}%")
-                        ->orWhere('users.email', 'like', "%{$search}%")
-                        ->orWhere('employee_profiles.ktp_number', 'like', "%{$search}%")
-                        ->orWhere('employee_profiles.full_name', 'like', "%{$search}%");
+                $likeOp = $query->getConnection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+                $query->where(function (Builder $sub) use ($search, $likeOp): void {
+                    $sub->where('users.name', $likeOp, "%{$search}%")
+                        ->orWhere('users.email', $likeOp, "%{$search}%")
+                        ->orWhere('employee_profiles.ktp_number', $likeOp, "%{$search}%")
+                        ->orWhere('employee_profiles.full_name', $likeOp, "%{$search}%");
                 });
             })
             ->when(! isset($filters['role']) && UserRole::tryFrom($legacyRole) !== null, function (Builder $query) use ($legacyRole): void {
@@ -69,7 +70,10 @@ class UserFilterQuery
                 $query->where('employee_profiles.is_profile_complete', true);
             })
             ->when(! isset($filters['completion']) && $legacyCompleteness === 'incomplete', function (Builder $query): void {
-                $query->whereRaw('COALESCE(employee_profiles.is_profile_complete, 0) = 0');
+                $query->where(function (Builder $sub): void {
+                    $sub->whereNull('employee_profiles.is_profile_complete')
+                        ->orWhere('employee_profiles.is_profile_complete', false);
+                });
             });
 
         foreach ($filters as $column => $entry) {

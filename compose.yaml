@@ -6,18 +6,22 @@ services:
     container_name: hris-dashboard-dev
     restart: unless-stopped
     init: true
+    depends_on:
+      db:
+        condition: service_healthy
     env_file:
       - .env
     environment:
       APP_ENV: ${APP_ENV:-staging}
+      DB_CONNECTION: ${DB_CONNECTION:-pgsql}
+      DB_HOST: ${DB_HOST:-db}
+      DB_PORT: ${DB_PORT:-5432}
       PHP_OPCACHE_VALIDATE_TIMESTAMPS: "1"
     ports:
       - "127.0.0.1:${APP_PORT:-8008}:8080"
     volumes:
-      # Local bind mount for persistent development uploads (Foto & KTP in storage/app/private)
+      # Local bind mount for persistent development uploads (Foto, KTP, KK in storage/app/private)
       - ./storage:/var/www/html/storage
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     security_opt:
       - no-new-privileges:true
     logging:
@@ -25,3 +29,31 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+
+  db:
+    image: postgres:16-alpine
+    container_name: hris-dashboard-dev-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-hris_dev}
+      POSTGRES_USER: ${DB_USERNAME:-hris_dev}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD wajib diisi di .env}
+      TZ: Asia/Jakarta
+    volumes:
+      - dev_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-hris_dev} -d ${DB_DATABASE:-hris_dev}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  dev_pgdata:
+    name: hris_dashboard_dev_pgdata

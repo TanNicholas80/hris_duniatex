@@ -64,6 +64,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libicu-dev \
         libjpeg62-turbo-dev \
         libpng-dev \
+        libpq-dev \
         libwebp-dev \
         libzip-dev \
         zip \
@@ -74,13 +75,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         gd \
         intl \
         opcache \
-        pdo_mysql \
+        pdo_pgsql \
+        pgsql \
         zip \
     && apt-get purge -y --auto-remove \
         libfreetype6-dev \
         libicu-dev \
         libjpeg62-turbo-dev \
         libpng-dev \
+        libpq-dev \
         libwebp-dev \
         libzip-dev \
     && apt-get install -y --no-install-recommends \
@@ -88,6 +91,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libicu72 \
         libjpeg62-turbo \
         libpng16-16 \
+        libpq5 \
         libwebp7 \
         libzip4 \
     && rm -rf /var/lib/apt/lists/* /tmp/pear

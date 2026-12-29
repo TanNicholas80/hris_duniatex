@@ -120,6 +120,7 @@ COPY --chown=www-data:www-data resources ./resources
 COPY --chown=www-data:www-data routes ./routes
 COPY --chown=www-data:www-data storage ./storage
 COPY --chown=www-data:www-data artisan ./artisan
+COPY --chown=www-data:www-data composer.json ./composer.json
 COPY --chown=www-data:www-data --from=composer_deps /app/vendor ./vendor
 COPY --chown=www-data:www-data --from=frontend_build /app/public/build ./public/build
 

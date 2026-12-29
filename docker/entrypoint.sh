@@ -12,12 +12,16 @@ mkdir -p \
     /var/www/html/bootstrap/cache
 
 # Refresh Laravel caches cleanly using runtime environment variables
+# Note: Avoid cache:clear / optimize:clear here because CACHE_STORE=database
+# fails on a fresh database before `php artisan migrate` has been executed.
 if [ "${APP_ENV:-production}" = "production" ]; then
     php /var/www/html/artisan config:cache --no-interaction
     php /var/www/html/artisan route:cache --no-interaction
     php /var/www/html/artisan view:cache --no-interaction
 else
-    php /var/www/html/artisan optimize:clear --no-interaction
+    php /var/www/html/artisan config:clear --no-interaction
+    php /var/www/html/artisan route:clear --no-interaction
+    php /var/www/html/artisan view:clear --no-interaction
 fi
 
 exec "$@"

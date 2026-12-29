@@ -8,6 +8,7 @@ use App\Models\EmployeeFamilyMember;
 use App\Models\EmployeeProfile;
 use App\Models\MasterEducationLevel;
 use App\Models\MasterGender;
+use App\Models\MasterMpp;
 use App\Models\MasterNationality;
 use App\Models\MasterReligion;
 use App\Models\User;
@@ -182,6 +183,18 @@ class MasterDataManagementTest extends TestCase
         $this->actingAs($admin)
             ->get('/master-data/mpps?'.http_build_query(['sorts' => ['flag' => 'desc', 'name' => 'asc']]))
             ->assertOk()
-            ->assertSeeInOrder(['Lain-Lain', 'Engineering', 'Inspector QC', 'Produksi']);
+            ->assertSeeInOrder(['Lain-Lain', 'Engineering', 'Inspector QC', 'Produksi'])
+            ->assertSee('openEditFromDataset($el.dataset)', false)
+            ->assertSee('openDeleteFromDataset($el.dataset)', false)
+            ->assertDontSee('confirm(');
+
+        // Creating without sort_order auto-assigns next sequential sort_order (max + 1)
+        $this->actingAs($admin)
+            ->post('/master-data/mpps', ['name' => 'Logistik'])
+            ->assertRedirect('/master-data/mpps')
+            ->assertSessionHas('success');
+
+        $created = MasterMpp::where('name', 'Logistik')->firstOrFail();
+        $this->assertSame(5, $created->sort_order);
     }
 }

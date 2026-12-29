@@ -122,9 +122,13 @@ class MasterDataService
         /** @var class-string<Model> $modelClass */
         $modelClass = $config['model'];
 
+        $sortOrder = array_key_exists('sort_order', $data) && $data['sort_order'] !== null && $data['sort_order'] !== ''
+            ? (int) $data['sort_order']
+            : ((int) ($modelClass::max('sort_order') ?? 0) + 1);
+
         $payload = [
             'name' => trim((string) $data['name']),
-            'sort_order' => (int) ($data['sort_order'] ?? 0),
+            'sort_order' => $sortOrder,
             'is_active' => true,
         ];
 

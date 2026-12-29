@@ -11,12 +11,20 @@
             editName: @js(old('name', '')),
             editSortOrder: @js(old('sort_order', 0)),
             editFlag: {{ old($currentConfig['flag_column'] ?? '_none') ? 'true' : 'false' }},
-            openEdit(url, name, sortOrder, flagValue) {
-                this.editAction = url;
-                this.editName = name;
-                this.editSortOrder = sortOrder;
-                this.editFlag = Boolean(flagValue);
+            deleteOpen: false,
+            deleteAction: '',
+            deleteName: '',
+            openEditFromDataset(dataset) {
+                this.editAction = dataset.url || '';
+                this.editName = dataset.name || '';
+                this.editSortOrder = Number(dataset.sortOrder ?? 0);
+                this.editFlag = dataset.flag === '1';
                 this.editOpen = true;
+            },
+            openDeleteFromDataset(dataset) {
+                this.deleteAction = dataset.url || '';
+                this.deleteName = dataset.name || '';
+                this.deleteOpen = true;
             }
         }"
         class="space-y-5"
@@ -131,12 +139,11 @@
                                             type="button"
                                             variant="secondary"
                                             size="sm"
-                                            @click="openEdit(
-                                                '{{ route('admin.master-data.update', ['type' => $currentType, 'id' => $item->id]) }}',
-                                                @js($item->name),
-                                                {{ (int) $item->sort_order }},
-                                                {{ $currentConfig['flag_column'] ? ((bool) $item->getAttribute($currentConfig['flag_column']) ? 'true' : 'false') : 'false' }}
-                                            )"
+                                            data-url="{{ route('admin.master-data.update', ['type' => $currentType, 'id' => $item->id]) }}"
+                                            data-name="{{ $item->name }}"
+                                            data-sort-order="{{ (int) $item->sort_order }}"
+                                            data-flag="{{ $currentConfig['flag_column'] && (bool) $item->getAttribute($currentConfig['flag_column']) ? '1' : '0' }}"
+                                            @click="openEditFromDataset($el.dataset)"
                                         >
                                             Edit
                                         </x-ui.button>
@@ -149,17 +156,16 @@
                                             </x-ui.button>
                                         </form>
 
-                                        <form
-                                            method="POST"
-                                            action="{{ route('admin.master-data.destroy', ['type' => $currentType, 'id' => $item->id]) }}"
-                                            @submit.prevent="if (confirm(@js('Hapus data '.$item->name.'?'))) $el.submit()"
+                                        <x-ui.button
+                                            type="button"
+                                            variant="outline-brand"
+                                            size="sm"
+                                            data-url="{{ route('admin.master-data.destroy', ['type' => $currentType, 'id' => $item->id]) }}"
+                                            data-name="{{ $item->name }}"
+                                            @click="openDeleteFromDataset($el.dataset)"
                                         >
-                                            @csrf
-                                            @method('DELETE')
-                                            <x-ui.button type="submit" variant="outline-brand" size="sm">
-                                                Hapus
-                                            </x-ui.button>
-                                        </form>
+                                            Hapus
+                                        </x-ui.button>
                                     </div>
                                 </td>
                             </tr>
@@ -188,7 +194,6 @@
                 <input type="hidden" name="_form_mode" value="create">
 
                 <x-ui.input label="Nama {{ $currentConfig['label'] }}" name="name" required />
-                <x-ui.input label="Urutan Tampil" name="sort_order" type="number" min="0" value="0" />
 
                 @if ($currentConfig['flag_column'])
                     <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
@@ -261,6 +266,33 @@
                 <div class="flex justify-end gap-2 pt-2">
                     <x-ui.button type="button" variant="secondary" @click="editOpen = false">Batal</x-ui.button>
                     <x-ui.button type="submit" variant="primary">Simpan Perubahan</x-ui.button>
+                </div>
+            </form>
+        </x-ui.modal>
+
+        {{-- Modal Konfirmasi Hapus --}}
+        <x-ui.modal show="deleteOpen" :title="'Hapus '.$currentConfig['label']" maxWidth="max-w-md">
+            <form method="POST" :action="deleteAction" class="space-y-4">
+                @csrf
+                @method('DELETE')
+
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+                        </svg>
+                    </div>
+                    <div class="text-sm text-slate-600">
+                        <p class="font-semibold text-slate-900">Konfirmasi Penghapusan</p>
+                        <p class="mt-1">
+                            Apakah Anda yakin ingin menghapus data <strong class="text-slate-900" x-text="deleteName"></strong>? Tindakan ini tidak dapat dibatalkan.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <x-ui.button type="button" variant="secondary" @click="deleteOpen = false">Batal</x-ui.button>
+                    <x-ui.button type="submit" variant="danger">Ya, Hapus</x-ui.button>
                 </div>
             </form>
         </x-ui.modal>

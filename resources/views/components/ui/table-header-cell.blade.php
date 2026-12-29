@@ -52,7 +52,9 @@
             open: false,
             popoverStyle: '',
             toggle() {
-                this.open = !this.open;
+                const nextState = !this.open;
+                window.dispatchEvent(new CustomEvent('hris-table-filter-close-all'));
+                this.open = nextState;
                 if (this.open) {
                     this.$nextTick(() => this.reposition());
                 }
@@ -64,13 +66,14 @@
                 this.popoverStyle = `position: fixed; top: ${rect.bottom + 6}px; left: ${left}px; width: ${width}px; z-index: 60;`;
             }
         }"
+        @hris-table-filter-close-all.window="open = false"
         @scroll.window="if (open) open = false"
         @resize.window="if (open) reposition()"
         @keydown.escape.window="open = false"
     @endif
 >
     <div @class([
-        'inline-flex items-center gap-1.5 w-full',
+        'flex items-center gap-1.5 w-full',
         'justify-end' => $align === 'right',
         'justify-between' => $align !== 'right',
     ])>
@@ -115,92 +118,94 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 4.5h14l-5.25 6.1v4.65l-3.5 1.5V10.6L3 4.5z" />
                 </svg>
             </button>
-
-            <div
-                x-show="open"
-                x-cloak
-                :style="popoverStyle"
-                @click.outside="open = false"
-                class="rounded-xl bg-white border border-slate-200 shadow-xl p-3.5 text-left normal-case tracking-normal font-normal text-slate-700"
-            >
-                <div class="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-100">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                        FILTER: {{ mb_strtoupper($label) }}
-                    </span>
-                    <button
-                        type="button"
-                        @click="open = false"
-                        class="text-slate-400 hover:text-slate-700 text-sm leading-none px-1 cursor-pointer"
-                        aria-label="Tutup"
-                    >
-                        ×
-                    </button>
-                </div>
-
-                <form method="GET" action="{{ $action }}" class="space-y-2.5">
-                    @if (filled(request()->query('q')))
-                        <input type="hidden" name="q" value="{{ request()->query('q') }}">
-                    @endif
-                    @if ($currentSort)
-                        <input type="hidden" name="sort" value="{{ $currentSort }}">
-                        <input type="hidden" name="direction" value="{{ $currentDirection }}">
-                    @endif
-                    @foreach ($otherFilters as $otherCol => $otherEntry)
-                        <input type="hidden" name="filters[{{ $otherCol }}][op]" value="{{ $otherEntry['op'] }}">
-                        <input type="hidden" name="filters[{{ $otherCol }}][val]" value="{{ $otherEntry['val'] }}">
-                    @endforeach
-
-                    <select
-                        name="filters[{{ $column }}][op]"
-                        class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-800 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none"
-                    >
-                        @foreach ($operators as $opKey => $opLabel)
-                            <option value="{{ $opKey }}" @selected($selectedOp === $opKey)>{{ $opLabel }}</option>
-                        @endforeach
-                    </select>
-
-                    @if ($type === 'date')
-                        <input
-                            type="date"
-                            name="filters[{{ $column }}][val]"
-                            value="{{ $selectedVal }}"
-                            class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-800 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none"
-                        >
-                    @elseif ($type === 'number')
-                        <input
-                            type="number"
-                            step="any"
-                            name="filters[{{ $column }}][val]"
-                            value="{{ $selectedVal }}"
-                            placeholder="Enter the value"
-                            class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-800 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none"
-                        >
-                    @else
-                        <input
-                            type="text"
-                            name="filters[{{ $column }}][val]"
-                            value="{{ $selectedVal }}"
-                            placeholder="Enter the value"
-                            class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-800 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none"
-                        >
-                    @endif
-
-                    <div class="flex items-center justify-end gap-2 pt-1">
-                        <button
-                            type="submit"
-                            class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-xs font-semibold text-white transition-colors cursor-pointer"
-                        >
-                            Filter
-                        </button>
-                        <a
-                            href="{{ $clearUrl }}"
-                            class="px-3 py-1.5 rounded-lg bg-slate-600 hover:bg-slate-700 text-xs font-semibold text-white transition-colors"
-                        >
-                            Clear
-                        </a>
-                    </div>
-                </form>
-            </div>
         @endif
     </div>
+
+    @if ($filterable)
+        <div
+            x-show="open"
+            x-cloak
+            :style="popoverStyle"
+            @click.outside="open = false"
+            class="rounded-xl bg-white border border-slate-200 shadow-xl p-3.5 text-left normal-case tracking-normal whitespace-normal font-normal text-slate-700"
+        >
+            <div class="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-100">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                    FILTER: {{ mb_strtoupper($label) }}
+                </span>
+                <button
+                    type="button"
+                    @click="open = false"
+                    class="text-slate-400 hover:text-slate-700 text-sm leading-none px-1 cursor-pointer"
+                    aria-label="Tutup"
+                >
+                    ×
+                </button>
+            </div>
+
+            <form method="GET" action="{{ $action }}" class="flex flex-col gap-2.5 w-full">
+                @if (filled(request()->query('q')))
+                    <input type="hidden" name="q" value="{{ request()->query('q') }}">
+                @endif
+                @if ($currentSort)
+                    <input type="hidden" name="sort" value="{{ $currentSort }}">
+                    <input type="hidden" name="direction" value="{{ $currentDirection }}">
+                @endif
+                @foreach ($otherFilters as $otherCol => $otherEntry)
+                    <input type="hidden" name="filters[{{ $otherCol }}][op]" value="{{ $otherEntry['op'] }}">
+                    <input type="hidden" name="filters[{{ $otherCol }}][val]" value="{{ $otherEntry['val'] }}">
+                @endforeach
+
+                <select
+                    name="filters[{{ $column }}][op]"
+                    class="block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-800 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none"
+                >
+                    @foreach ($operators as $opKey => $opLabel)
+                        <option value="{{ $opKey }}" @selected($selectedOp === $opKey)>{{ $opLabel }}</option>
+                    @endforeach
+                </select>
+
+                @if ($type === 'date')
+                    <input
+                        type="date"
+                        name="filters[{{ $column }}][val]"
+                        value="{{ $selectedVal }}"
+                        class="block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-800 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none"
+                    >
+                @elseif ($type === 'number')
+                    <input
+                        type="number"
+                        step="any"
+                        name="filters[{{ $column }}][val]"
+                        value="{{ $selectedVal }}"
+                        placeholder="Enter the value"
+                        class="block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-800 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none"
+                    >
+                @else
+                    <input
+                        type="text"
+                        name="filters[{{ $column }}][val]"
+                        value="{{ $selectedVal }}"
+                        placeholder="Enter the value"
+                        class="block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-800 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none"
+                    >
+                @endif
+
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button
+                        type="submit"
+                        class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-xs font-semibold text-white transition-colors cursor-pointer"
+                    >
+                        Filter
+                    </button>
+                    <a
+                        href="{{ $clearUrl }}"
+                        class="px-3 py-1.5 rounded-lg bg-slate-600 hover:bg-slate-700 text-xs font-semibold text-white transition-colors"
+                    >
+                        Clear
+                    </a>
+                </div>
+            </form>
+        </div>
+    @endif
 </th>

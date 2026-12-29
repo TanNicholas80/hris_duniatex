@@ -129,8 +129,8 @@ final class MasterDataRegistry
                 'label' => 'MPP',
                 'table' => 'master_mpps',
                 'model' => MasterMpp::class,
-                'flag_column' => null,
-                'flag_label' => null,
+                'flag_column' => 'requires_custom_text',
+                'flag_label' => 'Tampilkan Input Teks Bebas (mis. Lain-Lain)',
                 'references' => [
                     ['model' => EmployeeProfile::class, 'column' => 'mpp_id'],
                 ],

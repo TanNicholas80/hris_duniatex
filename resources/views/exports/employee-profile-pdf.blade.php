@@ -216,7 +216,7 @@
         <table class="kv">
             <tr><td class="label">ID Karyawan (9 Digit)</td><td>{{ $profile?->employee_code ?? '-' }}</td></tr>
             <tr><td class="label">Tanggal Masuk / Berhenti Bekerja</td><td>{{ $profile?->join_date?->format('d/m/Y') ?? '-' }} / {{ $profile?->resign_date?->format('d/m/Y') ?? '-' }}</td></tr>
-            <tr><td class="label">MPP / Jabatan</td><td>{{ $profile?->mpp?->name ?? '-' }} / {{ $profile?->jobTitle?->name ?? '-' }}</td></tr>
+            <tr><td class="label">MPP / Jabatan</td><td>{{ $profile?->mppDisplay() ?? '-' }} / {{ $profile?->jobTitle?->name ?? '-' }}</td></tr>
             <tr><td class="label">Cabang Penggajian</td><td>{{ $profile?->payrollPlant?->name ?? $profile?->payroll_branch ?? '-' }}</td></tr>
             <tr><td class="label">Lokasi Kerja</td><td>{{ $profile?->workPlant?->name ?? $profile?->work_location ?? '-' }}</td></tr>
             <tr><td class="label">Black List</td><td>{{ $profile?->is_blacklisted ? 'Ya' : 'Tidak' }}</td></tr>

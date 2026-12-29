@@ -145,7 +145,7 @@ class EmployeeExcelExportService
                         ($permissions['employment']['read'] ?? false) ? ($p?->employee_code ?? '-') : '-',
                         ($permissions['employment']['read'] ?? false) ? ($p?->join_date?->format('Y-m-d') ?? '-') : '-',
                         ($permissions['employment']['read'] ?? false) ? ($p?->resign_date?->format('Y-m-d') ?? '-') : '-',
-                        ($permissions['employment']['read'] ?? false) ? ($p?->mpp?->name ?? '-') : '-',
+                        ($permissions['employment']['read'] ?? false) ? ($p?->mppDisplay() ?? '-') : '-',
                         ($permissions['employment']['read'] ?? false) ? ($p?->jobTitle?->name ?? '-') : '-',
                         ($permissions['employment']['read'] ?? false) ? ($p?->payrollPlant?->name ?? $p?->payroll_branch ?? '-') : '-',
                         ($permissions['employment']['read'] ?? false) ? ($p?->workPlant?->name ?? $p?->work_location ?? '-') : '-',

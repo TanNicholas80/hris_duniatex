@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Profile;
 
 use App\Enums\ProfileSection;
+use App\Models\MasterMpp;
 use App\Models\User;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
@@ -29,7 +30,7 @@ class UpdateEmploymentStatusRequest extends FormRequest
     {
         /** @var User $target */
         $target = $this->route('user') ?? $this->user();
-        $profile = $target->profile;
+        $profile = $target->profile()->first();
         $profileId = $profile?->id;
 
         $activeOrHistorical = static fn (string $table, ?int $historicalId) => Rule::exists($table, 'id')
@@ -49,6 +50,12 @@ class UpdateEmploymentStatusRequest extends FormRequest
             'join_date' => ['required', 'date'],
             'resign_date' => ['nullable', 'date', 'after_or_equal:join_date'],
             'mpp_id' => ['required', 'integer', $activeOrHistorical('master_mpps', $profile?->mpp_id)],
+            'mpp_other' => [
+                'nullable',
+                'string',
+                'max:150',
+                Rule::requiredIf(fn (): bool => (bool) MasterMpp::find($this->input('mpp_id'))?->requires_custom_text),
+            ],
             'job_title_id' => ['required', 'integer', $activeOrHistorical('master_job_titles', $profile?->job_title_id)],
             'payroll_plant_id' => ['required', 'integer', $activeOrHistorical('master_plants', $profile?->payroll_plant_id)],
             'work_plant_id' => ['required', 'integer', $activeOrHistorical('master_plants', $profile?->work_plant_id)],
@@ -68,6 +75,7 @@ class UpdateEmploymentStatusRequest extends FormRequest
             'join_date.required' => 'Tanggal masuk bekerja wajib diisi.',
             'resign_date.after_or_equal' => 'Tanggal berhenti bekerja harus sama atau setelah tanggal masuk.',
             'mpp_id.required' => 'MPP wajib dipilih.',
+            'mpp_other.required' => 'Keterangan MPP Lain-Lain wajib diisi.',
             'job_title_id.required' => 'Jabatan wajib dipilih.',
             'payroll_plant_id.required' => 'Cabang penggajian (Plant) wajib dipilih.',
             'work_plant_id.required' => 'Lokasi kerja (Plant) wajib dipilih.',

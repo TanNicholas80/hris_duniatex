@@ -334,7 +334,7 @@
                     </div>
                     <div>
                         <dt class="text-xs text-slate-500">MPP</dt>
-                        <dd class="font-semibold text-slate-900">{{ $profile?->mpp?->name ?? '—' }}</dd>
+                        <dd class="font-semibold text-slate-900">{{ $profile?->mppDisplay() ?? '—' }}</dd>
                     </div>
                     <div>
                         <dt class="text-xs text-slate-500">Jabatan</dt>

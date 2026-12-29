@@ -89,6 +89,7 @@ class EmployeeProfile extends Model
         'join_date',
         'resign_date',
         'mpp_id',
+        'mpp_other',
         'job_title_id',
         'payroll_plant_id',
         'work_plant_id',
@@ -200,6 +201,19 @@ class EmployeeProfile extends Model
     public function workPlant(): BelongsTo
     {
         return $this->belongsTo(MasterPlant::class, 'work_plant_id');
+    }
+
+    public function mppDisplay(): ?string
+    {
+        if (! $this->mpp) {
+            return null;
+        }
+
+        if ($this->mpp->requires_custom_text && filled($this->mpp_other)) {
+            return $this->mpp->name.' ('.$this->mpp_other.')';
+        }
+
+        return $this->mpp->name;
     }
 
     public function religionDisplay(): ?string

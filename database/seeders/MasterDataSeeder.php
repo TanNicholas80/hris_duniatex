@@ -278,11 +278,23 @@ class MasterDataSeeder extends Seeder
             ['requires_custom_text', 'is_active', 'sort_order', 'updated_at']
         );
 
-        MasterMpp::whereNotIn('name', ['Produksi', 'Engineering', 'Inspector QC', 'Lain-Lain'])->delete();
+        $mppNames = ['Produksi', 'Engineering', 'Inspector QC', 'Lain-Lain'];
+        MasterMpp::whereNotIn('name', $mppNames)->delete();
         MasterMpp::upsert(
-            $buildSimpleRows(['Produksi', 'Engineering', 'Inspector QC', 'Lain-Lain']),
+            array_map(
+                static fn (string $name, int $index): array => [
+                    'name' => $name,
+                    'requires_custom_text' => $name === 'Lain-Lain',
+                    'is_active' => true,
+                    'sort_order' => $index + 1,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ],
+                $mppNames,
+                array_keys($mppNames)
+            ),
             ['name'],
-            ['is_active', 'sort_order', 'updated_at']
+            ['requires_custom_text', 'is_active', 'sort_order', 'updated_at']
         );
 
         $jobTitles = [

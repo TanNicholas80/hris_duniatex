@@ -1,5 +1,7 @@
 @php
     $canEdit = $permissions['employment']['editable'] ?? false;
+    $customMppIds = $masters['mpps']->where('requires_custom_text', true)->pluck('id')->values()->all();
+    $selectedMppId = old('mpp_id', $profile?->mpp_id);
 @endphp
 
 <x-ui.card title="8. Status Karyawan" subtitle="Data kepegawaian internal: ID Karyawan 9 digit, tanggal kerja, MPP, jabatan, cabang penggajian & lokasi kerja (Master Plant), serta status Black List.">
@@ -9,7 +11,16 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ $routes['employment'] }}" class="space-y-6">
+    <form
+        method="POST"
+        action="{{ $routes['employment'] }}"
+        class="space-y-6"
+        x-data="{
+            mppId: @js((string) ($selectedMppId ?? '')),
+            customMppIds: @js(array_map('strval', $customMppIds)),
+            get showMppOther() { return this.customMppIds.includes(String(this.mppId)); }
+        }"
+    >
         @csrf
         @method('PUT')
 
@@ -41,14 +52,24 @@
                 help="Kosongkan jika masih aktif bekerja."
             />
 
-            <x-ui.select label="MPP" name="mpp_id" required>
+            <x-ui.select label="MPP" name="mpp_id" x-model="mppId" required>
                 <option value="">-- Pilih MPP --</option>
                 @foreach ($masters['mpps'] as $item)
-                    <option value="{{ $item->id }}" @selected((string) old('mpp_id', $profile?->mpp_id) === (string) $item->id)>
+                    <option value="{{ $item->id }}" @selected((string) $selectedMppId === (string) $item->id)>
                         {{ $item->name }}
                     </option>
                 @endforeach
             </x-ui.select>
+
+            <div x-show="showMppOther" x-cloak>
+                <x-ui.input
+                    label="Keterangan MPP Lain-Lain"
+                    name="mpp_other"
+                    :value="$profile?->mpp_other"
+                    placeholder="Tuliskan keterangan MPP..."
+                    x-bind:required="showMppOther"
+                />
+            </div>
 
             <x-ui.select label="Jabatan" name="job_title_id" required>
                 <option value="">-- Pilih Jabatan --</option>

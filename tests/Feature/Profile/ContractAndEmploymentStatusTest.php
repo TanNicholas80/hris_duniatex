@@ -151,4 +151,68 @@ class ContractAndEmploymentStatusTest extends TestCase
         $this->assertSame($plant->id, $profile->work_plant_id);
         $this->assertTrue($profile->is_blacklisted);
     }
+
+    public function test_mpp_lain_lain_requires_custom_text_and_clears_when_switched_to_other_mpp(): void
+    {
+        $this->seed(MasterDataSeeder::class);
+        $admin = User::factory()->admin()->create();
+        $mppProduksi = MasterMpp::where('name', 'Produksi')->firstOrFail();
+        $mppLain = MasterMpp::where('name', 'Lain-Lain')->firstOrFail();
+        $jobTitle = MasterJobTitle::firstOrFail();
+        $plant = MasterPlant::firstOrFail();
+
+        $this->assertTrue($mppLain->requires_custom_text);
+        $this->actingAs($admin)
+            ->get('/master-data/mpps')
+            ->assertOk()
+            ->assertSee('Perilaku Kondisional');
+
+        // Selecting Lain-Lain without mpp_other must fail validation
+        $this->actingAs($admin)
+            ->put(route('profile.employment-status.update'), [
+                'employee_code' => '001234568',
+                'join_date' => '2025-04-01',
+                'mpp_id' => $mppLain->id,
+                'job_title_id' => $jobTitle->id,
+                'payroll_plant_id' => $plant->id,
+                'work_plant_id' => $plant->id,
+            ])
+            ->assertSessionHasErrors('mpp_other');
+
+        // Providing mpp_other saves and formats mppDisplay()
+        $this->actingAs($admin)
+            ->put(route('profile.employment-status.update'), [
+                'employee_code' => '001234568',
+                'join_date' => '2025-04-01',
+                'mpp_id' => $mppLain->id,
+                'mpp_other' => 'Logistik Eksternal',
+                'job_title_id' => $jobTitle->id,
+                'payroll_plant_id' => $plant->id,
+                'work_plant_id' => $plant->id,
+            ])
+            ->assertRedirect(route('profile.edit', ['tab' => 'employment']))
+            ->assertSessionHas('success');
+
+        $profile = $admin->profile()->firstOrFail();
+        $this->assertSame('Logistik Eksternal', $profile->mpp_other);
+        $this->assertSame('Lain-Lain (Logistik Eksternal)', $profile->mppDisplay());
+
+        // Switching to Produksi clears mpp_other
+        $this->actingAs($admin)
+            ->put(route('profile.employment-status.update'), [
+                'employee_code' => '001234568',
+                'join_date' => '2025-04-01',
+                'mpp_id' => $mppProduksi->id,
+                'mpp_other' => 'Should be cleared',
+                'job_title_id' => $jobTitle->id,
+                'payroll_plant_id' => $plant->id,
+                'work_plant_id' => $plant->id,
+            ])
+            ->assertRedirect(route('profile.edit', ['tab' => 'employment']))
+            ->assertSessionHas('success');
+
+        $profile->refresh();
+        $this->assertNull($profile->mpp_other);
+        $this->assertSame('Produksi', $profile->mppDisplay());
+    }
 }

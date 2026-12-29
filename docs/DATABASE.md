@@ -65,7 +65,7 @@ Semua tabel master memiliki struktur dasar seragam:
 | `master_marital_statuses` | — | 4 (`Belum Menikah`, `Menikah`, `Cerai Hidup`, `Cerai Mati`) |
 | `master_education_levels` | — | 10 (`Tidak / belum sekolah` s.d. `Strata III`) |
 | `master_occupations` | `requires_custom_text` (`boolean`, default `false`) | 108 (`Belum/Tidak Bekerja` s.d. `Jiaosheng` + `Lainnya` dengan flag `true`) |
-| `master_mpps` | — | 4 (`Produksi`, `Engineering`, `Inspector QC`, `Lain-Lain`) |
+| `master_mpps` | `requires_custom_text` (`boolean`, default `false`) | 4 (`Produksi`, `Engineering`, `Inspector QC`, `Lain-Lain` dengan flag `true`) |
 | `master_job_titles` | — | 17 (`Operator` s.d. `Admin`) |
 | `master_plants` | — | 4 (`Kantor Pusat`, `Plant 1`, `Plant 2`, `Plant 3`) |
 
@@ -144,6 +144,7 @@ Relasi `1:1` terhadap `users` (`user_id` UNIQUE, `cascadeOnDelete()`). Semua FK 
 | `join_date` | `date` | NULL | Section 8: Tanggal masuk bekerja |
 | `resign_date` | `date` | NULL | Section 8: Tanggal berhenti bekerja |
 | `mpp_id` | `bigint unsigned` | FK → `master_mpps.id`, NULL, RESTRICT | Section 8: MPP |
+| `mpp_other` | `varchar(150)` | NULL | Section 8: Keterangan bebas jika memilih MPP `Lain-Lain` |
 | `job_title_id` | `bigint unsigned` | FK → `master_job_titles.id`, NULL, RESTRICT | Section 8: Jabatan |
 | `payroll_plant_id` | `bigint unsigned` | FK → `master_plants.id`, NULL, RESTRICT | Section 8: Cabang penggajian (Master Plant) |
 | `work_plant_id` | `bigint unsigned` | FK → `master_plants.id`, NULL, RESTRICT | Section 8: Lokasi kerja (Master Plant) |

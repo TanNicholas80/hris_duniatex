@@ -143,7 +143,8 @@ Menyesuaikan status kewarganegaraan karyawan pada Identitas Diri (`WNI` vs `WNA`
 - `employee_code`: ID Karyawan — **wajib tepat 9 digit angka** (`digits:9`, unique).
 - `join_date`: Tanggal Masuk Bekerja (`date`).
 - `resign_date`: Tanggal Berhenti Bekerja (`date`, nullable).
-- `mpp_id`: Select dari Master MPP (`master_mpps` — 4 opsi: `Produksi`, `Engineering`, `Inspector QC`, `Lain-Lain`).
+- `mpp_id`: Select dari Master MPP (`master_mpps` — 4 opsi: `Produksi`, `Engineering`, `Inspector QC`, `Lain-Lain` dengan flag `requires_custom_text`).
+- `mpp_other` *(Kondisional)*: Teks bebas (`max:150`) — **wajib diisi** jika MPP yang dipilih memiliki `requires_custom_text === true` (`Lain-Lain`); otomatis di-set `null` bila memilih opsi lain.
 - `job_title_id`: Select dari Master Jabatan (`master_job_titles` — 17 jabatan dari `Operator` s.d. `Admin`).
 - `payroll_plant_id`: Cabang Penggajian — Select dari Master Plant (`master_plants`).
 - `work_plant_id`: Lokasi Kerja — Select dari Master Plant (`master_plants`).
@@ -181,7 +182,7 @@ Rute seragam: `/master-data/{type}` dengan 11 tab:
 6. `marital-statuses` (Status)
 7. `education-levels` (Pendidikan — 10 jenjang)
 8. `occupations` (Pekerjaan — 108 pekerjaan, mendukung flag `requires_custom_text` untuk *Lainnya*)
-9. `mpps` (MPP)
+9. `mpps` (MPP — mendukung flag `requires_custom_text` untuk *Lain-Lain*)
 10. `job-titles` (Jabatan)
 11. `plants` (Plant)
 

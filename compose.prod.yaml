@@ -13,7 +13,7 @@ services:
       APP_DEBUG: "false"
       PHP_OPCACHE_VALIDATE_TIMESTAMPS: "0"
     ports:
-      - "127.0.0.1:${APP_PORT:-8006}:8080"
+      - "127.0.0.1:${APP_PORT:-8009}:8080"
     volumes:
       # Persistent named Docker volume for production uploads (Foto & KTP in storage/app/private)
       - prod_storage:/var/www/html/storage

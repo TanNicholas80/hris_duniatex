@@ -52,7 +52,7 @@ jobs:
         run: php artisan test
 
   deploy-dev:
-    name: Deploy Development (Lightsail VPS · Port 8005)
+    name: Deploy Development (Lightsail VPS · Port 8008)
     needs: verify
     runs-on: ubuntu-latest
     if: >-
@@ -77,7 +77,7 @@ jobs:
           script: |
             set -euo pipefail
             TARGET_DIR="${DEPLOY_PATH:-/var/www/hris-dashboard-dev}"
-            TARGET_PORT="${APP_PORT:-8005}"
+            TARGET_PORT="${APP_PORT:-8008}"
 
             cd "$TARGET_DIR"
             git fetch origin dev
@@ -107,10 +107,10 @@ jobs:
             docker image prune -f
         env:
           DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/var/www/hris-dashboard-dev' }}
-          APP_PORT: ${{ vars.APP_PORT || '8005' }}
+          APP_PORT: ${{ vars.APP_PORT || '8008' }}
 
   deploy-prod:
-    name: Deploy Production (Lightsail VPS · Port 8006)
+    name: Deploy Production (Lightsail VPS · Port 8009)
     needs: verify
     runs-on: ubuntu-latest
     if: >-
@@ -135,7 +135,7 @@ jobs:
           script: |
             set -euo pipefail
             TARGET_DIR="${DEPLOY_PATH:-/var/www/hris-dashboard-prod}"
-            TARGET_PORT="${APP_PORT:-8006}"
+            TARGET_PORT="${APP_PORT:-8009}"
 
             cd "$TARGET_DIR"
             git fetch origin main
@@ -166,4 +166,4 @@ jobs:
             docker image prune -f
         env:
           DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/var/www/hris-dashboard-prod' }}
-          APP_PORT: ${{ vars.APP_PORT || '8006' }}
+          APP_PORT: ${{ vars.APP_PORT || '8009' }}

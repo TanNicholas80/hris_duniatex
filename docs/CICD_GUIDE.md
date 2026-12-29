@@ -9,16 +9,16 @@ Dokumen ini menjelaskan arsitektur **Docker Build Best Practices** (single HTTP 
 ```mermaid
 flowchart LR
     Client["Browser HTTPS"] --> Nginx["Nginx Host (AWS Lightsail VPS)\nTLS Termination + client_max_body_size 15M"]
-    Nginx -- "dev domain → 127.0.0.1:8005" --> DevApp["Docker Container: hris-dashboard-dev\n(compose.yaml · Port 8080 · non-root www-data)"]
-    Nginx -- "prod domain → 127.0.0.1:8006" --> ProdApp["Docker Container: hris-dashboard-prod\n(compose.prod.yaml · Port 8080 · non-root www-data)"]
+    Nginx -- "dev domain → 127.0.0.1:8008" --> DevApp["Docker Container: hris-dashboard-dev\n(compose.yaml · Port 8080 · non-root www-data)"]
+    Nginx -- "prod domain → 127.0.0.1:8009" --> ProdApp["Docker Container: hris-dashboard-prod\n(compose.prod.yaml · Port 8080 · non-root www-data)"]
     DevApp --> DevVol["Bind Mount ./storage\n(Foto & KTP Privat)"]
     ProdApp --> ProdVol["Docker Volume: prod_storage\n(Foto & KTP Privat Persisten)"]
 ```
 
 | Environment | Branch Git | GitHub Environment | Direktori VPS Default (`vars.DEPLOY_PATH`) | Compose File | Port Loopback | Penyimpanan Upload (`storage/`) |
 |---|---|---|---|---|---|---|
-| **Development** | `dev` | `dev` | `/var/www/hris-dashboard-dev` | `compose.yaml` | `127.0.0.1:8005` | Bind mount `./storage` |
-| **Production** | `main` | `production` | `/var/www/hris-dashboard-prod` | `compose.prod.yaml` | `127.0.0.1:8006` | Docker named volume `prod_storage` |
+| **Development** | `dev` | `dev` | `/var/www/hris-dashboard-dev` | `compose.yaml` | `127.0.0.1:8008` | Bind mount `./storage` |
+| **Production** | `main` | `production` | `/var/www/hris-dashboard-prod` | `compose.prod.yaml` | `127.0.0.1:8009` | Docker named volume `prod_storage` |
 
 > **Catatan Keamanan Port:** Kedua container di-bind khusus ke `127.0.0.1` sehingga tidak terekspos langsung ke internet — seluruh trafik publik wajib lewat Nginx host (HTTPS).
 
@@ -67,7 +67,7 @@ Di GitHub Repository → **Settings → Environments**, buat 2 environment: `dev
 | **Secret** | `VPS_SSH_KEY` | Ya | Private SSH key untuk deploy |
 | **Secret** | `VPS_PORT` | Opsional | `22` |
 | **Variable** | `DEPLOY_PATH` | Opsional | `/var/www/hris-dashboard-dev` (dev) / `/var/www/hris-dashboard-prod` (prod) |
-| **Variable** | `APP_PORT` | Opsional | `8005` (dev) / `8006` (prod) |
+| **Variable** | `APP_PORT` | Opsional | `8008` (dev) / `8009` (prod) |
 
 ---
 
@@ -92,7 +92,7 @@ cp /var/www/hris-dashboard-prod/.env.example /var/www/hris-dashboard-prod/.env
 > **Tip `DB_HOST`:** Jika MySQL berjalan di host VPS Lightsail yang sama, set `DB_HOST=host.docker.internal` pada `.env` (sudah dipetakan via `extra_hosts` di `compose.yaml` dan `compose.prod.yaml`) dan izinkan bind/user MySQL dari subnet bridge Docker.
 
 ### 4.2 Contoh Konfigurasi Nginx Host (AWS Lightsail)
-Buat server block terpisah di `/etc/nginx/sites-available/` untuk domain dev (`8005`) dan prod (`8006`):
+Buat server block terpisah di `/etc/nginx/sites-available/` untuk domain dev (`8008`) dan prod (`8009`):
 
 ```nginx
 server {
@@ -103,7 +103,7 @@ server {
     client_max_body_size 15M;
 
     location / {
-        proxy_pass http://127.0.0.1:8005; # ganti ke 8006 untuk production
+        proxy_pass http://127.0.0.1:8008; # ganti ke 8009 untuk production
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
